@@ -39,10 +39,13 @@ pub mod web;
 
 use crate::app::state::{AppMsg, AppState};
 use crate::config::Config;
+use crate::i18n;
 use crate::player::Player;
 use crate::AppWindow;
 use slint::ComponentHandle;
+use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -117,6 +120,32 @@ impl SettingSpec {
     pub fn action(key: &str, title: &str, info: &str, label: &str) -> Self {
         Self::new(key, title, info, SettingKind::Action(label.into()), "")
     }
+
+    pub fn display_title(&self) -> Cow<'_, str> {
+        crate::i18n::tr_dyn(&self.title)
+    }
+
+    pub fn display_info(&self) -> Cow<'_, str> {
+        crate::i18n::tr_dyn(&self.info)
+    }
+
+    pub fn display_option<'a>(&'a self, opt: &'a str) -> Cow<'a, str> {
+        crate::i18n::tr_dyn(opt)
+    }
+
+    pub fn display_action_label(&self) -> Cow<'_, str> {
+        match &self.kind {
+            SettingKind::Action(l) => crate::i18n::tr_dyn(l),
+            _ => Cow::Borrowed(""),
+        }
+    }
+
+    pub fn display_placeholder(&self) -> Cow<'_, str> {
+        match &self.kind {
+            SettingKind::Text(ph) => crate::i18n::tr_dyn(ph),
+            _ => Cow::Borrowed(""),
+        }
+    }
 }
 
 /// Where a plugin comes from.
@@ -147,6 +176,8 @@ pub struct Manifest {
     pub role: contrib::Role,
     /// Where the plugin shows up (see [`contrib`]).
     pub contributes: Vec<contrib::Contribution>,
+    /// Optional per-locale UI text overlays for packages (`[l10n.<locale>]`).
+    pub l10n: HashMap<String, packages::PkgL10n>,
 }
 
 impl Manifest {
@@ -164,6 +195,7 @@ impl Manifest {
             origin: Origin::Builtin,
             role: contrib::Role::Feature,
             contributes: Vec::new(),
+            l10n: HashMap::new(),
         }
     }
     /// A content browser: listed under Sources in the sidebar; `command` opens it.
@@ -195,6 +227,149 @@ impl Manifest {
     pub fn default_off(mut self) -> Self {
         self.default_enabled = false;
         self
+    }
+
+    /// Localized display name (built-in catalog or package `[l10n.<locale>]` overlay).
+    pub fn display_name(&self) -> Cow<'_, str> {
+        match self.origin {
+            Origin::Builtin => crate::i18n::tr_dyn(&self.name),
+            Origin::Package => Cow::Borrowed(
+                packages::pick_l10n_str(&self.l10n, crate::i18n::current_bcp47(), |l| {
+                    Some(l.name.as_str())
+                })
+                .unwrap_or(&self.name),
+            ),
+            Origin::Script => Cow::Borrowed(&self.name),
+        }
+    }
+
+    /// Localized display description (built-in catalog or package `[l10n.<locale>]` overlay).
+    pub fn display_description(&self) -> Cow<'_, str> {
+        match self.origin {
+            Origin::Builtin => crate::i18n::tr_dyn(&self.description),
+            Origin::Package => Cow::Borrowed(
+                packages::pick_l10n_str(&self.l10n, crate::i18n::current_bcp47(), |l| {
+                    Some(l.description.as_str())
+                })
+                .unwrap_or(&self.description),
+            ),
+            Origin::Script => Cow::Borrowed(&self.description),
+        }
+    }
+
+    pub fn display_setting_title<'a>(&'a self, st: &'a SettingSpec) -> Cow<'a, str> {
+        match self.origin {
+            Origin::Builtin => st.display_title(),
+            Origin::Package => Cow::Borrowed(
+                packages::pick_l10n_str(&self.l10n, crate::i18n::current_bcp47(), |l| {
+                    l.settings.get(&st.key).map(|s| s.title.as_str())
+                })
+                .unwrap_or(&st.title),
+            ),
+            Origin::Script => Cow::Borrowed(&st.title),
+        }
+    }
+
+    pub fn display_setting_info<'a>(&'a self, st: &'a SettingSpec) -> Cow<'a, str> {
+        match self.origin {
+            Origin::Builtin => st.display_info(),
+            Origin::Package => Cow::Borrowed(
+                packages::pick_l10n_str(&self.l10n, crate::i18n::current_bcp47(), |l| {
+                    l.settings.get(&st.key).map(|s| s.info.as_str())
+                })
+                .unwrap_or(&st.info),
+            ),
+            Origin::Script => Cow::Borrowed(&st.info),
+        }
+    }
+
+    pub fn display_setting_option<'a>(&'a self, st: &'a SettingSpec, opt: &'a str) -> Cow<'a, str> {
+        match self.origin {
+            Origin::Builtin => st.display_option(opt),
+            Origin::Package => Cow::Borrowed(
+                packages::pick_l10n_str(&self.l10n, crate::i18n::current_bcp47(), |l| {
+                    l.settings
+                        .get(&st.key)
+                        .and_then(|s| s.options.get(opt))
+                        .map(String::as_str)
+                })
+                .unwrap_or(opt),
+            ),
+            Origin::Script => Cow::Borrowed(opt),
+        }
+    }
+
+    pub fn display_setting_action_label<'a>(&'a self, st: &'a SettingSpec) -> Cow<'a, str> {
+        match self.origin {
+            Origin::Builtin => st.display_action_label(),
+            Origin::Package => match &st.kind {
+                SettingKind::Action(l) => {
+                    if let Some(tr) =
+                        packages::pick_l10n_str(&self.l10n, crate::i18n::current_bcp47(), |pkg| {
+                            pkg.settings.get(&st.key).map(|s| s.label.as_str())
+                        })
+                    {
+                        Cow::Borrowed(tr)
+                    } else if l.is_empty() || l == "Run" {
+                        Cow::Borrowed(crate::i18n::tr("Run"))
+                    } else {
+                        Cow::Borrowed(l.as_str())
+                    }
+                }
+                _ => Cow::Borrowed(""),
+            },
+            Origin::Script => match &st.kind {
+                SettingKind::Action(l) => Cow::Borrowed(l.as_str()),
+                _ => Cow::Borrowed(""),
+            },
+        }
+    }
+
+    pub fn display_setting_placeholder<'a>(&'a self, st: &'a SettingSpec) -> Cow<'a, str> {
+        match self.origin {
+            Origin::Builtin => st.display_placeholder(),
+            Origin::Package => match &st.kind {
+                SettingKind::Text(ph) => Cow::Borrowed(
+                    packages::pick_l10n_str(&self.l10n, crate::i18n::current_bcp47(), |pkg| {
+                        pkg.settings.get(&st.key).map(|s| s.placeholder.as_str())
+                    })
+                    .unwrap_or(ph.as_str()),
+                ),
+                _ => Cow::Borrowed(""),
+            },
+            Origin::Script => match &st.kind {
+                SettingKind::Text(ph) => Cow::Borrowed(ph.as_str()),
+                _ => Cow::Borrowed(""),
+            },
+        }
+    }
+
+    pub fn display_contribution_label<'a>(&'a self, c: &'a contrib::Contribution) -> Cow<'a, str> {
+        match self.origin {
+            Origin::Builtin => c.display_label(&self.name),
+            Origin::Package => {
+                let key = packages::contribution_l10n_key(c);
+                if let Some(s) =
+                    packages::pick_l10n_str(&self.l10n, crate::i18n::current_bcp47(), |l| {
+                        l.contributes.get(&key).map(String::as_str)
+                    })
+                {
+                    return Cow::Borrowed(s);
+                }
+                if c.label.is_empty() {
+                    self.display_name()
+                } else {
+                    Cow::Borrowed(&c.label)
+                }
+            }
+            Origin::Script => {
+                if c.label.is_empty() {
+                    Cow::Borrowed(&self.name)
+                } else {
+                    Cow::Borrowed(&c.label)
+                }
+            }
+        }
     }
 }
 
@@ -388,6 +563,8 @@ pub trait Plugin {
         false
     }
     fn setting_changed(&mut self, _cx: &Ctx, _key: &str) {}
+    /// Called when the active UI locale changes at runtime.
+    fn locale_changed(&mut self, _cx: &Ctx) {}
     /// A UI callback or an [`SettingKind::Action`] button addressed to this plugin.
     fn command(&mut self, _cx: &Ctx, _name: &str, _args: &[String]) {}
     /// A value the app asks for (e.g. the control socket), downcast by the caller.
@@ -415,6 +592,37 @@ struct Entry {
     active: bool,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum ScriptStatus {
+    Loaded,
+    Disabled,
+    StartupOff,
+    LoadFailed(String),
+    RuntimeError(String),
+}
+
+impl ScriptStatus {
+    fn display_en(&self) -> String {
+        match self {
+            Self::Loaded => "Loaded".into(),
+            Self::Disabled => "Not loaded: disabled".into(),
+            Self::StartupOff => "Not loaded: \"Load add-ons on startup\" is off".into(),
+            Self::LoadFailed(e) => format!("Failed to load: {e}"),
+            Self::RuntimeError(text) => format!("Error: {text}"),
+        }
+    }
+
+    fn display(&self) -> String {
+        match self {
+            Self::Loaded => i18n::tr("Loaded").into(),
+            Self::Disabled => i18n::tr("Not loaded: disabled").into(),
+            Self::StartupOff => i18n::tr("Not loaded: \"Load add-ons on startup\" is off").into(),
+            Self::LoadFailed(e) => i18n::tr1("Failed to load: {}", e),
+            Self::RuntimeError(text) => i18n::tr1("Error: {}", text),
+        }
+    }
+}
+
 pub struct Registry {
     app: slint::Weak<AppWindow>,
     player: Rc<Player>,
@@ -423,8 +631,8 @@ pub struct Registry {
     scripts: Vec<scripts::Script>,
     /// Ids of scripts mpv has loaded (it cannot unload them).
     loaded: std::collections::HashSet<String>,
-    /// Load status per script id for the Extensions page ("Loaded", "Failed: …").
-    status: std::collections::HashMap<String, String>,
+    /// Load status per script id for the Extensions page.
+    status: std::collections::HashMap<String, ScriptStatus>,
 }
 
 thread_local! {
@@ -559,17 +767,9 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState) {
         eprintln!("vivi: set user-data/vivi/equalizer: {e:?}");
     }
     // What the package host offers (dialog, confirm, contribution points, live content,
-    // drawer, bars, info dialogs): packages check these instead of guessing from other
-    // flags (host::FEATURES).
-    if let Err(e) = player.mpv.set_property(host::API_KEY, host::API_VERSION) {
-        eprintln!("vivi: set {}: {e:?}", host::API_KEY);
-    }
-    if let Err(e) = player
-        .mpv
-        .set_property(host::FEATURES_KEY, host::features().as_str())
-    {
-        eprintln!("vivi: set {}: {e:?}", host::FEATURES_KEY);
-    }
+    // drawer, bars, info dialogs, locale): packages check these instead of guessing from
+    // other flags (host::FEATURES).
+    publish_host_properties(player);
     // The per-file subtitle offset is built in (src/suboffset.rs): Subtitle Auto-Sync
     // checks `user-data/vivi/sub-offset` and leaves Alt+Z / Alt+X and storage to it.
     crate::suboffset::setup(player);
@@ -612,13 +812,13 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState) {
             if startup && on {
                 r.load_script(s);
             } else {
-                let why = if on {
-                    "Not loaded: \"Load add-ons on startup\" is off"
+                let st = if on {
+                    ScriptStatus::StartupOff
                 } else {
-                    "Not loaded: disabled"
+                    ScriptStatus::Disabled
                 };
-                eprintln!("vivi: script {}: {why}", s.manifest.id);
-                r.status.insert(s.manifest.id.clone(), why.into());
+                eprintln!("vivi: script {}: {}", s.manifest.id, st.display_en());
+                r.status.insert(s.manifest.id.clone(), st);
             }
         }
     });
@@ -667,6 +867,31 @@ pub fn rescan() -> usize {
     .unwrap_or(0);
     crate::menus::refresh_open();
     n
+}
+
+fn publish_host_properties(player: &Player) {
+    if let Err(e) = player.mpv.set_property(host::API_KEY, host::API_VERSION) {
+        eprintln!("vivi: set {}: {e:?}", host::API_KEY);
+    }
+    if let Err(e) = player
+        .mpv
+        .set_property(host::FEATURES_KEY, host::features().as_str())
+    {
+        eprintln!("vivi: set {}: {e:?}", host::FEATURES_KEY);
+    }
+    refresh_locale(player);
+}
+
+/// Push the active BCP-47 locale to `user-data/vivi/locale` so mpv scripts see it
+/// at startup and on live language switches, and notify active built-in plugins.
+pub fn refresh_locale(player: &crate::player::Player) {
+    player.set(host::LOCALE_KEY, crate::i18n::current_bcp47());
+    with(|r| {
+        let Some(a) = r.app.upgrade() else { return };
+        for e in r.entries.iter_mut().filter(|e| e.active) {
+            e.plugin.locale_changed(&ctx!(r, a, e));
+        }
+    });
 }
 
 /// Rescan after installing package `id`; whether it is now loaded in mpv.
@@ -831,11 +1056,11 @@ impl Registry {
         let st = match self.player.try_cmd("load-script", &[&path]) {
             Ok(()) => {
                 eprintln!("vivi: loaded script {} ({path})", s.manifest.id);
-                "Loaded".to_string()
+                ScriptStatus::Loaded
             }
             Err(e) => {
                 eprintln!("vivi: load-script {path} failed: {e}");
-                format!("Failed to load: {e}")
+                ScriptStatus::LoadFailed(e.to_string())
             }
         };
         self.status.insert(s.manifest.id.clone(), st);
@@ -849,9 +1074,14 @@ fn client_name(path: &std::path::Path) -> String {
         .unwrap_or_default()
 }
 
-/// Load status of a script or package for the Extensions page.
+/// Load status of a script or package for the Extensions page (localized).
 pub fn script_status(id: &str) -> Option<String> {
-    with(|r| r.status.get(id).cloned()).flatten()
+    with(|r| r.status.get(id).map(ScriptStatus::display)).flatten()
+}
+
+/// Load status of a script or package in canonical English (for bilingual search).
+pub fn script_status_en(id: &str) -> Option<String> {
+    with(|r| r.status.get(id).map(ScriptStatus::display_en)).flatten()
 }
 
 /// Toast text of a `script-message vivi-toast <text> [seconds]` (tests).
@@ -1014,7 +1244,7 @@ fn tagger_acoustid(path: &str, json: &str) {
             if let Some(a) = r.app.upgrade() {
                 toast(
                     &a,
-                    "Turn on the Auto-tagger plugin to review AcoustID matches",
+                    crate::i18n::tr("Turn on the Auto-tagger plugin to review AcoustID matches"),
                 );
             }
         });
@@ -1063,7 +1293,7 @@ fn pick_folder(id: &str, key: &str) {
     // Same as File → Open folder: the dialog runs on the UI thread (GTK needs it).
     let _ = slint::invoke_from_event_loop(move || {
         let Some(dir) = rfd::FileDialog::new()
-            .set_title("Choose folder")
+            .set_title(i18n::tr("Choose folder"))
             .pick_folder()
         else {
             return;
@@ -1089,8 +1319,10 @@ pub fn mpv_log(prefix: &str, text: &str) {
         };
         eprintln!("vivi: script {}: {text}", s.manifest.id);
         if text.to_ascii_lowercase().contains("error") {
-            r.status
-                .insert(s.manifest.id.clone(), format!("Error: {text}"));
+            r.status.insert(
+                s.manifest.id.clone(),
+                ScriptStatus::RuntimeError(text.to_string()),
+            );
         }
     });
 }
@@ -1203,10 +1435,15 @@ pub struct Contributed {
     pub icon: String,
     pub label: String,
     pub command: String,
+    pub origin: Origin,
     /// When it shows in the player menus (#93); empty = always.
     pub when: contrib::When,
     /// Home widget layout (`home.widget` only).
     pub home: contrib::HomeSpec,
+    /// Optional per-locale plugin name overlays for packages.
+    pub name_l10n: HashMap<String, String>,
+    /// Optional per-locale contribution label overlays for packages.
+    pub label_l10n: HashMap<String, String>,
 }
 
 impl Contributed {
@@ -1214,6 +1451,42 @@ impl Contributed {
     /// and the plugin has not hidden it (`vivi-menu`), or has shown a `hidden` entry.
     pub fn applies(&self, now: &contrib::Playing) -> bool {
         menu_shown(&self.id, &self.command, self.when.hidden) && self.when.applies(now)
+    }
+
+    /// Localized plugin name (built-in catalog or package `[l10n.<locale>]` overlay).
+    pub fn display_name(&self) -> Cow<'_, str> {
+        match self.origin {
+            Origin::Builtin => crate::i18n::tr_dyn(&self.name),
+            Origin::Package => Cow::Borrowed(
+                packages::pick_l10n_str(&self.name_l10n, crate::i18n::current_bcp47(), |s| {
+                    Some(s.as_str())
+                })
+                .unwrap_or(&self.name),
+            ),
+            Origin::Script => Cow::Borrowed(&self.name),
+        }
+    }
+
+    /// Localized entry label (built-in catalog or package `[l10n.<locale>]` overlay).
+    pub fn display_label(&self) -> Cow<'_, str> {
+        match self.origin {
+            Origin::Builtin => crate::i18n::tr_dyn(&self.label),
+            Origin::Package => {
+                if let Some(s) =
+                    packages::pick_l10n_str(&self.label_l10n, crate::i18n::current_bcp47(), |s| {
+                        Some(s.as_str())
+                    })
+                {
+                    return Cow::Borrowed(s);
+                }
+                if self.label == self.name {
+                    self.display_name()
+                } else {
+                    Cow::Borrowed(&self.label)
+                }
+            }
+            Origin::Script => Cow::Borrowed(&self.label),
+        }
     }
 }
 
@@ -1365,10 +1638,28 @@ pub fn contributions_all(point: &str) -> Vec<Contributed> {
                     .filter(|m| is_enabled(&c, m)),
             )
             .flat_map(|m| {
-                m.contributes
-                    .iter()
-                    .filter(|x| x.point == point)
-                    .map(|x| Contributed {
+                m.contributes.iter().filter(|x| x.point == point).map(|x| {
+                    let key = packages::contribution_l10n_key(x);
+                    let (name_l10n, label_l10n) = if m.l10n.is_empty() {
+                        (HashMap::new(), HashMap::new())
+                    } else {
+                        let names = m
+                            .l10n
+                            .iter()
+                            .filter(|(_, l)| !l.name.is_empty())
+                            .map(|(k, l)| (k.clone(), l.name.clone()))
+                            .collect();
+                        let labels = m
+                            .l10n
+                            .iter()
+                            .filter_map(|(k, l)| {
+                                let s = l.contributes.get(&key).filter(|s| !s.is_empty())?;
+                                Some((k.clone(), s.clone()))
+                            })
+                            .collect();
+                        (names, labels)
+                    };
+                    Contributed {
                         id: m.id.clone(),
                         name: m.name.clone(),
                         icon: if x.icon.is_empty() {
@@ -1382,9 +1673,13 @@ pub fn contributions_all(point: &str) -> Vec<Contributed> {
                             x.label.clone()
                         },
                         command: x.command.clone(),
+                        origin: m.origin,
                         when: x.conditions(),
                         home: x.home_spec(),
-                    })
+                        name_l10n,
+                        label_l10n,
+                    }
+                })
             })
             .collect();
         order_by(&order_at(&c, point), &mut v);
@@ -1471,7 +1766,10 @@ pub fn run(id: &str, cmd: &str, args: &[String]) -> bool {
                     v.extend(args.iter().map(String::as_str));
                     r.player.cmd("script-message-to", &v);
                 } else if let Some(a) = r.app.upgrade() {
-                    toast(&a, "This plugin is not running yet: restart Vivi");
+                    toast(
+                        &a,
+                        crate::i18n::tr("This plugin is not running yet: restart Vivi"),
+                    );
                 }
             });
         }
@@ -1622,7 +1920,7 @@ pub fn setting_changed(row_id: &str, value: &str) -> Option<String> {
                 let name = s.path.file_stem()?.to_string_lossy().replace('-', "_");
                 if matches!(spec.kind, SettingKind::Action(_)) {
                     if !r.loaded.contains(id) {
-                        return Some(format!("{} is not running", s.manifest.name));
+                        return Some(i18n::tr1("{} is not running", s.manifest.display_name()));
                     }
                     r.player.cmd("script-message-to", &[&name, key]);
                     return None;
@@ -1638,14 +1936,14 @@ pub fn setting_changed(row_id: &str, value: &str) -> Option<String> {
             edit_cfg(&r.cfg, AppMsg::SetPluginEnabled(id.into(), Some(on)));
             return Some(if on {
                 if r.loaded.contains(id) {
-                    format!("{} is already running", s.manifest.name)
+                    i18n::tr1("{} is already running", s.manifest.display_name())
                 } else {
                     eprintln!("vivi: script {id}: enabled, loading it now");
                     r.load_script(&s);
-                    format!("Loaded {}", s.manifest.name)
+                    i18n::tr1("Loaded {}", s.manifest.display_name())
                 }
             } else {
-                "mpv cannot unload scripts: restart Vivi to stop it".into()
+                i18n::tr("mpv cannot unload scripts: restart Vivi to stop it").into()
             });
         }
         let e = r.entries.iter_mut().find(|e| e.manifest.id == id)?;
@@ -1730,8 +2028,11 @@ mod tests {
             icon: String::new(),
             label: "P".into(),
             command: "go".into(),
+            origin: Origin::Builtin,
             when: Default::default(),
             home: Default::default(),
+            name_l10n: HashMap::new(),
+            label_l10n: HashMap::new(),
         };
         LAST_CONTRIBUTED.with(|l| l.borrow_mut().insert("test.point".into(), vec![e.clone()]));
         assert_eq!(contributions_all("test.point"), vec![e]);
@@ -1781,6 +2082,171 @@ mod tests {
     }
 
     #[test]
+    fn registry_keeps_canonical_english_manifest_while_ui_projects_locale() {
+        let _guard = crate::i18n::TestLocaleGuard::set("zh-CN");
+        let skip = skip_intro::SkipIntro::default().manifest();
+        assert_eq!(skip.name, "Skip Intro & Credits");
+        assert_eq!(skip.display_name(), "跳过片头与片尾");
+
+        let viz = crate::viz::VizPlugin.manifest();
+        let colors = viz
+            .settings
+            .iter()
+            .find(|s| s.key == "colors")
+            .expect("colors setting");
+        let SettingKind::Choice(opts) = &colors.kind else {
+            panic!("colors should be Choice");
+        };
+        assert_eq!(opts, &["Theme accent", "Album art", "Frequency"]);
+        assert_eq!(colors.display_option("Album art"), "专辑封面");
+        assert_eq!(viz.display_setting_option(colors, "Album art"), "专辑封面");
+        assert_eq!(
+            contrib::describe(contrib::SIDEBAR_SOURCE),
+            "Sidebar → Sources"
+        );
+        assert_eq!(
+            contrib::describe_localized(contrib::SIDEBAR_SOURCE),
+            "侧边栏 → 来源"
+        );
+
+        // External scripts/packages without l10n do not pass through Vivi's built-in catalog.
+        let mut script = Manifest::builtin("my-script", "Skip Intro & Credits", "", "plugins");
+        script.origin = Origin::Script;
+        assert_eq!(script.display_name(), "Skip Intro & Credits");
+        assert_eq!(
+            script.display_setting_option(colors, "Album art"),
+            "Album art"
+        );
+    }
+
+    #[test]
+    fn package_contributed_projects_l10n_and_keeps_canonical_english() {
+        let _guard = crate::i18n::TestLocaleGuard::set("zh-CN");
+        let e_explicit = Contributed {
+            id: "night-mode".into(),
+            name: "Night Mode".into(),
+            icon: "night".into(),
+            label: "Toggle Night Mode".into(),
+            command: "toggle".into(),
+            origin: Origin::Package,
+            when: Default::default(),
+            home: Default::default(),
+            name_l10n: HashMap::from([
+                ("zh-CN".into(), "夜间模式".into()),
+                ("zh".into(), "夜間通用".into()),
+            ]),
+            label_l10n: HashMap::from([("zh-CN".into(), "切换夜间模式".into())]),
+        };
+        assert_eq!(e_explicit.name, "Night Mode");
+        assert_eq!(e_explicit.label, "Toggle Night Mode");
+        assert_eq!(e_explicit.display_name(), "夜间模式");
+        assert_eq!(e_explicit.display_label(), "切换夜间模式");
+
+        // When label equals plugin name (e.g. omitted label in [[contributes]]),
+        // display_label() falls back to the localized plugin name.
+        let e_default_label = Contributed {
+            label: "Night Mode".into(),
+            label_l10n: HashMap::new(),
+            ..e_explicit.clone()
+        };
+        assert_eq!(e_default_label.display_label(), "夜间模式");
+
+        // Explicit label without a locale override stays canonical English.
+        let e_untranslated_label = Contributed {
+            label: "Toggle Night Mode".into(),
+            label_l10n: HashMap::new(),
+            ..e_explicit
+        };
+        assert_eq!(e_untranslated_label.display_label(), "Toggle Night Mode");
+    }
+
+    #[test]
+    fn plugin_ipc_and_settings_locale_invariance() {
+        let en_manifests: Vec<Manifest> = {
+            let _guard = crate::i18n::TestLocaleGuard::set("en");
+            builtin().into_iter().map(|p| p.manifest()).collect()
+        };
+        let _guard = crate::i18n::TestLocaleGuard::set("zh-CN");
+        let zh_manifests: Vec<Manifest> = builtin().into_iter().map(|p| p.manifest()).collect();
+        let cfg = Config::default();
+
+        // Canonical manifests, Choice options, and persisted setting defaults stay identical
+        // across locales for every built-in plugin (including lyrics, free-music, auto-tagger,
+        // and network-streams).
+        assert_eq!(en_manifests, zh_manifests);
+        for id in [
+            lyrics::ID,
+            free_music::ID,
+            auto_tagger::ID,
+            network_streams::ID,
+        ] {
+            let en = en_manifests.iter().find(|m| m.id == id).unwrap();
+            let zh = zh_manifests.iter().find(|m| m.id == id).unwrap();
+            assert_eq!(zh.name, en.name, "{id} name");
+            assert_eq!(zh.description, en.description, "{id} description");
+            for (es, zs) in en.settings.iter().zip(&zh.settings) {
+                assert_eq!(zs.key, es.key, "{id}.{}", es.key);
+                assert_eq!(zs.title, es.title, "{id}.{}.title", es.key);
+                assert_eq!(zs.info, es.info, "{id}.{}.info", es.key);
+                assert_eq!(zs.default, es.default, "{id}.{}.default", es.key);
+                assert_eq!(
+                    setting_value(&cfg, zh, &zs.key),
+                    setting_value(&cfg, en, &es.key),
+                    "{id}.{}.value",
+                    es.key
+                );
+                if let (SettingKind::Choice(eo), SettingKind::Choice(zo)) = (&es.kind, &zs.kind) {
+                    assert_eq!(zo, eo, "{id}.{}.options", es.key);
+                }
+            }
+            #[cfg(unix)]
+            {
+                let summary = crate::ipc::plugins::plugin_summary_json(zh, true);
+                assert_eq!(summary["name"], en.name.as_str(), "{id} ipc summary name");
+                let info = crate::ipc::plugins::plugin_info_json(zh, true);
+                assert_eq!(info["name"], en.name.as_str(), "{id} ipc info name");
+                assert_eq!(
+                    info["description"],
+                    en.description.as_str(),
+                    "{id} ipc info description"
+                );
+                for (i, es) in en.settings.iter().enumerate() {
+                    assert_eq!(
+                        info["settings"][i]["title"],
+                        es.title.as_str(),
+                        "{id}.{} ipc title",
+                        es.key
+                    );
+                }
+            }
+        }
+
+        // Verify Task 11 built-in manifests and Choice options actually resolve through i18n.
+        let fm = zh_manifests
+            .iter()
+            .find(|m| m.id == free_music::ID)
+            .unwrap();
+        let at = zh_manifests
+            .iter()
+            .find(|m| m.id == auto_tagger::ID)
+            .unwrap();
+        let ns = zh_manifests
+            .iter()
+            .find(|m| m.id == network_streams::ID)
+            .unwrap();
+        assert_eq!(fm.display_name(), "免费音乐");
+        assert_eq!(at.display_name(), "自动标签");
+        assert_eq!(ns.display_name(), "网络流媒体");
+        let fm_dl = fm.settings.iter().find(|s| s.key == "downloader").unwrap();
+        assert_eq!(
+            fm.display_setting_option(fm_dl, "Built-in (tags, cover, licence)"),
+            "内置（标签、封面、许可）"
+        );
+        let ns_ref = ns.settings.iter().find(|s| s.key == "refresh").unwrap();
+        assert_eq!(ns.display_setting_option(ns_ref, "6 hours"), "6 小时");
+    }
+
+    #[test]
     fn defaults_and_overrides() {
         let m = Manifest::builtin("x", "X", "", "plugins")
             .setting(SettingSpec::toggle("a", "A", "", true))
@@ -1819,8 +2285,11 @@ mod tests {
                 icon: String::new(),
                 label: String::new(),
                 command: String::new(),
+                origin: Origin::Builtin,
                 when: Default::default(),
                 home: Default::default(),
+                name_l10n: HashMap::new(),
+                label_l10n: HashMap::new(),
             })
             .collect();
         order_by(&["c".into(), "a".into()], &mut v);
@@ -1891,6 +2360,38 @@ mod tests {
         assert_eq!(toast_secs(Some(8.0)), 8.0);
         assert_eq!(toast_secs(Some(0.1)), TOAST_MIN_SECS);
         assert_eq!(toast_secs(Some(600.0)), TOAST_MAX_SECS);
+    }
+
+    #[test]
+    fn host_properties_publish_locale_and_features() {
+        let mpv = libmpv2::Mpv::with_initializer(|i| {
+            i.set_property("vo", "null")?;
+            i.set_property("ao", "null")?;
+            i.set_property("idle", "yes")?;
+            i.set_property("config", "no")?;
+            Ok(())
+        })
+        .expect("libmpv");
+        let player = Player {
+            mpv: std::sync::Arc::new(mpv),
+        };
+        publish_host_properties(&player);
+
+        assert_eq!(
+            player.mpv.get_property::<i64>(host::API_KEY).unwrap(),
+            host::API_VERSION
+        );
+        let raw_features = player.get(host::FEATURES_KEY).unwrap();
+        let features = serde_json::from_str::<String>(&raw_features).unwrap_or(raw_features);
+        assert_eq!(features, host::features());
+        assert!(features.split(' ').any(|w| w == "locale"));
+
+        let raw_locale = player.get(host::LOCALE_KEY).unwrap();
+        let locale = serde_json::from_str::<String>(&raw_locale).unwrap_or(raw_locale);
+        assert!(
+            crate::i18n::LANGUAGES.iter().any(|l| l.id == locale),
+            "unexpected locale {locale:?}"
+        );
     }
 
     /// End to end with real libmpv: load the packaged scripts the way Vivi does, send the

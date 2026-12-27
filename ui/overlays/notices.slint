@@ -8,7 +8,7 @@ import { Playback } from "../state/playback.slint";
 export component LoadingOverlay inherits Rectangle {
     background: transparent;
     accessible-role: AccessibleRole.text;
-    accessible-label: (Notices.loading-buffering ? "Buffering. " : "Opening. ") + Notices.loading-name;
+    accessible-label: Notices.loading-buffering ? @tr("Buffering. {}", Notices.loading-name) : @tr("Opening. {}", Notices.loading-name);
     VerticalLayout {
         alignment: center; spacing: 14px;
         HorizontalLayout { alignment: center;
@@ -20,7 +20,7 @@ export component LoadingOverlay inherits Rectangle {
                 }
             }
         }
-        Text { text: Notices.loading-buffering ? "Buffering…" : "Opening…"; color: Theme.fg-a2; font-size: Metrics.font-md; horizontal-alignment: center; }
+        Text { text: Notices.loading-buffering ? @tr("Buffering…") : @tr("Opening…"); color: Theme.fg-a2; font-size: Metrics.font-md; horizontal-alignment: center; }
         Text { text: Notices.loading-name; color: Theme.fg-1; font-size: Metrics.font-h3; horizontal-alignment: center; overflow: elide; }
     }
 }
@@ -36,18 +36,18 @@ export component StreamErrorBanner inherits Rectangle {
     border-radius: Metrics.radius-xxl; background: Theme.bar;
     accessible-role: AccessibleRole.text; accessible-label: Notices.stream-error;
     // Click the message to dismiss it.
-    TouchArea { accessible-role: button; accessible-label: "Dismiss: " + Notices.stream-error; clicked => { Notices.stream-error = ""; } }
+    TouchArea { accessible-role: button; accessible-label: @tr("Dismiss: {}", Notices.stream-error); clicked => { Notices.stream-error = ""; } }
     HorizontalLayout {
         padding-left: 20px; padding-right: 10px; spacing: 12px;
         se := Text { text: Notices.stream-error; color: Theme.err; font-size: Metrics.font-base; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
         se-actions := HorizontalLayout {
             alignment: center; spacing: Metrics.space-1; horizontal-stretch: 0;
             if Notices.stream-url != "": FlatButton {
-                y: (48px - self.height) / 2; size: ButtonSize.sm; text: "Retry";
+                y: (48px - self.height) / 2; size: ButtonSize.sm; text: @tr("Retry");
                 clicked => { Notices.stream-error = ""; Playback.open-url(Notices.stream-url); }
             }
             FlatButton {
-                y: (48px - self.height) / 2; size: ButtonSize.sm; text: Notices.stream-copied ? "Copied ✓" : "Copy";
+                y: (48px - self.height) / 2; size: ButtonSize.sm; text: Notices.stream-copied ? @tr("Copied ✓") : @tr("Copy");
                 clicked => { se-copy.select-all(); se-copy.copy(); se-copy.clear-selection(); Notices.stream-copied = true; }
             }
         }
@@ -82,7 +82,7 @@ export component HintToast inherits Rectangle {
                 PrimaryButton { size: ButtonSize.sm; text: Notices.hint-action; clicked => { Notices.hint-accept(); root.focused(); } }
             }
             VerticalLayout { alignment: center;
-                FlatButton { size: ButtonSize.sm; text: "Don't show again"; clicked => { Notices.hint-never(); root.focused(); } }
+                FlatButton { size: ButtonSize.sm; text: @tr("Don't show again"); clicked => { Notices.hint-never(); root.focused(); } }
             }
         }
     }

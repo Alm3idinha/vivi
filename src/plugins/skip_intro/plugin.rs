@@ -6,64 +6,64 @@ impl Plugin for SkipIntro {
     fn manifest(&self) -> Manifest {
         Manifest::builtin(
             ID,
-            "Skip Intro & Credits",
-            "One Skip button for intros, credits and the segments extensions such as SponsorBlock find: from chapter names, your per-show ranges or the extension. Skip, ask or off per category, Undo after automatic skips, Alt+K / Alt+Shift+K.",
+            i18n::tr_mark("Skip Intro & Credits"),
+            i18n::tr_mark("One Skip button for intros, credits and the segments extensions such as SponsorBlock find: from chapter names, your per-show ranges or the extension. Skip, ask or off per category, Undo after automatic skips, Alt+K / Alt+Shift+K."),
             "skip",
         )
-        .contribute(contrib::PALETTE_COMMAND, "Skip segment", "key")
-        .contribute(contrib::PALETTE_COMMAND, "Undo last skip", "undo")
-        .contribute(contrib::PALETTE_COMMAND, "Mark intro / credits here", "mark")
-        .contribute(contrib::CONTROLBAR_BUTTON, "Mark intro / credits here", "mark")
+        .contribute(contrib::PALETTE_COMMAND, i18n::tr_mark("Skip segment"), "key")
+        .contribute(contrib::PALETTE_COMMAND, i18n::tr_mark("Undo last skip"), "undo")
+        .contribute(contrib::PALETTE_COMMAND, i18n::tr_mark("Mark intro / credits here"), "mark")
+        .contribute(contrib::CONTROLBAR_BUTTON, i18n::tr_mark("Mark intro / credits here"), "mark")
         .setting(SettingSpec::toggle(
             "auto",
-            "Skip automatically",
-            "Jump over intros and credits without asking; an Undo button shows for a few seconds (Alt+Shift+K undoes later too). Segments from extensions follow the extension's own setting.",
+            i18n::tr_mark("Skip automatically"),
+            i18n::tr_mark("Jump over intros and credits without asking; an Undo button shows for a few seconds (Alt+Shift+K undoes later too). Segments from extensions follow the extension's own setting."),
             false,
         ))
         .setting(SettingSpec::toggle(
             "chapters",
-            "Detect from chapter names",
-            "Chapters named Intro, Opening, OP, Credits, Ending or ED. Markers like “End of intro” and post-credits scenes are not skipped.",
+            i18n::tr_mark("Detect from chapter names"),
+            i18n::tr_mark("Chapters named Intro, Opening, OP, Credits, Ending or ED. Markers like “End of intro” and post-credits scenes are not skipped."),
             true,
         ))
         .setting(SettingSpec::text(
             "modes",
-            "Per category or source",
-            "skip, ask or off; overrides the rest. Categories: intro, credits and the ones extensions send (sponsor, selfpromo, outro, filler, …). Sources: chapters, show, or an extension id (sponsorblock). Both: sponsorblock:intro=off.",
+            i18n::tr_mark("Per category or source"),
+            i18n::tr_mark("skip, ask or off; overrides the rest. Categories: intro, credits and the ones extensions send (sponsor, selfpromo, outro, filler, …). Sources: chapters, show, or an extension id (sponsorblock). Both: sponsorblock:intro=off."),
             "intro=skip credits=ask sponsorblock:filler=off",
             "",
         ))
         .setting(SettingSpec::toggle(
             "offer",
-            "Offer to always skip for a show",
-            "After you skip an intro or credits by hand, the button offers to skip them automatically for that show from now on.",
+            i18n::tr_mark("Offer to always skip for a show"),
+            i18n::tr_mark("After you skip an intro or credits by hand, the button offers to skip them automatically for that show from now on."),
             true,
         ))
         .setting(SettingSpec::text(
             "auto-shows",
-            "Shows skipped automatically",
-            "Filled in by that offer. Format: show name = intro, credits; other show = intro",
+            i18n::tr_mark("Shows skipped automatically"),
+            i18n::tr_mark("Filled in by that offer. Format: show name = intro, credits; other show = intro"),
             "the wand = intro, credits",
             "",
         ))
         .setting(SettingSpec::text(
             "ranges",
-            "Per-show ranges",
-            "Format: show name = 0:30-2:00, 21:10-end; other show = …  The show name is the file name without the episode number.",
+            i18n::tr_mark("Per-show ranges"),
+            i18n::tr_mark("Format: show name = 0:30-2:00, 21:10-end; other show = …  The show name is the file name without the episode number."),
             "the wand = 0:30-2:00",
             "",
         ))
         .setting(SettingSpec::action(
             "mark",
-            "Mark range for this show",
-            "Press once at the start of the intro (or credits) and again at its end.",
-            "Mark",
+            i18n::tr_mark("Mark range for this show"),
+            i18n::tr_mark("Press once at the start of the intro (or credits) and again at its end."),
+            i18n::tr_mark("Mark"),
         ))
         .setting(SettingSpec::action(
             "clear",
-            "Forget this show",
-            "Clears its marked ranges and automatic skipping.",
-            "Clear",
+            i18n::tr_mark("Forget this show"),
+            i18n::tr_mark("Clears its marked ranges and automatic skipping."),
+            i18n::tr_mark("Clear"),
         ))
     }
 
@@ -133,7 +133,7 @@ impl Plugin for SkipIntro {
             _ => {}
         }
         let Some(path) = cx.player.get("path") else {
-            cx.toast("Open a file first");
+            cx.toast(i18n::tr("Open a file first"));
             return;
         };
         let show = show_key(&path);
@@ -143,9 +143,9 @@ impl Plugin for SkipIntro {
             "mark" => match self.mark.take() {
                 None => {
                     self.mark = Some(t);
-                    cx.toast(&format!(
+                    cx.toast(&i18n::tr1(
                         "Range starts at {}; mark again at its end",
-                        fmt_time(t)
+                        fmt_time(t),
                     ));
                     return;
                 }
@@ -159,14 +159,22 @@ impl Plugin for SkipIntro {
                         Some((_, r)) => r.push((a, end)),
                         None => all.push((show.clone(), vec![(a, end)])),
                     }
-                    cx.toast(&format!(
-                        "Saved {}–{} for “{show}”",
-                        fmt_time(a),
+                    let end_label = if end.is_infinite() {
+                        i18n::tr("end").to_string()
+                    } else {
                         fmt_time(end)
+                    };
+                    cx.toast(&i18n::tr_fmt(
+                        "Saved {start}–{end} for “{show}”",
+                        &[
+                            ("start", &fmt_time(a)),
+                            ("end", &end_label),
+                            ("show", &show),
+                        ],
                     ));
                 }
                 Some(_) => {
-                    cx.toast("The end must be after the start");
+                    cx.toast(i18n::tr("The end must be after the start"));
                     return;
                 }
             },
@@ -176,8 +184,9 @@ impl Plugin for SkipIntro {
                 auto.retain(|(s, _)| *s != show);
                 cx.set("auto-shows", &format_auto_shows(&auto));
                 self.offered.retain(|o| !o.starts_with(&format!("{show}|")));
-                cx.toast(&format!(
-                    "Forgot ranges and automatic skipping for “{show}”"
+                cx.toast(&i18n::tr1(
+                    "Forgot ranges and automatic skipping for “{}”",
+                    &show,
                 ));
             }
             _ => return,

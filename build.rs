@@ -1,4 +1,8 @@
+use std::path::Path;
 use std::process::Command;
+
+#[path = "src/i18n_po.rs"]
+mod i18n_po;
 
 fn main() {
     // Build info for Settings → About.
@@ -46,6 +50,17 @@ fn main() {
     println!("cargo:rerun-if-env-changed=VIVI_GIT_HASH");
     println!("cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH");
     println!("cargo:rerun-if-changed=ui");
+    println!("cargo:rerun-if-changed=locales");
+
+    let locales_dir = Path::new("locales");
+    let po_files = i18n_po::discover_po_files(locales_dir).expect("failed to discover PO files");
+    for (_, po_path) in &po_files {
+        println!("cargo:rerun-if-changed={}", po_path.display());
+    }
+    let catalog = i18n_po::generate_catalog(locales_dir).expect("failed to generate i18n catalog");
+    let out_dir = std::env::var("OUT_DIR").expect("OUT_DIR is not set");
+    std::fs::write(Path::new(&out_dir).join("i18n_catalog.rs"), catalog)
+        .expect("failed to write i18n_catalog.rs");
 
     // App icon as a Windows resource, so Explorer and shortcuts show it for vivi.exe.
     #[cfg(windows)]
@@ -64,7 +79,10 @@ fn main() {
         .name("slint-build".into())
         .stack_size(256 * 1024 * 1024)
         .spawn(|| {
-            let config = slint_build::CompilerConfiguration::new().with_style("fluent-dark".into());
+            let config = slint_build::CompilerConfiguration::new()
+                .with_style("fluent-dark".into())
+                .with_default_translation_context(slint_build::DefaultTranslationContext::None)
+                .with_bundled_translations("locales");
             slint_build::compile_with_config("ui/app.slint", config)
                 .expect("failed to compile Slint UI");
         })

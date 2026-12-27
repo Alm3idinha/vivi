@@ -43,7 +43,7 @@ component StationTile inherits Rectangle {
 // a native 0–1 bar under the title (plugin dialog rows, `"bar"`), < 0 for none.
 export struct FmRow { title: string, sub: string, badge: string, lic: string, free: bool, dur: string, cover: image, has-cover: bool, dl: bool, saved: bool, selected: bool, bar: float }
 // A dropdown filter of the shared music dialog (Free Music: mood, licence, length, sort).
-export struct MdFilter { name: string, options: [string], value: string }
+export struct MdFilter { name: string, options: [string], labels: [string], value: string }
 
 component TrackRow inherits Rectangle {
     in property <FmRow> fm;
@@ -88,20 +88,20 @@ component TrackRow inherits Rectangle {
         Text { width: 40px; text: root.fm.dur; color: Theme.fg-a3; font-size: Metrics.font-sm; horizontal-alignment: right; vertical-alignment: center; }
         if root.actions: HorizontalLayout { spacing: 10px;
         for b[k] in [
-            { icon: @image-url("../../assets/icons/play.svg"), tip: "Play", on: true },
-            { icon: @image-url("../../assets/icons/queue.svg"), tip: "Add to queue", on: true },
-            { icon: @image-url("../../assets/icons/arrow-down.svg"), tip: "Download", on: root.fm.dl },
+            { icon: @image-url("../../assets/icons/play.svg"), tip: @tr("Play"), on: true },
+            { icon: @image-url("../../assets/icons/queue.svg"), tip: @tr("Add to queue"), on: true },
+            { icon: @image-url("../../assets/icons/arrow-down.svg"), tip: @tr("Download"), on: root.fm.dl },
         ]: Rectangle {
             y: 12px; width: 28px; height: 28px; border-radius: self.height / 2;
             opacity: (ta.has-hover || root.fm.selected) ? (b.on ? 1 : 0.3) : (k == 2 && b.on ? 0.45 : 0);
             background: bta.has-hover && b.on ? Theme.accent.with-alpha(0.25) : transparent;
             Icon { x: 6px; y: 6px; width: 16px; height: 16px; source: b.icon; tint: bta.has-hover ? Theme.accent-bright : Theme.fg-a2; }
-            bta := TouchArea { enabled: b.on; accessible-role: button; accessible-label: b.tip + ": " + root.fm.title; mouse-cursor: pointer;
+            bta := TouchArea { enabled: b.on; accessible-role: button; accessible-label: @tr("{}: {}", b.tip, root.fm.title); mouse-cursor: pointer;
                 clicked => { if k == 0 { root.play(); } else if k == 1 { root.queue(); } else { root.download(); } } }
         }
         }
     }
-    ta := TouchArea { accessible-role: list-item; accessible-label: root.fm.title + ", " + root.fm.sub + (root.fm.saved ? ", downloaded" : ""); accessible-item-selected: root.fm.selected; accessible-action-default => { root.activated(); } z: -1; mouse-cursor: pointer; clicked => { root.clicked(); } double-clicked => { root.activated(); } }
+    ta := TouchArea { accessible-role: list-item; accessible-label: root.fm.saved ? @tr("{}, {}, downloaded", root.fm.title, root.fm.sub) : (root.fm.title + ", " + root.fm.sub); accessible-item-selected: root.fm.selected; accessible-action-default => { root.activated(); } z: -1; mouse-cursor: pointer; clicked => { root.clicked(); } double-clicked => { root.activated(); } }
 }
 
 // Cover tile of the rich music dialog's grid (YouTube Music): square cover, title,
@@ -131,8 +131,8 @@ component CoverTile inherits Rectangle {
         }
     }
     Text { x: 8px; y: root.cover-h + 14px; width: parent.width - 16px; text: root.fm.title; color: fm.selected ? Theme.accent-bright : Theme.fg-1; font-size: Metrics.font-sm; font-weight: 600; overflow: elide; }
-    Text { x: 8px; y: root.cover-h + 32px; width: parent.width - 16px; text: root.fm.sub; color: Theme.fg-a2; font-size: Metrics.font-micro; overflow: elide; }
-    ta := TouchArea { accessible-role: list-item; accessible-label: root.fm.title + ", " + root.fm.sub + (root.fm.saved ? ", downloaded" : ""); accessible-item-selected: root.fm.selected; accessible-action-default => { root.activated(); } mouse-cursor: pointer; clicked => { root.clicked(); } double-clicked => { root.activated(); } }
+    Text { x: 8px; y: root.cover-h + 35px; width: parent.width - 16px; text: root.fm.sub; color: Theme.fg-a2; font-size: Metrics.font-micro; overflow: elide; }
+    ta := TouchArea { accessible-role: list-item; accessible-label: root.fm.saved ? @tr("{}, {}, downloaded", root.fm.title, root.fm.sub) : (root.fm.title + ", " + root.fm.sub); accessible-item-selected: root.fm.selected; accessible-action-default => { root.activated(); } mouse-cursor: pointer; clicked => { root.clicked(); } double-clicked => { root.activated(); } }
 }
 
 // List / grid toggle of the plugin dialog: in the modal's title row, or at the end of the
@@ -142,10 +142,10 @@ component ViewToggle inherits HorizontalLayout {
     callback view(bool);
     alignment: center; spacing: 2px; padding-right: 8px;
     VerticalLayout { alignment: center;
-        ViewButton { label: "List view"; active: !root.grid; clicked => { root.view(false); }
+        ViewButton { label: @tr("List view"); active: !root.grid; clicked => { root.view(false); }
             base: @image-url("../../assets/icons/layers/list-twotone-b.svg"); accent: @image-url("../../assets/icons/layers/list-twotone-a.svg"); dim: @image-url("../../assets/icons/layers/list-twotone-d.svg"); } }
     VerticalLayout { alignment: center;
-        ViewButton { label: "Grid view"; active: root.grid; clicked => { root.view(true); }
+        ViewButton { label: @tr("Grid view"); active: root.grid; clicked => { root.view(true); }
             base: @image-url("../../assets/icons/layers/grid-twotone-b.svg"); accent: @image-url("../../assets/icons/layers/grid-twotone-a.svg"); dim: @image-url("../../assets/icons/layers/grid-twotone-d.svg"); } }
 }
 
@@ -159,7 +159,7 @@ export component MusicBody inherits Rectangle {
     in property <bool> page;
     in property <string> title;
     accessible-role: AccessibleRole.text;
-    accessible-label: root.title != "" ? root.title : "Plugin";
+    accessible-label: root.title != "" ? root.title : @tr("Plugin");
     in property <[Item]> results;
     in property <[image]> logos;
     in property <string> status;
@@ -168,15 +168,21 @@ export component MusicBody inherits Rectangle {
     in property <image> detail-cover;  // optional large cover above the detail text
     in property <bool> has-detail-cover;
     in property <string> placeholder;
-    in property <string> search-label: "Search";
+    in property <string> search-label: @tr("Search");
     in property <string> primary-text;
     in property <string> secondary-text;
     in property <[string]> sources;
+    in property <[string]> source-labels;
     in-out property <string> source;
     in-out property <string> query;
     in property <[string]> chips;   // optional filter chips (Network Streams groups / categories)
+    in property <[string]> chip-labels;
     in property <string> chip;
+    property <bool> has-chip-labels: root.chip-labels.length == root.chips.length && root.chip-labels.length > 0;
     in property <[string]> actions; // optional extra footer buttons
+    in property <[string]> action-ids; // parallel canonical action ids (falls back to `actions`)
+    in property <string> copy-action-id; // action id that puts `copy-text` on the clipboard
+    in property <bool> secondary-enabled: true; // computed in Rust (no localized text checks)
     in property <[FmRow]> tracks;     // Free Music rows (replace `results` rendering when set)
     in property <bool> rich;          // render `tracks` (Free Music)
     in property <[MdFilter]> filters; // optional dropdown filters under the chips
@@ -217,13 +223,13 @@ export component MusicBody inherits Rectangle {
                 VerticalLayout { alignment: center;
                     Rectangle { width: 30px; height: 30px; border-radius: Metrics.radius-sm; background: mx.has-hover ? Theme.bg-a1 : transparent;
                         Icon { width: 16px; height: 16px; source: @image-url("../../assets/icons/close.svg"); }
-                        mx := TouchArea { accessible-role: button; accessible-label: "Close"; mouse-cursor: pointer; clicked => { root.close(); } } } }
+                        mx := TouchArea { accessible-role: button; accessible-label: @tr("Close"); mouse-cursor: pointer; clicked => { root.close(); } } } }
             }
         }
         if !root.info-only: HorizontalLayout {
             padding: 12px; spacing: 8px;
             if root.sources.length > 0: Dropdown {
-                width: 180px; options: root.sources; value: root.source;
+                width: 180px; options: root.sources; labels: root.source-labels; value: root.source;
                 selected(i, o) => { root.source = o; }
             }
             Rectangle {
@@ -258,13 +264,14 @@ export component MusicBody inherits Rectangle {
                 }
                 chip-row := HorizontalLayout {
                     x: 0; y: 0; height: 26px; spacing: 6px; alignment: start;
-                    for c in root.chips: Rectangle {
+                    for c[ci] in root.chips: Rectangle {
+                        property <string> c-disp: root.has-chip-labels ? root.chip-labels[ci] : c;
                         width: min(180px, ct.preferred-width + 20px); height: 26px; border-radius: self.height / 2;
                         background: c == root.chip ? Theme.accent.with-alpha(0.30) : (cta.has-hover ? Theme.bg-a1 : Theme.bg-a3);
                         border-width: 1px; border-color: c == root.chip ? Theme.accent : transparent;
-                        ct := Text { x: 10px; width: parent.width - 20px; text: c; color: c == root.chip ? Theme.fg-1 : Theme.fg-a2; font-size: Metrics.font-sm; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
-                        cta := TouchArea { accessible-role: button; accessible-label: c; accessible-checked: c == root.chip; mouse-cursor: pointer; clicked => { root.selected = -1; root.chip-clicked(c); } }
-                        if ct.preferred-width > ct.width + 1px: Tooltip { text: @markdown("\{c}"); }
+                        ct := Text { x: 10px; width: parent.width - 20px; text: parent.c-disp; color: c == root.chip ? Theme.fg-1 : Theme.fg-a2; font-size: Metrics.font-sm; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
+                        cta := TouchArea { accessible-role: button; accessible-label: parent.c-disp; accessible-checked: c == root.chip; mouse-cursor: pointer; clicked => { root.selected = -1; root.chip-clicked(c); } }
+                        if ct.preferred-width > ct.width + 1px: Tooltip { text: @markdown("\{parent.c-disp}"); }
                     }
                 }
             }
@@ -273,7 +280,7 @@ export component MusicBody inherits Rectangle {
         if root.filters.length > 0: HorizontalLayout {
             padding-left: 12px; padding-right: 12px; padding-bottom: 8px; spacing: 8px;
             for f in root.filters: Dropdown {
-                horizontal-stretch: 1; height: 32px; options: f.options; value: f.value;
+                horizontal-stretch: 1; height: 32px; options: f.options; labels: f.labels; value: f.value;
                 selected(i, o) => { root.selected = -1; root.filter(f.name, o); }
             }
         }
@@ -285,12 +292,12 @@ export component MusicBody inherits Rectangle {
                 // owner allows a grid). Same keys as below; scrolling near the end loads more.
                 if root.rich: rk := FocusScope {
                     accessible-role: list;
-                    accessible-label: root.grid ? "Results, grid" : "Results";
+                    accessible-label: root.grid ? @tr("Results, grid") : @tr("Results");
                     property <length> gap: 10px;
                     property <length> inner: sv.width - 14px;
                     property <int> cols: max(1, floor((self.inner + self.gap) / (160px + self.gap)));
                     property <length> tile-w: (self.inner - (self.cols - 1) * self.gap) / self.cols;
-                    property <length> tile-h: self.tile-w - 16px + 60px;
+                    property <length> tile-h: self.tile-w - 16px + 64px;
                     property <length> row-h: root.grid ? self.tile-h : 52px;
                     property <length> stride: root.grid ? self.tile-h + self.gap : 54px;
                     property <int> n: root.tracks.length;
@@ -355,8 +362,8 @@ export component MusicBody inherits Rectangle {
                                 }
                             }
                             if root.has-more: Rectangle { x: 0; y: rk.content-h - 40px; width: rk.inner; height: 40px;
-                                Text { text: "Load more"; color: Theme.accent; font-size: Metrics.font-sm; horizontal-alignment: center; vertical-alignment: center; }
-                                TouchArea { accessible-role: button; accessible-label: "Load more"; mouse-cursor: pointer; clicked => { root.more(); } }
+                                Text { text: @tr("Load more"); color: Theme.accent; font-size: Metrics.font-sm; horizontal-alignment: center; vertical-alignment: center; }
+                                TouchArea { accessible-role: button; accessible-label: @tr("Load more"); mouse-cursor: pointer; clicked => { root.more(); } }
                             }
                         }
                         if root.grid: Rectangle {
@@ -372,8 +379,8 @@ export component MusicBody inherits Rectangle {
                                 }
                             }
                             if root.has-more: Rectangle { x: 0; y: rk.content-h - 40px; width: rk.inner; height: 40px;
-                                Text { text: "Load more"; color: Theme.accent; font-size: Metrics.font-sm; horizontal-alignment: center; vertical-alignment: center; }
-                                TouchArea { accessible-role: button; accessible-label: "Load more"; mouse-cursor: pointer; clicked => { root.more(); } }
+                                Text { text: @tr("Load more"); color: Theme.accent; font-size: Metrics.font-sm; horizontal-alignment: center; vertical-alignment: center; }
+                                TouchArea { accessible-role: button; accessible-label: @tr("Load more"); mouse-cursor: pointer; clicked => { root.more(); } }
                             }
                         }
                     }
@@ -383,13 +390,13 @@ export component MusicBody inherits Rectangle {
                 // row), Home / End jump, Enter plays; the selection is kept in view.
                 if !root.rich: ks := FocusScope {
                     accessible-role: list;
-                    accessible-label: root.grid ? "Results, grid" : "Results";
+                    accessible-label: root.grid ? @tr("Results, grid") : @tr("Results");
                     property <length> gap: 10px;
                     property <length> inner: rsv.width - 14px;  // room for the scroll bar
                     property <int> cols: max(1, floor((self.inner + self.gap) / (150px + self.gap)));
                     property <length> tile-w: (self.inner - (self.cols - 1) * self.gap) / self.cols;
                     property <length> logo-h: self.tile-w * 0.62;
-                    property <length> tile-h: self.logo-h + 54px;
+                    property <length> tile-h: self.logo-h + 62px;
                     property <length> row-h: root.grid ? self.tile-h : 36px;
                     property <length> stride: root.grid ? self.tile-h + self.gap : 38px;
                     property <bool> g: root.grid;
@@ -458,22 +465,24 @@ export component MusicBody inherits Rectangle {
                             height: self.width; border-radius: Metrics.radius-md; clip: true; background: Theme.bg-a4;
                             Image { width: 100%; height: 100%; source: root.detail-cover; image-fit: cover; }
                         }
-                        Text { text: root.detail == "" ? "Select a result to see the details." : root.detail; wrap: word-wrap; color: root.detail == "" ? Theme.fg-a3 : Theme.fg-1; font-size: Metrics.font-sm; }
+                        Text { text: root.detail == "" ? @tr("Select a result to see the details.") : root.detail; wrap: word-wrap; color: root.detail == "" ? Theme.fg-a3 : Theme.fg-1; font-size: Metrics.font-sm; }
                     }
                 }
             }
         }
         copier := TextInput { height: 0px; visible: false; text: root.copy-text; read-only: true; }
-        if root.rich: Text { x: 12px; width: parent.width - 24px; height: 18px; text: root.status; color: Theme.fg-a2; font-size: Metrics.font-sm; overflow: elide; }
+        if root.rich: Text { x: 12px; width: parent.width - 24px; height: 20px; vertical-alignment: center; text: root.status; color: Theme.fg-a2; font-size: Metrics.font-sm; overflow: elide; }
         HorizontalLayout {
             padding: 12px; padding-top: root.rich ? 6px : 12px; spacing: 8px;
             if !root.rich: Text { horizontal-stretch: 1; text: root.status; color: Theme.fg-a2; font-size: Metrics.font-sm; wrap: word-wrap; vertical-alignment: center; }
             if root.rich: Rectangle { horizontal-stretch: 1; }
-            if !root.page: FlatButton { text: "Close"; clicked => { root.close(); } }
-            for act in root.actions: FlatButton { text: act; enabled: !root.busy || root.rich; clicked => {
-                if act == "Copy credit" { copier.select-all(); copier.copy(); copier.clear-selection(); }
-                root.action(act, root.selected); } }
-            if !root.info-only || root.secondary-text != "": FlatButton { text: root.secondary-text; enabled: root.info-only || ((!root.busy || root.rich) && root.secondary-text != "Preview only" && (root.secondary-text == "Choose file…" || ((root.selected >= 0 || root.secondary-text == "Write all" || (root.rich && root.detail != "")) && root.results.length > 0))); clicked => { root.secondary(root.selected); } }
+            if !root.page: FlatButton { text: @tr("Close"); clicked => { root.close(); } }
+            for act[idx] in root.actions: FlatButton {
+                property <string> act-id: idx < root.action-ids.length ? root.action-ids[idx] : act;
+                text: act; enabled: !root.busy || root.rich; clicked => {
+                if root.copy-action-id != "" && self.act-id == root.copy-action-id { copier.select-all(); copier.copy(); copier.clear-selection(); }
+                root.action(self.act-id, root.selected); } }
+            if !root.info-only || root.secondary-text != "": FlatButton { text: root.secondary-text; enabled: root.info-only || root.secondary-enabled; clicked => { root.secondary(root.selected); } }
             if !root.info-only || root.primary-text != "": Rectangle {
                 property <bool> on: root.info-only || ((root.selected >= 0 || (root.rich && root.detail != "")) && (!root.busy || root.rich));
                 width: max(96px, pt.preferred-width + 24px); height: 32px; border-radius: Metrics.radius-md;
@@ -498,7 +507,7 @@ export component NowPlayingCard inherits Rectangle {
     height: 120px;
     border-radius: Metrics.radius-xxl;
     accessible-role: AccessibleRole.text;
-    accessible-label: "Now playing: " + root.station + (root.track != "" ? ", " + root.track : "");
+    accessible-label: root.track != "" ? @tr("Now playing: {}, {}", root.station, root.track) : @tr("Now playing: {}", root.station);
     accessible-description: root.info;
     background: Theme.bg-a4.with-alpha(0.88);
     border-width: 1px; border-color: Theme.accent.with-alpha(0.45);
@@ -513,7 +522,7 @@ export component NowPlayingCard inherits Rectangle {
         }
         VerticalLayout {
             alignment: center; spacing: 4px;
-            Text { text: "NOW PLAYING"; color: Theme.accent; font-size: Metrics.font-xs; font-weight: 700; letter-spacing: 1px; }
+            Text { text: @tr("NOW PLAYING"); color: Theme.accent; font-size: Metrics.font-xs; font-weight: 700; letter-spacing: 1px; }
             Text { text: root.station; color: Theme.fg-1; font-size: Metrics.font-h3; font-weight: 600; overflow: elide; }
             if root.track != "": Text { text: root.track; color: Theme.fg-a2; font-size: Metrics.font-base; overflow: elide; }
             if root.info != "": Text { text: root.info; color: Theme.fg-a3; font-size: Metrics.font-sm; overflow: elide; }

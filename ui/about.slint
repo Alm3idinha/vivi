@@ -16,7 +16,7 @@ export global About {
     in property <string> latest;
     in property <string> notes;
     in property <string> message;
-    in property <string> download-label: "Download";
+    in property <string> download-label: @tr("Download");
     in-out property <bool> auto-check;
     in-out property <string> copied;
     callback check();
@@ -42,7 +42,7 @@ component LinkRow inherits Rectangle {
         Text { text: root.title; color: Theme.fg-1; font-size: Metrics.font-base; vertical-alignment: center; }
         Text { horizontal-stretch: 1; text: root.sub; color: Theme.fg-a3; font-size: Metrics.font-md; vertical-alignment: center; horizontal-alignment: right; overflow: elide; }
     }
-    ta := TouchArea { accessible-role: button; accessible-label: root.title + ": " + root.sub; accessible-action-default => { About.link(root.url); } mouse-cursor: pointer; clicked => { About.link(root.url); } }
+    ta := TouchArea { accessible-role: button; accessible-label: @tr("{}: {}", root.title, root.sub); accessible-action-default => { About.link(root.url); } mouse-cursor: pointer; clicked => { About.link(root.url); } }
     kf := FocusScope {
         focus-on-click: false;
         key-pressed(e) => {
@@ -61,7 +61,7 @@ export component AboutPage inherits VerticalLayout {
     Card {
         HorizontalLayout {
             padding: 20px; spacing: 20px;
-            Image { width: 88px; height: 88px; source: @image-url("../packaging/vivi.png"); image-fit: contain; accessible-role: AccessibleRole.image; accessible-label: "vivi icon"; }
+            Image { width: 88px; height: 88px; source: @image-url("../packaging/vivi.png"); image-fit: contain; accessible-role: AccessibleRole.image; accessible-label: @tr("vivi icon"); }
             VerticalLayout {
                 alignment: center; spacing: 4px; horizontal-stretch: 1;
                 HorizontalLayout { spacing: 10px; alignment: start;
@@ -71,7 +71,7 @@ export component AboutPage inherits VerticalLayout {
                         vt := Text { text: "v" + About.version; color: Theme.accent-bright; font-size: Metrics.font-sm; font-weight: 600; }
                     }
                 }
-                Text { text: "Fast, lightweight media player built on libmpv and Slint."; color: Theme.fg-a1; font-size: Metrics.font-md; wrap: word-wrap; }
+                Text { text: @tr("Fast, lightweight media player built on libmpv and Slint."); color: Theme.fg-a1; font-size: Metrics.font-md; wrap: word-wrap; }
                 Text { text: About.license + " · © 2026 Ruslan Popelyshyn"; color: Theme.fg-a3; font-size: Metrics.font-sm; }
             }
         }
@@ -85,33 +85,33 @@ export component AboutPage inherits VerticalLayout {
                     Text {
                         font-size: Metrics.font-lg; font-weight: 600;
                         color: About.state == "available" ? Theme.accent-bright : Theme.fg-1;
-                        text: About.state == "checking" ? "Checking for updates…"
-                            : About.state == "current" ? "vivi is up to date"
-                            : About.state == "available" ? "Version " + About.latest + " available"
-                            : About.state == "error" ? "Could not check for updates" : "Updates";
+                        text: About.state == "checking" ? @tr("Checking for updates…")
+                            : About.state == "current" ? @tr("vivi is up to date")
+                            : About.state == "available" ? @tr("Version {} available", About.latest)
+                            : About.state == "error" ? @tr("Could not check for updates") : @tr("Updates");
                     }
                     Text { text: About.message; color: Theme.fg-a3; font-size: Metrics.font-sm; wrap: word-wrap; }
                 }
                 if About.state == "available": VerticalLayout { alignment: center; PrimaryButton { text: About.download-label; clicked => { About.download(); } } }
-                VerticalLayout { alignment: center; SecondaryButton { icon: @image-url("../assets/icons/refresh.svg"); text: "Check for updates"; enabled: About.state != "checking"; clicked => { About.check(); } } }
+                VerticalLayout { alignment: center; SecondaryButton { icon: @image-url("../assets/icons/refresh.svg"); text: @tr("Check for updates"); enabled: About.state != "checking"; clicked => { About.check(); } } }
             }
             if About.state == "available" && About.notes != "": Rectangle {
                 background: Theme.field; border-radius: Metrics.radius-md;
                 VerticalLayout { padding: 12px; spacing: 6px;
-                    SectionHeader { caps: true; text: "RELEASE NOTES"; }
+                    SectionHeader { caps: true; text: @tr("RELEASE NOTES"); }
                     Text { text: About.notes; color: Theme.fg-2; font-size: Metrics.font-md; wrap: word-wrap; }
                 }
             }
             Rectangle { height: 1px; background: Theme.divider; }
             HorizontalLayout { spacing: 12px;
                 VerticalLayout { horizontal-stretch: 1; alignment: center;
-                    Text { text: "Check automatically on startup"; color: Theme.fg-1; font-size: Metrics.font-base; }
-                    Text { text: "Contacts api.github.com once per launch. Off by default."; color: Theme.fg-a3; font-size: Metrics.font-sm; }
+                    Text { text: @tr("Check automatically on startup"); color: Theme.fg-1; font-size: Metrics.font-base; }
+                    Text { text: @tr("Contacts api.github.com once per launch. Off by default."); color: Theme.fg-a3; font-size: Metrics.font-sm; }
                 }
-                Toggle { on: About.auto-check; label: "Check automatically on startup"; toggled => { About.auto-check = !About.auto-check; About.auto-toggled(About.auto-check); } }
+                Toggle { on: About.auto-check; label: @tr("Check automatically on startup"); toggled => { About.auto-check = !About.auto-check; About.auto-toggled(About.auto-check); } }
             }
             HorizontalLayout { alignment: start;
-                LinkRow { width: 220px; title: "What's new"; sub: "Changelog"; url: "changelog"; }
+                LinkRow { width: 220px; title: @tr("What's new"); sub: @tr("Changelog"); url: "changelog"; }
             }
         }
     }
@@ -120,8 +120,8 @@ export component AboutPage inherits VerticalLayout {
         VerticalLayout {
             padding: 18px; spacing: 6px;
             HorizontalLayout {
-                SectionHeader { caps: true; horizontal-stretch: 1; text: "BUILD"; vertical-alignment: center; }
-                SecondaryButton { icon: @image-url("../assets/icons/copy.svg"); text: About.copied != "" ? About.copied : "Copy system info"; clicked => { ti.select-all(); ti.copy(); ti.clear-selection(); About.copied = "Copied ✓"; } }
+                SectionHeader { caps: true; horizontal-stretch: 1; text: @tr("BUILD"); vertical-alignment: center; }
+                SecondaryButton { icon: @image-url("../assets/icons/copy.svg"); text: About.copied != "" ? About.copied : @tr("Copy system info"); clicked => { ti.select-all(); ti.copy(); ti.clear-selection(); About.copied = @tr("Copied ✓"); } }
             }
             for k[i] in About.build-keys: HorizontalLayout {
                 height: 24px;
@@ -138,21 +138,21 @@ export component AboutPage inherits VerticalLayout {
     Card {
         VerticalLayout {
             padding: 10px; spacing: 0px;
-            LinkRow { title: "Website"; sub: "viviplayer.app"; url: "https://viviplayer.app"; }
-            LinkRow { title: "Plugins"; sub: "plugins.viviplayer.app"; url: "https://plugins.viviplayer.app"; }
-            LinkRow { title: "Source code"; sub: "github.com/Loafer19/vivi"; url: "https://github.com/Loafer19/vivi"; }
-            LinkRow { title: "Report a bug"; sub: "Opens a prefilled GitHub issue"; url: "bug"; }
-            LinkRow { title: "License"; sub: About.license; url: "https://github.com/Loafer19/vivi/blob/master/LICENSE"; }
+            LinkRow { title: @tr("Website"); sub: "viviplayer.app"; url: "https://viviplayer.app"; }
+            LinkRow { title: @tr("Plugins"); sub: "plugins.viviplayer.app"; url: "https://plugins.viviplayer.app"; }
+            LinkRow { title: @tr("Source code"); sub: "github.com/Loafer19/vivi"; url: "https://github.com/Loafer19/vivi"; }
+            LinkRow { title: @tr("Report a bug"); sub: @tr("Opens a prefilled GitHub issue"); url: "bug"; }
+            LinkRow { title: @tr("License"); sub: About.license; url: "https://github.com/Loafer19/vivi/blob/master/LICENSE"; }
         }
     }
     // Credits
     Card {
         VerticalLayout {
             padding: 18px; spacing: 8px;
-            SectionHeader { caps: true; text: "CREDITS"; }
-            Text { text: "Playback by libmpv (mpv.io) · Interface by Slint (slint.dev)"; color: Theme.fg-2; font-size: Metrics.font-md; wrap: word-wrap; }
-            Text { text: "Data sources: LRCLIB, OpenSubtitles, Jamendo, Internet Archive, AcoustID / MusicBrainz, Discogs, Deezer, iTunes, Last.fm"; color: Theme.fg-a1; font-size: Metrics.font-md; wrap: word-wrap; }
-            Text { text: "Design inspired by Juxtopposed's VLC redesign."; color: Theme.fg-a3; font-size: Metrics.font-sm; }
+            SectionHeader { caps: true; text: @tr("CREDITS"); }
+            Text { text: @tr("Playback by libmpv (mpv.io) · Interface by Slint (slint.dev)"); color: Theme.fg-2; font-size: Metrics.font-md; wrap: word-wrap; }
+            Text { text: @tr("Data sources: LRCLIB, OpenSubtitles, Jamendo, Internet Archive, AcoustID / MusicBrainz, Discogs, Deezer, iTunes, Last.fm"); color: Theme.fg-a1; font-size: Metrics.font-md; wrap: word-wrap; }
+            Text { text: @tr("Design inspired by Juxtopposed's VLC redesign."); color: Theme.fg-a3; font-size: Metrics.font-sm; }
         }
     }
 }

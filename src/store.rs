@@ -103,17 +103,21 @@ pub enum RecentKind {
 }
 
 impl RecentKind {
-    /// Short type label shown on the entry.
+    /// Short canonical English type label (kept stable for IPC).
     pub fn label(self) -> &'static str {
         match self {
-            Self::Video => "Video",
-            Self::Audio => "Audio",
-            Self::Folder => "Folder",
-            Self::Playlist => "Playlist",
-            Self::Stream => "Stream",
-            Self::Web => "Web video",
-            Self::Music => "Free Music",
+            Self::Video => crate::i18n::tr_mark("Video"),
+            Self::Audio => crate::i18n::tr_mark("Audio"),
+            Self::Folder => crate::i18n::tr_mark("Folder"),
+            Self::Playlist => crate::i18n::tr_mark("Playlist"),
+            Self::Stream => crate::i18n::tr_mark("Stream"),
+            Self::Web => crate::i18n::tr_mark("Web video"),
+            Self::Music => crate::i18n::tr_mark("Free Music"),
         }
+    }
+    /// Localized short type label shown on UI badges and menus.
+    pub fn display_label(self) -> &'static str {
+        crate::i18n::tr(self.label())
     }
     /// Icon name in the context-menu icon set.
     pub fn menu_icon(self) -> &'static str {

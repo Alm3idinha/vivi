@@ -39,6 +39,8 @@ pub const API_KEY: &str = "user-data/vivi/host-api";
 pub const API_VERSION: i64 = 1;
 /// `user-data/vivi/host-features`: [`FEATURES`] joined with spaces.
 pub const FEATURES_KEY: &str = "user-data/vivi/host-features";
+/// `user-data/vivi/locale`: active BCP-47 locale tag (e.g. `"en"`, `"zh-CN"`).
+pub const LOCALE_KEY: &str = "user-data/vivi/locale";
 /// Host features a package can rely on when listed:
 /// * `dialog`: `vivi-dialog` / `vivi-dialog-close` (the shared plugin dialog),
 /// * `confirm`: `vivi-confirm`,
@@ -51,8 +53,10 @@ pub const FEATURES_KEY: &str = "user-data/vivi/host-features";
 /// * `indicators`: `vivi-indicator` / `vivi-indicator-clear` (top-bar status chips),
 /// * `sleep`: `vivi-sleep <spec>` (the shared sleep timer, state in `user-data/vivi/sleep`),
 /// * `menu-when`: `when` / `when_source` / `hidden` on player-menu contributions and
-///   `vivi-menu <id> [command] show|hide` (#93).
-pub const FEATURES: [&str; 11] = [
+///   `vivi-menu <id> [command] show|hide` (#93),
+/// * `locale`: [`LOCALE_KEY`] (`user-data/vivi/locale`) reflects the active BCP-47 locale
+///   at startup and on live language switches.
+pub const FEATURES: [&str; 12] = [
     "dialog",
     "confirm",
     "media-meta",
@@ -64,6 +68,7 @@ pub const FEATURES: [&str; 11] = [
     "indicators",
     "sleep",
     "menu-when",
+    "locale",
 ];
 
 /// [`FEATURES`] as published in [`FEATURES_KEY`].
@@ -392,6 +397,59 @@ fn strings(v: &[String]) -> ModelRc<SharedString> {
     ))
 }
 
+const COPY_CREDIT_ACTION: &str = "Copy credit";
+
+fn default_action_ids(actions: &[String]) -> (Vec<String>, String) {
+    let ids = actions.to_vec();
+    let copy_id = if actions.iter().any(|a| a == COPY_CREDIT_ACTION) {
+        COPY_CREDIT_ACTION.to_string()
+    } else {
+        String::new()
+    };
+    (ids, copy_id)
+}
+
+fn compute_secondary_enabled(
+    secondary: &str,
+    selected: i32,
+    detail: &str,
+    results_len: usize,
+    info_only: bool,
+    busy: bool,
+    rich: bool,
+) -> bool {
+    if info_only {
+        return true;
+    }
+    if busy && !rich {
+        return false;
+    }
+    // `secondary` is the displayed label: an external plugin may send it localized, so
+    // match the canonical English label or any bundled translation of it.
+    let is = |msgid: &str| crate::i18n::is_msgid_or_translation(secondary, msgid);
+    if is("Preview only") {
+        return false;
+    }
+    if is("Choose file…") {
+        return true;
+    }
+    results_len > 0 && (selected >= 0 || is("Write all") || (rich && !detail.is_empty()))
+}
+
+fn sync_secondary_enabled(st: &crate::MusicDialogState<'_>, selected: i32) {
+    let caps = st.get_caps();
+    let enabled = compute_secondary_enabled(
+        st.get_secondary().as_str(),
+        selected,
+        st.get_detail().as_str(),
+        st.get_results().row_count(),
+        caps.info,
+        st.get_busy(),
+        caps.rich,
+    );
+    st.set_secondary_enabled(enabled);
+}
+
 /// Rebuild the dialog's rows from the package's rows and the decoded covers.
 fn refresh_rows() {
     let Some(a) = app() else { return };
@@ -479,16 +537,21 @@ pub fn dialog(a: &crate::AppWindow, id: &str, u: DialogUpdate) {
         st.set_results(ModelRc::new(VecModel::from(Vec::<crate::Item>::new())));
         st.set_filters(ModelRc::new(VecModel::from(Vec::<crate::MdFilter>::new())));
         st.set_actions(strings(&[]));
+        st.set_action_ids(strings(&[]));
+        st.set_copy_action_id("".into());
         st.set_sources(strings(&[]));
+        st.set_source_labels(strings(&[]));
         st.set_chips(strings(&[]));
+        st.set_chip_labels(strings(&[]));
         st.set_detail("".into());
         st.set_copy("".into());
         st.set_status("".into());
         st.set_has_more(false);
         st.set_title("".into());
-        st.set_primary("Play".into());
+        st.set_primary(crate::i18n::tr("Play").into());
         st.set_secondary("".into());
-        st.set_search_label("Search".into());
+        st.set_secondary_enabled(false);
+        st.set_search_label(crate::i18n::tr("Search").into());
         HOST.with(|h| h.borrow_mut().rows.clear());
     }
     HOST.with(|h| h.borrow_mut().owners.insert(id.to_string()));
@@ -533,7 +596,10 @@ pub fn dialog(a: &crate::AppWindow, id: &str, u: DialogUpdate) {
         st.set_chips(strings(v));
     }
     if let Some(v) = &u.actions {
+        let (ids, copy_id) = default_action_ids(v);
         st.set_actions(strings(v));
+        st.set_action_ids(strings(&ids));
+        st.set_copy_action_id(copy_id.into());
     }
     if let Some(v) = u.busy {
         st.set_busy(v);
@@ -550,6 +616,7 @@ pub fn dialog(a: &crate::AppWindow, id: &str, u: DialogUpdate) {
             .map(|f| crate::MdFilter {
                 name: f.name.as_str().into(),
                 options: strings(&f.options),
+                labels: ModelRc::default(),
                 value: f.value.as_str().into(),
             })
             .collect();
@@ -577,6 +644,7 @@ pub fn dialog(a: &crate::AppWindow, id: &str, u: DialogUpdate) {
         refresh_rows();
         want_covers(urls);
     }
+    sync_secondary_enabled(&st, st.get_selected());
     if u.open {
         ov.set_settings_open(false);
         // A page of the Streams hub for sources, a modal otherwise (#86).
@@ -611,6 +679,20 @@ pub fn ui_event(id: &str, name: &str, args: &[String]) {
         return;
     }
     let a = app();
+    if let Some(a) = &a {
+        let st = a.global::<crate::MusicDialogState>();
+        match name {
+            "select" => {
+                let sel = args
+                    .first()
+                    .and_then(|s| s.parse::<i32>().ok())
+                    .unwrap_or_else(|| st.get_selected());
+                sync_secondary_enabled(&st, sel);
+            }
+            "search" | "chip" | "filter" => sync_secondary_enabled(&st, -1),
+            _ => {}
+        }
+    }
     if name == "view" {
         let g = args.first().map(String::as_str) == Some("grid");
         HOST.with(|h| h.borrow_mut().grid = g);
@@ -623,7 +705,11 @@ pub fn ui_event(id: &str, name: &str, args: &[String]) {
 /// `vivi-confirm <id> <key> <json>`.
 pub fn confirm(a: &crate::AppWindow, id: &str, key: &str, c: Confirm) {
     HOST.with(|h| h.borrow_mut().owners.insert(id.to_string()));
-    let ok = if c.ok.is_empty() { "OK" } else { &c.ok };
+    let ok = if c.ok.is_empty() {
+        crate::i18n::tr("OK")
+    } else {
+        &c.ok
+    };
     crate::dialogs::confirm(a, id, key, &c.title, &c.heading, &c.text, ok);
 }
 
@@ -862,6 +948,13 @@ mod tests {
     }
 
     #[test]
+    fn host_features_advertises_locale() {
+        assert_eq!(LOCALE_KEY, "user-data/vivi/locale");
+        assert!(FEATURES.contains(&"locale"));
+        assert!(features().split(' ').any(|w| w == "locale"));
+    }
+
+    #[test]
     fn meta_and_confirm_json() {
         let m: Meta = serde_json::from_str(
             r#"{"items":[{"url":"u1","title":"A"},{"url":"u2","title":"B","artist":"C"}]}"#,
@@ -940,5 +1033,93 @@ mod tests {
             "cdn.example"
         );
         assert_eq!(url_host("http://i.ytimg.com/vi/x.webp"), "i.ytimg.com");
+    }
+
+    #[test]
+    fn action_ids_and_secondary_enabled_are_decoupled() {
+        let actions = vec!["Queue".into(), "Copy credit".into()];
+        let (ids, copy_id) = default_action_ids(&actions);
+        assert_eq!(ids, actions);
+        assert_eq!(copy_id, "Copy credit");
+
+        let no_copy = vec!["Queue".into()];
+        let (ids2, copy_id2) = default_action_ids(&no_copy);
+        assert_eq!(ids2, no_copy);
+        assert_eq!(copy_id2, "");
+
+        assert!(compute_secondary_enabled(
+            "Download", 0, "", 2, false, false, true
+        ));
+        assert!(!compute_secondary_enabled(
+            "Preview only",
+            0,
+            "",
+            2,
+            false,
+            false,
+            true
+        ));
+        assert!(compute_secondary_enabled(
+            "Choose file…",
+            -1,
+            "",
+            0,
+            false,
+            false,
+            false
+        ));
+        assert!(!compute_secondary_enabled(
+            "Choose file…",
+            -1,
+            "",
+            0,
+            false,
+            true,
+            false
+        ));
+        assert!(compute_secondary_enabled(
+            "Write all",
+            -1,
+            "",
+            3,
+            false,
+            false,
+            false
+        ));
+        assert!(!compute_secondary_enabled(
+            "Download", -1, "", 0, false, false, true
+        ));
+        assert!(compute_secondary_enabled(
+            "Download", -1, "details", 1, false, false, true
+        ));
+        assert!(compute_secondary_enabled(
+            "Preview only",
+            -1,
+            "",
+            0,
+            true,
+            true,
+            true
+        ));
+
+        // Localized labels (zh_CN) behave like their canonical English counterparts.
+        assert!(!compute_secondary_enabled(
+            "仅试听",
+            0,
+            "",
+            2,
+            false,
+            false,
+            true
+        ));
+        assert!(compute_secondary_enabled(
+            "选择文件…",
+            -1,
+            "",
+            0,
+            false,
+            false,
+            false
+        ));
     }
 }

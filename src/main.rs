@@ -14,6 +14,9 @@ mod filepick;
 mod fx;
 mod home;
 mod homeview;
+mod i18n;
+#[cfg(test)]
+mod i18n_po;
 mod images;
 mod ipc;
 mod keymap;
@@ -110,11 +113,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     app::startup::init()?;
 
     let app = AppWindow::new()?;
+    let cfg = app::state::AppState::new(config::Config::load());
+    i18n::init(&cfg.config());
     let log = std::env::var_os("VIVI_LOG").is_some();
 
     let (player, events, mpv_events) = Player::new(app::wiring::events::wake)?;
     let player = Rc::new(player);
-    let cfg = app::state::AppState::new(config::Config::load());
     app::startup::setup_features(&app, &player, &cfg, log);
 
     // Drain player events on the UI thread.

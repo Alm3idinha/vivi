@@ -53,7 +53,7 @@ pub(crate) fn toggle_ui_hidden(a: &AppWindow) {
         let key = keymap::shown(keymap::Action::HideUi);
         plugins::toast(
             a,
-            &format!("Interface hidden · press {key} to show it again"),
+            &i18n::tr1("Interface hidden · press {} to show it again", key),
         );
     }
 }
@@ -157,7 +157,8 @@ pub(crate) fn on_file_loaded(a: &AppWindow, p: &Rc<Player>, log: bool) {
             }
             if t > 5.0 {
                 let s = t as i64;
-                let msg = format!("Resumed from {}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60);
+                let ts = format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60);
+                let msg = i18n::tr1("Resumed from {}", ts);
                 a.global::<crate::Notices>()
                     .set_resume_offer(msg.as_str().into());
                 a.global::<crate::Notices>().set_resume_text(msg.into());
@@ -207,7 +208,7 @@ pub(crate) fn queue_and_resume(app: &AppWindow, player: &Rc<Player>, log: bool) 
     let p = player.clone();
     app.global::<crate::Panel>().on_queue_add(move || {
         let p = p.clone();
-        crate::filepick::media("Add to queue", true, move |files| {
+        crate::filepick::media(i18n::tr("Add to queue"), true, move |files| {
             for f in files {
                 p.enqueue(&f.to_string_lossy());
             }

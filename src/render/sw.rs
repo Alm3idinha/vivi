@@ -64,7 +64,7 @@ pub(super) fn attach(app: &crate::AppWindow, mpv: Arc<Mpv>) {
         ));
         show_notice(
             app,
-            "No OpenGL driver: video output is off, audio still plays",
+            crate::i18n::tr_mark("No OpenGL driver: video output is off, audio still plays"),
         );
         return;
     }
@@ -89,7 +89,7 @@ pub(super) fn attach(app: &crate::AppWindow, mpv: Arc<Mpv>) {
     RESIZE.with(|r| *r.borrow_mut() = Some(timer));
     show_notice(
         app,
-        "No OpenGL driver: software rendering, video may be slow",
+        crate::i18n::tr_mark("No OpenGL driver: software rendering, video may be slow"),
     );
 }
 
@@ -97,7 +97,7 @@ fn show_notice(app: &crate::AppWindow, msg: &'static str) {
     let w = app.as_weak();
     slint::Timer::single_shot(std::time::Duration::from_secs(1), move || {
         if let Some(a) = w.upgrade() {
-            crate::plugins::toast(&a, msg);
+            crate::plugins::toast(&a, crate::i18n::tr(msg));
         }
     });
 }

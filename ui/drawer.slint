@@ -39,14 +39,14 @@ export component SideDrawer inherits Rectangle {
                     width: 32px; height: 32px; border-radius: Metrics.radius-sm;
                     background: gta.has-hover ? Theme.bg-a1 : transparent;
                     TriIcon { width: 20px; height: 20px; base: @image-url("../assets/icons/layers/settings-twotone-b.svg"); accent: @image-url("../assets/icons/layers/settings-twotone-a.svg"); dim: @image-url("../assets/icons/layers/settings-twotone-d.svg"); }
-                    gta := TouchArea { accessible-role: button; accessible-label: Drawer.title + " settings"; mouse-cursor: pointer; clicked => { Drawer.settings(); } }
+                    gta := TouchArea { accessible-role: button; accessible-label: @tr("{} settings", Drawer.title); mouse-cursor: pointer; clicked => { Drawer.settings(); } }
                 } }
             VerticalLayout { alignment: center;
                 Rectangle {
                     width: 32px; height: 32px; border-radius: Metrics.radius-sm;
                     background: xta.has-hover ? Theme.bg-a1 : transparent;
                     Icon { width: 18px; height: 18px; source: @image-url("../assets/icons/close.svg"); }
-                    xta := TouchArea { accessible-role: button; accessible-label: "Close drawer"; mouse-cursor: pointer; clicked => { root.close(); } }
+                    xta := TouchArea { accessible-role: button; accessible-label: @tr("Close drawer"); mouse-cursor: pointer; clicked => { root.close(); } }
                 } }
         }
         Rectangle { height: 1px; background: Theme.bg-a1; }
@@ -55,8 +55,8 @@ export component SideDrawer inherits Rectangle {
             VerticalLayout {
                 alignment: start; padding: 16px; spacing: 10px;
                 if Drawer.tab == "lyrics" && Lyrics.lines.length == 0: EmptyState {
-                    icon: "music"; title: "No lyrics"; pad-top: 16px;
-                    sentence: Lyrics.state == LyricsState.instrumental ? "Instrumental track: LRCLIB lists no lyrics for it." : "No lyrics for this track yet.";
+                    icon: "music"; title: @tr("No lyrics"); pad-top: 16px;
+                    sentence: Lyrics.state == LyricsState.instrumental ? @tr("Instrumental track: LRCLIB lists no lyrics for it.") : @tr("No lyrics for this track yet.");
                 }
                 if Drawer.tab == "lyrics": VerticalLayout {
                     spacing: 2px;
@@ -73,7 +73,7 @@ export component SideDrawer inherits Rectangle {
                             } }
                         if Lyrics.seekable: TouchArea {
                             accessible-role: button;
-                            accessible-label: "Jump to this line: " + (l == "" ? "instrumental" : l);
+                            accessible-label: l == "" ? @tr("Jump to this line: instrumental") : @tr("Jump to this line: {}", l);
                             accessible-action-default => { Lyrics.cmd("seek-line", i); }
                             mouse-cursor: pointer;
                             changed has-hover => { parent.hover = self.has-hover; }
@@ -87,7 +87,7 @@ export component SideDrawer inherits Rectangle {
                 if Drawer.tab != "lyrics" && Drawer.live && Drawer.sub != "": Text { text: Drawer.sub; color: Theme.fg-a2; font-size: Metrics.font-sm; wrap: word-wrap; }
                 if Drawer.tab != "lyrics" && Drawer.live && Drawer.progress >= 0: MeterBar { value: Drawer.progress; label: Drawer.title; }
                 if Drawer.tab != "lyrics" && Drawer.live && Drawer.rows.length > 0: LiveRows { rows: Drawer.rows; label-w: 96px; value-w: 72px; }
-                if Drawer.tab != "lyrics" && Drawer.actions.length > 0: SectionHeader { text: "Actions"; }
+                if Drawer.tab != "lyrics" && Drawer.actions.length > 0: SectionHeader { text: @tr("Actions"); }
                 if Drawer.tab != "lyrics": VerticalLayout { spacing: 6px;
                     for a in Drawer.actions: HorizontalLayout {
                         spacing: 10px;

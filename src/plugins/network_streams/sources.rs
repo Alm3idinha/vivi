@@ -271,19 +271,23 @@ pub fn is_playlist_source(q: &str) -> bool {
 /// Placeholder of the query field per source.
 pub fn placeholder(mode: usize) -> &'static str {
     match mode {
-        0 => "Station name, e.g. jazz fm",
-        1 => "Press Go for the most popular stations",
-        2 => "Country or code, e.g. Ukraine or UA",
-        3 => "Genre tag, e.g. folk, rock, news",
-        M3U => "Playlist path or URL (.m3u / .m3u8), Choose file…, or a TV channel name",
-        TV_COUNTRY => "Filter countries, then channels by name (Go = back to countries)",
-        TV_CATEGORY => "Filter categories, then channels by name (Go = back to categories)",
-        GENRES => "Filter genres, then stations (Go = back to genres)",
-        SOMAFM => "Filter SomaFM channels by name or genre",
-        SAVED => "Press Go to show favorites",
-        RECENT => "Press Go to show recently played streams",
-        MY_PL => "Filter your playlists, then channels (Go = back). Add one from the M3U source.",
-        _ => "Channel or station name, e.g. news, jazz, bbc",
+        0 => i18n::tr("Station name, e.g. jazz fm"),
+        1 => i18n::tr("Press Go for the most popular stations"),
+        2 => i18n::tr("Country or code, e.g. Ukraine or UA"),
+        3 => i18n::tr("Genre tag, e.g. folk, rock, news"),
+        M3U => i18n::tr("Playlist path or URL (.m3u / .m3u8), Choose file…, or a TV channel name"),
+        TV_COUNTRY => i18n::tr("Filter countries, then channels by name (Go = back to countries)"),
+        TV_CATEGORY => {
+            i18n::tr("Filter categories, then channels by name (Go = back to categories)")
+        }
+        GENRES => i18n::tr("Filter genres, then stations (Go = back to genres)"),
+        SOMAFM => i18n::tr("Filter SomaFM channels by name or genre"),
+        SAVED => i18n::tr("Press Go to show favorites"),
+        RECENT => i18n::tr("Press Go to show recently played streams"),
+        MY_PL => i18n::tr(
+            "Filter your playlists, then channels (Go = back). Add one from the M3U source.",
+        ),
+        _ => i18n::tr("Channel or station name, e.g. news, jazz, bbc"),
     }
 }
 
@@ -308,14 +312,26 @@ pub(crate) fn radio_click(uuid: &str) {
 /// Picker of genres: Popular, Trending, then the biggest radio-browser tags.
 pub fn parse_tags(v: &serde_json::Value) -> Vec<Stream> {
     let mut out = vec![
-        pick("Popular", "Most voted stations", "@topvote"),
-        pick("Trending", "Most played right now", "@topclick"),
+        pick(
+            i18n::tr("Popular"),
+            i18n::tr("Most voted stations"),
+            "@topvote",
+        ),
+        pick(
+            i18n::tr("Trending"),
+            i18n::tr("Most played right now"),
+            "@topclick",
+        ),
     ];
     for t in v.as_array().into_iter().flatten() {
         let name = t["name"].as_str().unwrap_or("").trim();
         let n = t["stationcount"].as_u64().unwrap_or(0);
         if name.len() > 1 && n > 0 {
-            out.push(pick(name, &format!("{n} stations"), name));
+            out.push(pick(
+                name,
+                &i18n::tr_n("{n} station", "{n} stations", n),
+                name,
+            ));
         }
     }
     out
@@ -675,78 +691,78 @@ pub fn load_m3u(src: &str) -> Result<Vec<Stream>, String> {
 
 /// Countries offered by the hub's Radio and TV country filters (name, ISO code).
 pub const HUB_COUNTRIES: [(&str, &str); 30] = [
-    ("Ukraine", "UA"),
-    ("United States", "US"),
-    ("United Kingdom", "GB"),
-    ("Germany", "DE"),
-    ("France", "FR"),
-    ("Poland", "PL"),
-    ("Italy", "IT"),
-    ("Spain", "ES"),
-    ("Portugal", "PT"),
-    ("Netherlands", "NL"),
-    ("Belgium", "BE"),
-    ("Switzerland", "CH"),
-    ("Austria", "AT"),
-    ("Czechia", "CZ"),
-    ("Slovakia", "SK"),
-    ("Romania", "RO"),
-    ("Moldova", "MD"),
-    ("Lithuania", "LT"),
-    ("Latvia", "LV"),
-    ("Estonia", "EE"),
-    ("Finland", "FI"),
-    ("Sweden", "SE"),
-    ("Norway", "NO"),
-    ("Denmark", "DK"),
-    ("Greece", "GR"),
-    ("Turkey", "TR"),
-    ("Canada", "CA"),
-    ("Brazil", "BR"),
-    ("Japan", "JP"),
-    ("Australia", "AU"),
+    (i18n::tr_mark("Ukraine"), "UA"),
+    (i18n::tr_mark("United States"), "US"),
+    (i18n::tr_mark("United Kingdom"), "GB"),
+    (i18n::tr_mark("Germany"), "DE"),
+    (i18n::tr_mark("France"), "FR"),
+    (i18n::tr_mark("Poland"), "PL"),
+    (i18n::tr_mark("Italy"), "IT"),
+    (i18n::tr_mark("Spain"), "ES"),
+    (i18n::tr_mark("Portugal"), "PT"),
+    (i18n::tr_mark("Netherlands"), "NL"),
+    (i18n::tr_mark("Belgium"), "BE"),
+    (i18n::tr_mark("Switzerland"), "CH"),
+    (i18n::tr_mark("Austria"), "AT"),
+    (i18n::tr_mark("Czechia"), "CZ"),
+    (i18n::tr_mark("Slovakia"), "SK"),
+    (i18n::tr_mark("Romania"), "RO"),
+    (i18n::tr_mark("Moldova"), "MD"),
+    (i18n::tr_mark("Lithuania"), "LT"),
+    (i18n::tr_mark("Latvia"), "LV"),
+    (i18n::tr_mark("Estonia"), "EE"),
+    (i18n::tr_mark("Finland"), "FI"),
+    (i18n::tr_mark("Sweden"), "SE"),
+    (i18n::tr_mark("Norway"), "NO"),
+    (i18n::tr_mark("Denmark"), "DK"),
+    (i18n::tr_mark("Greece"), "GR"),
+    (i18n::tr_mark("Turkey"), "TR"),
+    (i18n::tr_mark("Canada"), "CA"),
+    (i18n::tr_mark("Brazil"), "BR"),
+    (i18n::tr_mark("Japan"), "JP"),
+    (i18n::tr_mark("Australia"), "AU"),
 ];
 /// Genre tags of the Radio genre filter.
 pub const HUB_GENRES: [&str; 20] = [
-    "pop",
-    "rock",
-    "jazz",
-    "classical",
-    "electronic",
-    "dance",
-    "hiphop",
-    "ambient",
-    "chillout",
-    "lounge",
-    "news",
-    "talk",
-    "metal",
-    "oldies",
-    "80s",
-    "90s",
-    "country",
-    "blues",
-    "reggae",
-    "folk",
+    i18n::tr_mark("pop"),
+    i18n::tr_mark("rock"),
+    i18n::tr_mark("jazz"),
+    i18n::tr_mark("classical"),
+    i18n::tr_mark("electronic"),
+    i18n::tr_mark("dance"),
+    i18n::tr_mark("hiphop"),
+    i18n::tr_mark("ambient"),
+    i18n::tr_mark("chillout"),
+    i18n::tr_mark("lounge"),
+    i18n::tr_mark("news"),
+    i18n::tr_mark("talk"),
+    i18n::tr_mark("metal"),
+    i18n::tr_mark("oldies"),
+    i18n::tr_mark("80s"),
+    i18n::tr_mark("90s"),
+    i18n::tr_mark("country"),
+    i18n::tr_mark("blues"),
+    i18n::tr_mark("reggae"),
+    i18n::tr_mark("folk"),
 ];
 /// Languages of the Radio language filter (radio-browser names).
 pub const HUB_LANGUAGES: [&str; 12] = [
-    "english",
-    "ukrainian",
-    "german",
-    "french",
-    "spanish",
-    "polish",
-    "italian",
-    "portuguese",
-    "dutch",
-    "czech",
-    "japanese",
-    "turkish",
+    i18n::tr_mark("english"),
+    i18n::tr_mark("ukrainian"),
+    i18n::tr_mark("german"),
+    i18n::tr_mark("french"),
+    i18n::tr_mark("spanish"),
+    i18n::tr_mark("polish"),
+    i18n::tr_mark("italian"),
+    i18n::tr_mark("portuguese"),
+    i18n::tr_mark("dutch"),
+    i18n::tr_mark("czech"),
+    i18n::tr_mark("japanese"),
+    i18n::tr_mark("turkish"),
 ];
 /// Bitrate filter (label, minimum kbps).
 pub const HUB_BITRATES: [(&str, u32); 5] = [
-    ("Any bitrate", 0),
+    (i18n::tr_mark("Any bitrate"), 0),
     ("64+ kbps", 64),
     ("128+ kbps", 128),
     ("192+ kbps", 192),
@@ -755,10 +771,10 @@ pub const HUB_BITRATES: [(&str, u32); 5] = [
 /// Sort filter (label, radio-browser `order`). "Trending" and "Newest" are the
 /// top-new choices.
 pub const HUB_SORTS: [(&str, &str); 4] = [
-    ("Top voted", "votes"),
-    ("Most played", "clickcount"),
-    ("Trending", "clicktrend"),
-    ("Newest", "changetimestamp"),
+    (i18n::tr_mark("Top voted"), "votes"),
+    (i18n::tr_mark("Most played"), "clickcount"),
+    (i18n::tr_mark("Trending"), "clicktrend"),
+    (i18n::tr_mark("Newest"), "changetimestamp"),
 ];
 
 /// The Radio tab's search: name words (may be empty) and its filters.

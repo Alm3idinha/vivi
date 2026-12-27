@@ -8,6 +8,7 @@
 //! `Settings.setting-changed`, so the window and Settings share one handler.
 
 use crate::config::Config;
+use crate::i18n;
 use crate::plugins::{self, contrib, Manifest, Origin, SettingKind};
 use crate::settings::{self, Rows};
 use crate::{AppWindow, ExtAction, ExtTab, ExtWidget, SettingRow};
@@ -107,13 +108,14 @@ pub(crate) fn confirm_uninstall(a: &AppWindow, id: &str, back: bool) {
     let name = plugins::manifests()
         .into_iter()
         .find(|m| m.id == id)
-        .map(|m| m.name)
+        .map(|m| m.display_name().into_owned())
         .or_else(|| {
+            let locale = i18n::current_bcp47();
             plugins::packages::with_state(|s| {
                 s.catalog
                     .iter()
                     .find(|e| e.id == id)
-                    .map(|e| e.name.clone())
+                    .map(|e| e.display_name(locale).to_string())
             })
         })
         .unwrap_or_else(|| id.to_string());
@@ -122,13 +124,13 @@ pub(crate) fn confirm_uninstall(a: &AppWindow, id: &str, back: bool) {
     crate::dialogs::confirm_core_check(
         a,
         "uninstall-plugin",
-        "Uninstall",
-        &format!("Uninstall {name}?"),
-        "Its settings and downloaded data are removed.",
-        "Uninstall",
+        i18n::tr("Uninstall"),
+        &i18n::tr1("Uninstall {}?", &name),
+        i18n::tr("Its settings and downloaded data are removed."),
+        i18n::tr("Uninstall"),
         (
-            "Keep its data",
-            "Its settings and downloaded data stay, ready if you install it again.",
+            i18n::tr("Keep its data"),
+            i18n::tr("Its settings and downloaded data stay, ready if you install it again."),
         ),
         move |keep| {
             let res = plugins::packages::remove(&id, keep);
@@ -140,10 +142,14 @@ pub(crate) fn confirm_uninstall(a: &AppWindow, id: &str, back: bool) {
             }
             settings::refresh_ui();
             plugins::packages::toast(&match res {
-                Ok(()) => {
-                    format!("Uninstalled {name}. If it is running, it stops when Vivi restarts")
-                }
-                Err(e) => format!("Could not uninstall {name}: {e}"),
+                Ok(()) => i18n::tr1(
+                    "Uninstalled {}. If it is running, it stops when Vivi restarts",
+                    &name,
+                ),
+                Err(e) => i18n::tr_fmt(
+                    "Could not uninstall {name}: {error}",
+                    &[("name", &name), ("error", &e)],
+                ),
             });
         },
     );
@@ -173,7 +179,7 @@ pub fn toggle(a: &AppWindow) {
 fn tab_of(m: &Manifest, c: &Config) -> ExtTab {
     ExtTab {
         id: m.id.as_str().into(),
-        name: m.name.as_str().into(),
+        name: m.display_name().as_ref().into(),
         icon: m.icon.as_str().into(),
         on: plugins::is_enabled(c, m),
         source: m.role == contrib::Role::Source,
@@ -188,18 +194,20 @@ pub fn places(m: &Manifest) -> Vec<String> {
         .iter()
         .filter(|c| !moved_away(&m.id, c))
         .map(|c| {
-            let at = contrib::describe(&c.point);
+            let at = contrib::describe_localized(&c.point);
             let line = if c.label.is_empty() || c.label == m.name {
-                at.to_string()
+                at.into_owned()
             } else {
-                format!("{at}: {}", c.label)
+                let label = m.display_contribution_label(c);
+                i18n::tr_fmt("{point}: {label}", &[("point", &at), ("label", &label)])
             };
             // Player-menu conditions (#93): "… (streams, YouTube)".
             let when = c.conditions();
             if when.is_empty() {
                 line
             } else {
-                format!("{line} ({})", when.describe())
+                let desc = when.display_describe();
+                i18n::tr_fmt("{line} ({when})", &[("line", &line), ("when", &desc)])
             }
         })
         .collect();
@@ -219,74 +227,54 @@ fn moved_away(id: &str, c: &contrib::Contribution) -> bool {
 }
 
 /// Rows of the gear view: the plugin's settings, then sidebar options for sources.
-fn gear_rows(r: &mut Rows, m: &Manifest) {
+pub(crate) fn gear_rows(r: &mut Rows, m: &Manifest) {
     r.cat("Extensions");
-    for st in &m.settings {
-        let id = plugins::setting_id(&m.id, &st.key);
-        let val = plugins::setting_value(r.c, m, &st.key);
-        match &st.kind {
-            SettingKind::Toggle => {
-                r.toggle(&id, &st.title, &st.info, val == "true");
-            }
-            SettingKind::Choice(o) => {
-                let o: Vec<&str> = o.iter().map(String::as_str).collect();
-                r.choice(&id, &st.title, &st.info, &val, &o);
-            }
-            SettingKind::Text(ph) => {
-                r.text(&id, &st.title, &st.info, &val, ph);
-            }
-            SettingKind::Secret => {
-                r.text(&id, &st.title, &st.info, &val, "");
-                r.last().kind = "secret".into();
-            }
-            SettingKind::Action(l) => {
-                r.action(&id, &st.title, &st.info, l);
-            }
-        }
-    }
+    settings::plugin_setting_rows(r, m);
     if m.role == contrib::Role::Source {
-        r.header("Sidebar");
+        r.header(i18n::tr_mark("Sidebar"));
         r.toggle(
             &format!("src.{}.show", m.id),
-            "Show in Sources",
-            "List this plugin under Sources in the sidebar and on Home.",
+            i18n::tr_mark("Show in Sources"),
+            i18n::tr_mark("List this plugin under Sources in the sidebar and on Home."),
             !plugins::source_hidden(r.c, &m.id),
         );
-        r.push(
+        r.buttons_with_actions(
             &format!("src.{}", m.id),
-            "Position in Sources",
+            i18n::tr_mark("Position in Sources"),
             "",
-            "buttons",
-            String::new(),
+            &["up", "down"],
+            &[i18n::tr("Move up"), i18n::tr("Move down")],
         );
-        r.last().labels = settings::strs(&["Move up", "Move down"]);
     }
     if m.contributes
         .iter()
         .any(|c| c.point == contrib::HOME_WIDGET)
     {
-        r.header("Home");
+        r.header(i18n::tr_mark("Home"));
         r.toggle(
             &format!("src.{}.home-show", m.id),
-            "Show on Home",
-            "Show this plugin's widgets on the Home screen.",
+            i18n::tr_mark("Show on Home"),
+            i18n::tr_mark("Show this plugin's widgets on the Home screen."),
             crate::homeview::plugin_on(&m.id),
         );
-        r.push(
+        r.buttons_with_actions(
             &format!("src.{}.home", m.id),
-            "Position on Home",
+            i18n::tr_mark("Position on Home"),
             "",
-            "buttons",
-            String::new(),
+            &["up", "down"],
+            &[i18n::tr("Move up"), i18n::tr("Move down")],
         );
-        r.last().labels = settings::strs(&["Move up", "Move down"]);
     }
 }
 
 /// A `src.<id>[.show|.home|.home-show]` row changed (from `Settings.setting-changed`).
 pub fn source_setting(rest: &str, value: &str) {
     let show = if value == "true" { "show" } else { "hide" };
-    let mv = if value == "Move up" { "up" } else { "down" };
+    let mv = if value == "up" || value == "Move up" {
+        "up"
+    } else {
+        "down"
+    };
     if let Some(id) = rest.strip_suffix(".home-show") {
         crate::homeview::plugin_arrange(id, show);
     } else if let Some(id) = rest.strip_suffix(".home") {
@@ -308,29 +296,28 @@ fn widgets(all: &[Manifest]) -> Vec<ExtWidget> {
             let info = all
                 .iter()
                 .find(|m| m.id == e.id)
-                .map(|m| m.description.as_str())
+                .map(|m| m.display_description().into_owned())
                 .unwrap_or_default();
             let live = content::get(&e.id, Surface::Home);
             let c = live.clone().unwrap_or_default();
             ExtWidget {
                 live: live.is_some(),
                 info: if c.sub.is_empty() || live.is_none() {
-                    info
+                    info.as_str()
                 } else {
                     c.sub.as_str()
                 }
                 .into(),
                 label: if c.title.is_empty() {
-                    e.label.as_str()
+                    e.display_label().as_ref().into()
                 } else {
-                    c.title.as_str()
-                }
-                .into(),
+                    c.title.as_str().into()
+                },
                 value: c.value.as_str().into(),
                 progress: c.progress.unwrap_or(-1.0),
                 rows: ModelRc::new(VecModel::from(c.ui_rows(HOME_ROWS))),
+                name: e.display_name().as_ref().into(),
                 id: e.id.into(),
-                name: e.name.into(),
                 icon: e.icon.into(),
                 command: e.command.into(),
             }
@@ -368,8 +355,8 @@ pub fn refresh() {
     let sources: Vec<ExtTab> = plugins::contributions(contrib::SIDEBAR_SOURCE)
         .into_iter()
         .map(|e| ExtTab {
+            name: e.display_label().as_ref().into(),
             id: e.id.into(),
-            name: e.label.into(),
             icon: e.icon.into(),
             on: true,
             source: true,
@@ -388,12 +375,7 @@ pub fn refresh() {
             .position(|m| m.id == tab)
             .map_or(-1, |i| i as i32),
     );
-    let mut r = Rows {
-        c: &c,
-        v: Vec::new(),
-        cat: "Extensions",
-        adv: false,
-    };
+    let mut r = Rows::new(&c, "Extensions");
     match all.iter().find(|m| m.id == tab) {
         None => {
             g.set_tab("".into());
@@ -402,9 +384,9 @@ pub fn refresh() {
         }
         Some(m) => {
             let src = match m.origin {
-                Origin::Builtin => "Built-in",
-                Origin::Package => "Downloaded",
-                Origin::Script => "mpv script",
+                Origin::Builtin => i18n::tr("Built-in"),
+                Origin::Package => i18n::tr("Downloaded"),
+                Origin::Script => i18n::tr("mpv script"),
             };
             let mut meta = Vec::new();
             if !m.version.is_empty() {
@@ -415,12 +397,12 @@ pub fn refresh() {
             }
             meta.push(src.to_string());
             meta.push(if m.role == contrib::Role::Source {
-                "Source".into()
+                i18n::tr("Source").into()
             } else {
-                "Feature".into()
+                i18n::tr("Feature").into()
             });
-            g.set_title(m.name.as_str().into());
-            g.set_info(m.description.as_str().into());
+            g.set_title(m.display_name().as_ref().into());
+            g.set_info(m.display_description().as_ref().into());
             g.set_meta(meta.join("  ·  ").into());
             g.set_icon(m.icon.as_str().into());
             g.set_on(plugins::is_enabled(&c, m));
@@ -434,33 +416,48 @@ pub fn refresh() {
                     .flatten()
             });
             g.set_status(status.unwrap_or_default().into());
-            let dep = (m.origin == Origin::Package)
-                .then(|| plugins::packages::deprecation(&m.id))
+            let dep_entry = (m.origin == Origin::Package)
+                .then(|| plugins::packages::deprecated_entry(&m.id))
                 .flatten();
+            let locale = i18n::current_bcp47();
             g.set_deprecated(
-                dep.as_ref()
-                    .map(|d| d.text(&m.name))
+                dep_entry
+                    .as_ref()
+                    .map(|e| e.display_deprecated_text(locale))
                     .unwrap_or_default()
                     .into(),
             );
-            let label = match &dep {
-                Some(d) if d.can_open() && d.action.is_empty() => "Open".to_string(),
-                Some(d) if d.can_open() => d.action.clone(),
-                _ => String::new(),
-            };
+            let label = dep_entry
+                .as_ref()
+                .and_then(|e| {
+                    e.deprecated.as_ref().filter(|d| d.can_open()).map(|_| {
+                        let a = e.display_deprecated_action(locale);
+                        if a.is_empty() {
+                            i18n::tr("Open").to_string()
+                        } else {
+                            a.to_string()
+                        }
+                    })
+                })
+                .unwrap_or_default();
             g.set_replacement_label(label.into());
-            g.set_replacement(dep.map(|d| d.replacement).unwrap_or_default().into());
+            g.set_replacement(
+                dep_entry
+                    .and_then(|e| e.deprecated.map(|d| d.replacement))
+                    .unwrap_or_default()
+                    .into(),
+            );
             let mut p = places(m);
-            p.push("Extensions window".into());
+            p.push(i18n::tr("Extensions window").into());
             g.set_places(crate::util::strings(p.iter().map(String::as_str)));
             let actions: Vec<ExtAction> = m
                 .settings
                 .iter()
                 .filter_map(|s| match &s.kind {
-                    SettingKind::Action(l) => Some(ExtAction {
+                    SettingKind::Action(_) => Some(ExtAction {
                         id: plugins::setting_id(&m.id, &s.key).into(),
-                        title: s.title.as_str().into(),
-                        label: l.as_str().into(),
+                        title: m.display_setting_title(s).as_ref().into(),
+                        label: m.display_setting_action_label(s).as_ref().into(),
                     }),
                     _ => None,
                 })
@@ -488,7 +485,7 @@ pub fn refresh() {
         for (i, r) in new.into_iter().enumerate() {
             if rows
                 .row_data(i)
-                .is_some_and(|o| o.value != r.value || o.info != r.info)
+                .is_some_and(|o| settings::row_changed(&o, &r))
             {
                 rows.set_row_data(i, r);
             }

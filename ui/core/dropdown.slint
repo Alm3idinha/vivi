@@ -16,22 +16,37 @@ component OptionRow inherits ListRow {
 
 export component Dropdown inherits Rectangle {
     in property <[string]> options;
+    in property <[string]> labels;
     in property <string> value;
     // Screen-reader name (the setting's title).
     in property <string> label;
     in property <bool> tab-focus: true;
     callback selected(int, string);
+    property <bool> has-labels: root.labels.length == root.options.length && root.labels.length > 0;
+    property <int> matched-index: -1;
+    property <bool> matched-valid: root.matched-index >= 0 && root.matched-index < root.options.length && root.options[root.matched-index] == root.value;
+    property <string> current-label: root.has-labels && root.matched-valid ? root.labels[root.matched-index] : root.value;
     height: 36px; min-width: 140px;
     border-radius: Metrics.radius-md;
     background: ta.has-hover ? Theme.popup-hover : Theme.popup;
+    // Track the index of `value` outside PopupWindow so header text and accessible-value stay current while closed.
+    for o[i] in root.options: Rectangle {
+        width: 0px; height: 0px;
+        property <bool> is-sel: o == root.value;
+        init => { if (self.is-sel) { root.matched-index = i; } }
+        changed is-sel => {
+            if (self.is-sel) { root.matched-index = i; }
+            else if (root.matched-index == i) { root.matched-index = -1; }
+        }
+    }
     HorizontalLayout {
         padding-left: 14px; padding-right: 8px; spacing: 6px;
-        Text { text: root.value; color: Theme.fg-a2; font-size: Metrics.font-base; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+        Text { text: root.current-label; color: Theme.fg-a2; font-size: Metrics.font-base; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
         Icon { y: (parent.height - 20px) / 2; width: 20px; height: 20px; source: @image-url("../../assets/icons/chevron-down.svg"); tint: Theme.fg-a2; }
     }
     ta := TouchArea {
         mouse-cursor: pointer;
-        accessible-role: combobox; accessible-label: root.label; accessible-value: root.value;
+        accessible-role: combobox; accessible-label: root.label; accessible-value: root.current-label;
         accessible-action-default => { pop.show(); }
         clicked => { pop.show(); }
     }
@@ -58,7 +73,8 @@ export component Dropdown inherits Rectangle {
                 VerticalLayout {
                     padding: 4px; alignment: start;
                     for o[i] in root.options: OptionRow {
-                        text: o; selected: o == root.value;
+                        text: root.has-labels ? root.labels[i] : o;
+                        selected: o == root.value;
                         clicked => { root.selected(i, o); pop.close(); }
                     }
                 }

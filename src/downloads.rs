@@ -17,6 +17,7 @@
 //!
 //! See docs/plugins-architecture.md, "Downloads".
 
+use crate::i18n;
 use crate::player::Player;
 use crate::AppWindow;
 use serde::{Deserialize, Serialize};
@@ -365,7 +366,7 @@ fn now() -> u64 {
 fn restore(mut v: Vec<Job>) -> Vec<Job> {
     for j in v.iter_mut().filter(|j| j.state.running()) {
         j.state = State::Failed;
-        j.error = "Interrupted when Vivi closed".into();
+        j.error = i18n::tr_mark("Interrupted when Vivi closed").into();
         j.speed = 0;
     }
     v
@@ -414,7 +415,7 @@ pub fn report(plugin: &str, job: &str, r: Report) {
             let j = s.jobs.remove(i);
             discard_files(&j.path);
             s.discarded.insert(k.clone());
-            s.toasts.push(format!("Discarded: {}", j.title));
+            s.toasts.push(i18n::tr1("Discarded: {}", &j.title));
             s.rate.retain(|(x, _, _)| *x != k);
             s.dirty = true;
             s.save = true;
@@ -542,17 +543,18 @@ pub fn summary_line(jobs: &[Job]) -> String {
             .filter(|j| j.state == s && !is_group(jobs, j))
             .count()
     };
-    let mut parts: Vec<String> = [
-        (State::Active, "downloading"),
-        (State::Queued, "queued"),
-        (State::Paused, "paused"),
-    ]
-    .iter()
-    .filter_map(|&(s, w)| {
-        let c = count(s);
-        (c > 0).then(|| format!("{c} {w}"))
-    })
-    .collect();
+    let mut parts: Vec<String> = [State::Active, State::Queued, State::Paused]
+        .iter()
+        .filter_map(|&s| {
+            let c = count(s);
+            (c > 0).then(|| match s {
+                State::Active => i18n::tr1("{} downloading", c),
+                State::Queued => i18n::tr1("{} queued", c),
+                State::Paused => i18n::tr1("{} paused", c),
+                _ => String::new(),
+            })
+        })
+        .collect();
     if p >= 0.0 {
         parts.push(format!("{}%", (p * 100.0).round() as i32));
     }
@@ -574,11 +576,14 @@ pub fn size(b: u64) -> String {
 
 fn eta(s: u64) -> String {
     if s >= 3600 {
-        format!("{}h {}m left", s / 3600, s % 3600 / 60)
+        i18n::tr_fmt(
+            "{h}h {m}m left",
+            &[("h", &(s / 3600)), ("m", &(s % 3600 / 60))],
+        )
     } else if s >= 60 {
-        format!("{}m {}s left", s / 60, s % 60)
+        i18n::tr_fmt("{m}m {s}s left", &[("m", &(s / 60)), ("s", &(s % 60))])
     } else {
-        format!("{s}s left")
+        i18n::tr1("{}s left", s)
     }
 }
 
@@ -588,31 +593,37 @@ pub fn detail(j: &Job) -> String {
         return j.detail.clone();
     }
     match j.state {
-        State::Queued => "Queued".into(),
-        State::Paused if j.total > 0 => {
-            format!("Paused · {} of {}", size(j.done), size(j.total))
-        }
-        State::Paused => "Paused".into(),
-        State::Done if j.total > 0 => format!("Done · {}", size(j.total)),
-        State::Done => "Done".into(),
-        State::Failed if j.error.is_empty() => "Failed".into(),
-        State::Failed => format!("Failed · {}", j.error),
+        State::Queued => i18n::tr("Queued").into(),
+        State::Paused if j.total > 0 => i18n::tr_fmt(
+            "Paused · {done} of {total}",
+            &[("done", &size(j.done)), ("total", &size(j.total))],
+        ),
+        State::Paused => i18n::tr("Paused").into(),
+        State::Done if j.total > 0 => i18n::tr1("Done · {}", size(j.total)),
+        State::Done => i18n::tr("Done").into(),
+        State::Failed if j.error.is_empty() => i18n::tr("Failed").into(),
+        State::Failed => i18n::tr1("Failed · {}", i18n::tr_dyn(&j.error)),
         // The plugin's "Cancelled" is the label itself; a group adds its counts.
         State::Cancelled if j.error.is_empty() || j.error.eq_ignore_ascii_case("cancelled") => {
-            "Cancelled".into()
+            i18n::tr("Cancelled").into()
         }
         // Discarded (download-discard): what was written is gone.
-        State::Cancelled if j.error.eq_ignore_ascii_case("discarded") => "Discarded".into(),
-        State::Cancelled => format!("Cancelled · {}", j.error),
+        State::Cancelled if j.error.eq_ignore_ascii_case("discarded") => {
+            i18n::tr("Discarded").into()
+        }
+        State::Cancelled => i18n::tr1("Cancelled · {}", i18n::tr_dyn(&j.error)),
         State::Active => {
             let mut v = Vec::new();
             if j.total > 0 {
-                v.push(format!("{} of {}", size(j.done), size(j.total)));
+                v.push(i18n::tr_fmt(
+                    "{done} of {total}",
+                    &[("done", &size(j.done)), ("total", &size(j.total))],
+                ));
             } else if j.done > 0 {
                 v.push(size(j.done));
             }
             if j.speed > 0 {
-                v.push(format!("{}/s", size(j.speed)));
+                v.push(i18n::tr1("{}/s", size(j.speed)));
             }
             if j.eta > 0 {
                 v.push(eta(j.eta));
@@ -620,7 +631,7 @@ pub fn detail(j: &Job) -> String {
                 v.push(eta((j.total - j.done) / j.speed.max(1)));
             }
             if v.is_empty() {
-                "Downloading…".into()
+                i18n::tr("Downloading…").into()
             } else {
                 v.join(" · ")
             }
@@ -657,7 +668,7 @@ pub fn group_view(g: &Job, items: &[&Job]) -> Job {
         v.speed = items.iter().map(|j| j.speed).sum();
         let mut line = vec![format!("{d} / {t}")];
         if failed > 0 {
-            line.push(format!("{failed} failed"));
+            line.push(i18n::tr1("{} failed", failed));
         }
         if v.state == State::Failed && !g.error.is_empty() {
             line.push(g.error.clone());
@@ -665,7 +676,7 @@ pub fn group_view(g: &Job, items: &[&Job]) -> Job {
             line.push(g.detail.clone());
         }
         if v.speed > 0 && v.state == State::Active {
-            line.push(format!("{}/s", size(v.speed)));
+            line.push(i18n::tr1("{}/s", size(v.speed)));
         }
         v.detail = line.join(" · ");
         // A failed group reads "Failed · 38 / 40 · 2 failed" (a cancelled one
@@ -738,6 +749,7 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: crate::app::state::AppSt
             model,
         })
     });
+    crate::i18n::register_refresh_hook(refresh_locale);
     let jobs: Vec<Job> = std::fs::read_to_string(file())
         .ok()
         .and_then(|s| serde_json::from_str(&s).ok())
@@ -791,7 +803,10 @@ fn act(id: &str, action: &str) {
             let ok = crate::plugins::run(plugin, &format!("download-{action}"), &[job.to_string()]);
             if !ok {
                 if let Some((a, _)) = &ui {
-                    crate::plugins::toast(a, "The extension that made this download is off");
+                    crate::plugins::toast(
+                        a,
+                        i18n::tr("The extension that made this download is off"),
+                    );
                 }
             } else if action == "cancel" && j.state == State::Queued {
                 report(
@@ -815,7 +830,7 @@ fn act(id: &str, action: &str) {
                     // Nothing was written yet: gone at once.
                     remove(plugin, job);
                     if let Some((a, _)) = &ui {
-                        crate::plugins::toast(a, &format!("Discarded: {}", j.title));
+                        crate::plugins::toast(a, &i18n::tr1("Discarded: {}", &j.title));
                     }
                 } else if ok {
                     ST.with(|s| s.borrow_mut().discarding.insert(k));
@@ -824,7 +839,10 @@ fn act(id: &str, action: &str) {
             };
             if !ok {
                 if let Some((a, _)) = &ui {
-                    crate::plugins::toast(a, "The extension that made this download is off");
+                    crate::plugins::toast(
+                        a,
+                        i18n::tr("The extension that made this download is off"),
+                    );
                 }
             }
         }
@@ -834,7 +852,7 @@ fn act(id: &str, action: &str) {
                     a.global::<crate::Overlays>().set_library_open(false);
                     p.open(&j.path);
                 } else {
-                    crate::plugins::toast(&a, "The file is gone");
+                    crate::plugins::toast(&a, i18n::tr("The file is gone"));
                 }
             }
         }
@@ -901,6 +919,12 @@ pub fn open(a: &AppWindow) {
     a.global::<crate::Overlays>().set_library_open(true);
 }
 
+/// Force-rebuild the downloads view after a locale change.
+pub fn refresh_locale() {
+    ST.with(|s| s.borrow_mut().dirty = true);
+    refresh();
+}
+
 /// Push the list to the UI, save, notify and update the tray line.
 pub fn refresh() {
     let (jobs, save, news, expanded, toasts) = ST.with(|s| {
@@ -929,7 +953,10 @@ pub fn refresh() {
     }
     let names: Vec<(String, String, String)> = crate::plugins::manifests()
         .into_iter()
-        .map(|m| (m.id, m.name, m.icon))
+        .map(|m| {
+            let name = m.display_name().into_owned();
+            (m.id, name, m.icon)
+        })
         .collect();
     let line = summary_line(&jobs);
     crate::tray::set_downloads(&line);
@@ -962,9 +989,9 @@ pub fn refresh() {
         crate::plugins::contributions(crate::plugins::contrib::DOWNLOADS_ACTION)
             .into_iter()
             .map(|e| crate::ExtAction {
+                label: e.display_label().as_ref().into(),
                 id: e.id.into(),
                 title: e.command.into(),
-                label: e.label.into(),
             })
             .collect();
     g.set_actions(ModelRc::new(VecModel::from(acts)));
@@ -976,7 +1003,7 @@ pub fn refresh() {
         url.as_ref()
             .map_or("".into(), |e| e.command.as_str().into()),
     );
-    g.set_url_label(url.map_or("".into(), |e| e.label.into()));
+    g.set_url_label(url.map_or("".into(), |e| e.display_label().as_ref().into()));
     for t in toasts {
         crate::plugins::toast(&a, &t);
     }
@@ -984,19 +1011,22 @@ pub fn refresh() {
         let (t, b) = if ok {
             (done_heading(&text), title)
         } else {
-            ("Download failed", format!("{title}: {text}"))
+            (
+                std::borrow::Cow::Borrowed(i18n::tr("Download failed")),
+                format!("{title}: {text}"),
+            )
         };
-        if !(crate::notify::enabled(&cfg.config()) && crate::notify::send(t, &b)) {
-            crate::plugins::toast(&a, &crate::notify::toast_text(t, &b));
+        if !(crate::notify::enabled(&cfg.config()) && crate::notify::send(t.as_ref(), &b)) {
+            crate::plugins::toast(&a, &crate::notify::toast_text(t.as_ref(), &b));
         }
     }
 }
 
 /// The notification heading of a finished job: its `done_title`, else "Download finished".
-fn done_heading(done_title: &str) -> &str {
+fn done_heading(done_title: &str) -> std::borrow::Cow<'_, str> {
     match done_title.trim() {
-        "" => "Download finished",
-        t => t,
+        "" => std::borrow::Cow::Borrowed(i18n::tr("Download finished")),
+        t => i18n::tr_dyn(t),
     }
 }
 
@@ -1189,7 +1219,7 @@ mod tests {
         let n = news();
         assert_eq!(done_heading(&n[0].2), "Export finished");
         assert_eq!(
-            crate::notify::toast_text(done_heading(&n[0].2), &n[0].0),
+            crate::notify::toast_text(done_heading(&n[0].2).as_ref(), &n[0].0),
             "Export finished: clip.mp4"
         );
         // Failures keep "Download failed" with the error.

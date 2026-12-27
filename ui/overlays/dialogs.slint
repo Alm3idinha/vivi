@@ -61,6 +61,7 @@ if Overlays.new-playlist-open: NewPlaylistDialog {
 if Overlays.settings-open: SettingsDialog {
     width: root.width; height: root.height;
     categories: Settings.categories;
+    category-ids: Settings.category-ids;
     rows: Settings.rows;
     category <=> Settings.category;
     status: Settings.status;
@@ -182,7 +183,7 @@ if Overlays.info-open: Modal {
     inset: 48px;
     card-background: Theme.bar-solid;
     bordered: false;
-    accessible-role: AccessibleRole.text; accessible-label: "Properties: " + Dialogs.info-title;
+    accessible-role: AccessibleRole.text; accessible-label: @tr("Properties: {}", Dialogs.info-title);
     dismissed => { Overlays.info-open = false; }
     icol := VerticalLayout {
         padding: 20px; spacing: 10px;
@@ -196,7 +197,7 @@ if Overlays.info-open: Modal {
         HorizontalLayout {
             alignment: end;
             PrimaryButton {
-                size: ButtonSize.sm; min-w: 80px; text: "Close";
+                size: ButtonSize.sm; min-w: 80px; text: @tr("Close");
                 clicked => { Overlays.info-open = false; }
             }
         }
@@ -231,13 +232,13 @@ if Notices.resume-text != "": Rectangle {
             }
             if Notices.resume-offer != "" && Notices.resume-offer == Notices.resume-text: Rectangle {
                 width: so.preferred-width + 20px; border-radius: Metrics.radius-md; background: Theme.accent-bg;
-                so := Text { text: "Start over"; color: Theme.accent-bright; vertical-alignment: center; }
-                TouchArea { accessible-role: button; accessible-label: "Start over"; mouse-cursor: pointer; accessible-action-default => { Notices.start-over(); } clicked => { Notices.start-over(); } }
+                so := Text { text: @tr("Start over"); color: Theme.accent-bright; vertical-alignment: center; }
+                TouchArea { accessible-role: button; accessible-label: @tr("Start over"); mouse-cursor: pointer; accessible-action-default => { Notices.start-over(); } clicked => { Notices.start-over(); } }
             }
             Rectangle {
                 width: 44px; border-radius: Metrics.radius-md; background: Theme.accent;
-                Text { text: "OK"; color: Theme.bg-b2; font-weight: 600; vertical-alignment: center; horizontal-alignment: center; }
-                TouchArea { accessible-role: button; accessible-label: "OK"; mouse-cursor: pointer; clicked => { Notices.dismiss-resume(); } }
+                Text { text: @tr("OK"); color: Theme.bg-b2; font-weight: 600; vertical-alignment: center; horizontal-alignment: center; }
+                TouchArea { accessible-role: button; accessible-label: @tr("OK"); mouse-cursor: pointer; clicked => { Notices.dismiss-resume(); } }
             }
         }
     }
@@ -253,7 +254,7 @@ if Overlays.palette-open: PaletteDialog {
 if Menus.menu-kind != "": Rectangle {
     width: 100%; height: 100%;
     TouchArea {
-        accessible-role: button; accessible-label: "Dismiss menu";
+        accessible-role: button; accessible-label: @tr("Dismiss menu");
         accessible-action-default => { Menus.menu-kind = ""; Menus.sub-open = ""; }
         clicked => { Menus.menu-kind = ""; Menus.sub-open = ""; }
         pointer-event(e) => {

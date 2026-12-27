@@ -25,14 +25,14 @@ export component Modal inherits Rectangle {
     // Card entrance (onboarding fades it in).
     in property <float> card-opacity: 1;
     // Screen-reader name of the dialog (used on the dismiss scrim).
-    in property <string> label: "Dialog";
+    in property <string> label: @tr("Dialog");
     out property <length> card-w: card.width;
     out property <length> card-h: card.height;
     callback dismissed();
     background: root.scrim;
     TouchArea {
         accessible-role: button;
-        accessible-label: "Dismiss " + root.label;
+        accessible-label: @tr("Dismiss {}", root.label);
         accessible-enabled: root.dismiss-on-scrim;
         clicked => { if (root.dismiss-on-scrim) { root.dismissed(); } }
     }

@@ -22,19 +22,22 @@ pub fn pick_label(p: &Pick, video: Option<&Path>) -> String {
     let next = video
         .and_then(Path::parent)
         .is_some_and(|d| Path::new(&p.path).parent() == Some(d));
-    let lang = if p.language.is_empty() {
-        String::new()
+    let where_saved = if next {
+        i18n::tr("saved next to the video")
     } else {
-        format!("{} · ", lang_name(&p.language))
+        i18n::tr("in the cache")
     };
-    format!(
-        "{lang}{}",
-        if next {
-            "saved next to the video"
-        } else {
-            "in the cache"
-        }
-    )
+    if p.language.is_empty() {
+        where_saved.to_string()
+    } else {
+        i18n::tr_fmt(
+            "{lang} · {where}",
+            &[
+                ("lang", &display_lang_name(&p.language)),
+                ("where", &where_saved),
+            ],
+        )
+    }
 }
 
 pub fn load_picks(file: &Path) -> HashMap<String, Pick> {

@@ -26,12 +26,16 @@ impl Tab {
 
     pub fn label(self) -> &'static str {
         match self {
-            Tab::Recent => "Recent",
-            Tab::Favorites => "Favorites",
-            Tab::Radio => "Radio",
-            Tab::Tv => "TV",
-            Tab::Music => "Music",
+            Tab::Recent => crate::i18n::tr_mark("Recent"),
+            Tab::Favorites => crate::i18n::tr_mark("Favorites"),
+            Tab::Radio => crate::i18n::tr_mark("Radio"),
+            Tab::Tv => crate::i18n::tr_mark("TV"),
+            Tab::Music => crate::i18n::tr_mark("Music"),
         }
+    }
+
+    pub fn display_label(self) -> &'static str {
+        crate::i18n::tr(self.label())
     }
 
     pub fn parse(s: &str) -> Option<Tab> {

@@ -8,6 +8,7 @@
 //!   `$XDG_DATA_HOME/vivi/smart.json` and evaluated as one SQL query ([`evaluate`]).
 //!   *Similar to this track* is a temporary smart list seeded by a file ([`similar`]).
 
+use crate::i18n;
 use crate::library::{self, Field, Media, MediaKind};
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
@@ -241,6 +242,26 @@ fn default_limit() -> u32 {
     100
 }
 
+const DEFAULT_NAMES: &[(&str, &str)] = &[
+    ("top-week", i18n::tr_mark("Top this week")),
+    ("most-played", i18n::tr_mark("Most played")),
+    ("forgotten", i18n::tr_mark("Not played for a month")),
+    ("never-played", i18n::tr_mark("Never played")),
+];
+
+/// Localized display name for a smart playlist. Only built-in defaults whose id and
+/// stored name still match are translated, so user-renamed lists stay verbatim.
+pub fn display_name(l: &SmartList) -> std::borrow::Cow<'_, str> {
+    if DEFAULT_NAMES
+        .iter()
+        .any(|(id, name)| l.id == *id && l.name == *name)
+    {
+        i18n::tr_dyn(&l.name)
+    } else {
+        std::borrow::Cow::Borrowed(&l.name)
+    }
+}
+
 /// The lists a new install starts with (and that come back when smart.json is gone).
 pub fn defaults() -> Vec<SmartList> {
     let audio = || Rule::Kind {
@@ -248,32 +269,32 @@ pub fn defaults() -> Vec<SmartList> {
     };
     vec![
         SmartList {
-            id: "top-week".into(),
-            name: "Top this week".into(),
+            id: DEFAULT_NAMES[0].0.into(),
+            name: DEFAULT_NAMES[0].1.into(),
             rules: vec![audio(), Rule::PlayedWithin { days: 7 }],
             order: Order::TopRecent,
             limit: 50,
             home: true,
         },
         SmartList {
-            id: "most-played".into(),
-            name: "Most played".into(),
+            id: DEFAULT_NAMES[1].0.into(),
+            name: DEFAULT_NAMES[1].1.into(),
             rules: vec![audio(), Rule::PlayedAtLeast { times: 2 }],
             order: Order::MostPlayed,
             limit: 100,
             home: true,
         },
         SmartList {
-            id: "forgotten".into(),
-            name: "Not played for a month".into(),
+            id: DEFAULT_NAMES[2].0.into(),
+            name: DEFAULT_NAMES[2].1.into(),
             rules: vec![audio(), Rule::NotPlayedFor { days: 30 }],
             order: Order::LeastRecentlyPlayed,
             limit: 100,
             home: true,
         },
         SmartList {
-            id: "never-played".into(),
-            name: "Never played".into(),
+            id: DEFAULT_NAMES[3].0.into(),
+            name: DEFAULT_NAMES[3].1.into(),
             rules: vec![audio(), Rule::NeverPlayed],
             order: Order::Random,
             limit: 100,
@@ -453,7 +474,7 @@ pub fn evaluate(conn: &Connection, l: &SmartList, now: i64) -> Vec<Media> {
 pub fn similar(path: &str) -> SmartList {
     SmartList {
         id: format!("similar:{path}"),
-        name: format!("Similar to {}", crate::store::display_name(path)),
+        name: i18n::tr1("Similar to {}", crate::store::display_name(path)),
         rules: vec![Rule::SimilarTo { path: path.into() }],
         order: Order::Similarity,
         limit: 50,
@@ -467,26 +488,39 @@ pub fn describe(l: &SmartList) -> String {
         .rules
         .iter()
         .map(|r| match r {
-            Rule::NotPlayedFor { days } => format!("not played for {days} days"),
-            Rule::NeverPlayed => "never played".into(),
-            Rule::PlayedAtLeast { times } => format!("played {times}+ times"),
-            Rule::PlayedWithin { days: 7 } => "played this week".into(),
-            Rule::PlayedWithin { days: 30 } => "played this month".into(),
-            Rule::PlayedWithin { days } => format!("played in the last {days} days"),
-            Rule::Tag { field, value } => format!("{}: {value}", field.col()),
+            Rule::NotPlayedFor { days } => {
+                i18n::tr_fmt("not played for {days} days", &[("days", days)])
+            }
+            Rule::NeverPlayed => i18n::tr("never played").into(),
+            Rule::PlayedAtLeast { times } => {
+                i18n::tr_fmt("played {times}+ times", &[("times", times)])
+            }
+            Rule::PlayedWithin { days: 7 } => i18n::tr("played this week").into(),
+            Rule::PlayedWithin { days: 30 } => i18n::tr("played this month").into(),
+            Rule::PlayedWithin { days } => {
+                i18n::tr_fmt("played in the last {days} days", &[("days", days)])
+            }
+            Rule::Tag { field, value } => {
+                let label = match field {
+                    Field::Album => i18n::tr("album"),
+                    Field::Artist => i18n::tr("artist"),
+                    Field::Genre => i18n::tr("genre"),
+                };
+                i18n::tr_fmt("{field}: {value}", &[("field", &label), ("value", value)])
+            }
             Rule::Length { min, max } => match (min, max) {
-                (0, 0) => "any length".into(),
-                (m, 0) => format!("longer than {}", crate::util::clock(*m as i64)),
-                (0, x) => format!("shorter than {}", crate::util::clock(*x as i64)),
+                (0, 0) => i18n::tr("any length").into(),
+                (m, 0) => i18n::tr1("longer than {}", crate::util::clock(*m as i64)),
+                (0, x) => i18n::tr1("shorter than {}", crate::util::clock(*x as i64)),
                 (m, x) => format!(
                     "{}–{}",
                     crate::util::clock(*m as i64),
                     crate::util::clock(*x as i64)
                 ),
             },
-            Rule::Kind { kind } if kind == "audio" => "songs".into(),
-            Rule::Kind { .. } => "videos".into(),
-            Rule::SimilarTo { path } => format!("like {}", crate::store::display_name(path)),
+            Rule::Kind { kind } if kind == "audio" => i18n::tr("songs").into(),
+            Rule::Kind { .. } => i18n::tr("videos").into(),
+            Rule::SimilarTo { path } => i18n::tr1("like {}", crate::store::display_name(path)),
         })
         .collect();
     let mut s = parts.join(" · ");
@@ -664,5 +698,24 @@ mod tests {
         assert_eq!(l.limit, 100);
         assert_eq!(l.order, Order::MostPlayed);
         assert_eq!(describe(l), "Artist: X · shorter than 5:00");
+    }
+
+    #[test]
+    fn display_name_translates_defaults_and_preserves_renames() {
+        let _guard = crate::i18n::TestLocaleGuard::set("zh-CN");
+        let list = defaults();
+        for l in &list {
+            assert_eq!(display_name(l), i18n::tr_dyn(&l.name));
+        }
+        let mut renamed = list[0].clone();
+        renamed.name = "My Weekend Mix".into();
+        assert_eq!(display_name(&renamed), "My Weekend Mix");
+
+        let mut custom = list[0].clone();
+        custom.id = "custom-top".into();
+        assert_eq!(display_name(&custom), "Top this week");
+
+        let _en = crate::i18n::TestLocaleGuard::set("en");
+        assert_eq!(display_name(&list[0]), "Top this week");
     }
 }

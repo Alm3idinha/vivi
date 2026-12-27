@@ -59,7 +59,7 @@ component ThemeCard inherits Rectangle {
 }
 
 export component OnboardingDialog inherits Modal {
-    label: "Welcome to vivi";
+    label: @tr("Welcome to vivi");
     in-out property <int> step: 0;
     // Saved choice ("system" | "light" | "dark" | "oled"), not Theme.dark: OLED is also dark.
     in property <string> theme: "system";
@@ -109,8 +109,8 @@ export component OnboardingDialog inherits Modal {
     Rectangle {
         x: root.card-w - self.width - 16px; y: 12px; width: sk.preferred-width + 20px; height: 30px; border-radius: Metrics.radius-sm;
         background: ska.has-hover ? Theme.bg-a1 : transparent;
-        sk := Text { text: "Skip"; color: Theme.fg-a1; vertical-alignment: center; horizontal-alignment: center; }
-        ska := TouchArea { accessible-role: button; accessible-label: "Skip"; mouse-cursor: pointer; clicked => { root.finish(); } }
+        sk := Text { text: @tr("Skip"); color: Theme.fg-a1; vertical-alignment: center; horizontal-alignment: center; }
+        ska := TouchArea { accessible-role: button; accessible-label: @tr("Skip"); mouse-cursor: pointer; clicked => { root.finish(); } }
     }
 
     step-area := Rectangle {
@@ -119,11 +119,11 @@ export component OnboardingDialog inherits Modal {
             VerticalLayout {
                 padding-left: root.compact ? 16px : 60px; padding-right: self.padding-left; spacing: 18px; alignment: center;
                 HorizontalLayout { alignment: center; Image { source: @image-url("../packaging/vivi.svg"); width: root.compact ? 56px : 96px; height: self.width; } }
-                Text { text: "Welcome to Vivi!"; color: Theme.fg-1; font-size: root.compact ? Metrics.font-xxl : Metrics.font-display; font-weight: 600; horizontal-alignment: center; }
+                Text { text: @tr("Welcome to Vivi!"); color: Theme.fg-1; font-size: root.compact ? Metrics.font-xxl : Metrics.font-display; font-weight: 600; horizontal-alignment: center; }
                 HorizontalLayout {
                     alignment: center;
                     Text {
-                        text: "A fast, minimal media player built on mpv. Plays nearly anything, remembers your place, and stays out of your way.";
+                        text: @tr("A fast, minimal media player built on mpv. Plays nearly anything, remembers your place, and stays out of your way.");
                         color: Theme.fg-a1; font-size: Metrics.font-lg; wrap: word-wrap; horizontal-alignment: center;
                         max-width: 440px;
                     }
@@ -133,29 +133,29 @@ export component OnboardingDialog inherits Modal {
         if root.step == 1: Step {
             VerticalLayout {
                 padding-left: root.compact ? 16px : 60px; padding-right: self.padding-left; spacing: root.compact ? 12px : 22px; alignment: center;
-                Text { text: "Select your preferred theme and color."; wrap: word-wrap; color: Theme.fg-1; font-size: root.compact ? Metrics.font-h3 : Metrics.font-xxl; font-weight: 600; horizontal-alignment: center; }
+                Text { text: @tr("Select your preferred theme and color."); wrap: word-wrap; color: Theme.fg-1; font-size: root.compact ? Metrics.font-h3 : Metrics.font-xxl; font-weight: 600; horizontal-alignment: center; }
                 HorizontalLayout {
                     spacing: root.theme-gap; alignment: center;
-                    ThemeCard { w: root.theme-w; name: "System"; preview: "system"; selected: root.theme == "system"; clicked => { root.set-theme("system"); } }
-                    ThemeCard { w: root.theme-w; name: "Light"; preview: "light"; selected: root.theme == "light"; clicked => { root.set-theme("light"); } }
-                    ThemeCard { w: root.theme-w; name: "Dark"; preview: "dark"; selected: root.theme == "dark"; clicked => { root.set-theme("dark"); } }
-                    ThemeCard { w: root.theme-w; name: "OLED"; preview: "oled"; selected: root.theme == "oled"; clicked => { root.set-theme("oled"); } }
+                    ThemeCard { w: root.theme-w; name: @tr("System"); preview: "system"; selected: root.theme == "system"; clicked => { root.set-theme("system"); } }
+                    ThemeCard { w: root.theme-w; name: @tr("Light"); preview: "light"; selected: root.theme == "light"; clicked => { root.set-theme("light"); } }
+                    ThemeCard { w: root.theme-w; name: @tr("Dark"); preview: "dark"; selected: root.theme == "dark"; clicked => { root.set-theme("dark"); } }
+                    ThemeCard { w: root.theme-w; name: @tr("OLED"); preview: "oled"; selected: root.theme == "oled"; clicked => { root.set-theme("oled"); } }
                 }
                 HorizontalLayout {
                     spacing: root.compact ? 8px : 12px; alignment: center;
                     for a[i] in root.accents: Rectangle {
                         width: root.compact ? 28px : 34px; height: self.width; border-radius: self.width / 2; background: root.swatches[i];
                         border-width: a == root.accent ? 3px : 0px; border-color: Theme.fg-1;
-                        TouchArea { accessible-role: button; accessible-label: "Accent colour " + a; accessible-checked: a == root.accent; mouse-cursor: pointer; clicked => { root.set-accent(a); } }
+                        TouchArea { accessible-role: button; accessible-label: @tr("Accent colour {}", a); accessible-checked: a == root.accent; mouse-cursor: pointer; clicked => { root.set-accent(a); } }
                     }
                 }
-                if !root.compact: Text { text: "You can change this later in Settings → Interface."; color: Theme.fg-a3; horizontal-alignment: center; }
+                if !root.compact: Text { text: @tr("You can change this later in Settings → Interface."); color: Theme.fg-a3; horizontal-alignment: center; }
             }
         }
         if root.step == 2: Step {
             VerticalLayout {
                 padding-left: root.compact ? 16px : 60px; padding-right: self.padding-left; spacing: root.compact ? 8px : 14px; alignment: center;
-                Text { text: "A few keys worth knowing"; color: Theme.fg-1; font-size: root.compact ? Metrics.font-h3 : Metrics.font-xxl; font-weight: 600; horizontal-alignment: center; }
+                Text { text: @tr("A few keys worth knowing"); color: Theme.fg-1; font-size: root.compact ? Metrics.font-h3 : Metrics.font-xxl; font-weight: 600; horizontal-alignment: center; }
                 HorizontalLayout { alignment: center;
                     VerticalLayout {
                         width: min(460px, root.width - 64px); spacing: root.compact ? 2px : 6px;
@@ -168,17 +168,17 @@ export component OnboardingDialog inherits Modal {
                         }
                     }
                 }
-                if !root.compact: Text { text: "All shortcuts: press ? at any time."; color: Theme.fg-a3; horizontal-alignment: center; }
+                if !root.compact: Text { text: @tr("All shortcuts: press ? at any time."); color: Theme.fg-a3; horizontal-alignment: center; }
             }
         }
     }
 
     HorizontalLayout {
         x: root.compact ? 12px : 24px; y: root.card-h - (root.compact ? 50px : 62px); width: root.card-w - 2 * self.x; height: 38px; spacing: 10px;
-        if root.step > 0: SecondaryButton { size: ButtonSize.lg; text: "Back"; clicked => { root.step -= 1; } }
+        if root.step > 0: SecondaryButton { size: ButtonSize.lg; text: @tr("Back"); clicked => { root.step -= 1; } }
         Rectangle { horizontal-stretch: 1; }
         PrimaryButton {
-            size: ButtonSize.lg; text: root.step < 2 ? "Next" : "Get started";
+            size: ButtonSize.lg; text: root.step < 2 ? @tr("Next") : @tr("Get started");
             clicked => { if (root.step < 2) { root.step += 1; } else { root.finish(); } }
         }
     }

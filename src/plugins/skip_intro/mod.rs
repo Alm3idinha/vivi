@@ -18,7 +18,9 @@
 
 use super::{contrib, Ctx, Manifest, Plugin, SettingSpec};
 use crate::config::show_key;
+use crate::i18n;
 use slint::ComponentHandle;
+use std::borrow::Cow;
 use std::time::{Duration, Instant};
 
 mod plugin;
@@ -92,6 +94,15 @@ pub struct SkipIntro {
     auto: bool,
     show: String,
     auto_kinds: Vec<String>,
+}
+
+/// Localized segment label for built-in categories (`intro`, `credits`) and submitted ones.
+fn display_label(label: &str) -> Cow<'_, str> {
+    match label {
+        "intro" => Cow::Borrowed(i18n::tr("intro")),
+        "credits" => Cow::Borrowed(i18n::tr("credits")),
+        other => i18n::tr_dyn(other),
+    }
 }
 
 impl SkipIntro {
@@ -199,18 +210,22 @@ impl SkipIntro {
                 };
                 g.set_target(end as f32);
                 match r.act {
-                    Act::Skip => (format!("Skip {}", r.label), "skip"),
-                    Act::Mute => (format!("Mute {}", r.label), "unmute"),
+                    Act::Skip => (i18n::tr1("Skip {}", display_label(&r.label)), "skip"),
+                    Act::Mute => (i18n::tr1("Mute {}", display_label(&r.label)), "unmute"),
                 }
             }
-            Some(Button::Unmute(i)) => (format!("Unmute {}", self.ranges[*i].label), "unmute"),
+            Some(Button::Unmute(i)) => (
+                i18n::tr1("Unmute {}", display_label(&self.ranges[*i].label)),
+                "unmute",
+            ),
             Some(Button::Undo) => {
                 let l = self.after.as_ref().map(|a| a.1.as_str()).unwrap_or("");
-                (format!("Skipped {l} · Undo"), "undo")
+                (i18n::tr1("Skipped {} · Undo", display_label(l)), "undo")
             }
-            Some(Button::Always { kind, .. }) => {
-                (format!("Always skip the {kind} of this show"), "always")
-            }
+            Some(Button::Always { kind, .. }) => (
+                i18n::tr1("Always skip the {} of this show", display_label(kind)),
+                "always",
+            ),
         };
         if g.get_label().as_str() != label {
             g.set_label(label.into());
@@ -237,7 +252,7 @@ impl SkipIntro {
             self.after = None;
             cx.player.playlist_step(true);
             if auto {
-                cx.toast(&format!("Skipped {}", r.label));
+                cx.toast(&i18n::tr1("Skipped {}", display_label(&r.label)));
             }
             return;
         }
@@ -299,18 +314,21 @@ impl SkipIntro {
         if let Some(k) = self.muted {
             self.allowed.push(k);
             self.restore_sound(cx);
-            cx.toast("Unmuted: the segment plays with sound");
+            cx.toast(i18n::tr("Unmuted: the segment plays with sound"));
             return;
         }
         let Some(l) = self.last.take() else {
-            cx.toast("Nothing to undo");
+            cx.toast(i18n::tr("Nothing to undo"));
             return;
         };
         self.allowed.push(l.key);
         self.done.retain(|k| *k != l.key);
         self.after = None;
         cx.player.seek_abs(l.from.min(l.start).max(0.0));
-        cx.toast(&format!("Skip undone: playing the {}", l.label));
+        cx.toast(&i18n::tr1(
+            "Skip undone: playing the {}",
+            display_label(&l.label),
+        ));
     }
 
     /// The Skip button (or Alt+K): whatever it currently shows.
@@ -334,7 +352,7 @@ impl SkipIntro {
                 });
                 match i {
                     Some(i) => self.skip(cx, i, false),
-                    None if from_key => cx.toast("Nothing to skip here"),
+                    None if from_key => cx.toast(i18n::tr("Nothing to skip here")),
                     None => {}
                 }
             }
@@ -352,8 +370,9 @@ impl SkipIntro {
         cx.set("auto-shows", &format_auto_shows(&all));
         self.after = None;
         self.reload(cx);
-        cx.toast(&format!(
-            "The {kind} of “{show}” will be skipped automatically (Settings → Skip Intro & Credits)"
+        cx.toast(&i18n::tr_fmt(
+            "The {kind} of “{show}” will be skipped automatically (Settings → Skip Intro & Credits)",
+            &[("kind", &display_label(kind)), ("show", &show)],
         ));
     }
 

@@ -6,6 +6,7 @@
 //! clicking one sends them `{"event":"indicator","args":[key]}` on `vivi-ui`.
 //! Built-in chips open the matching side-panel tab or settings page.
 
+use crate::i18n;
 use crate::player::Player;
 use crate::{AppWindow, Indicator, PanelTab};
 use serde::Deserialize;
@@ -122,15 +123,15 @@ fn remote_extension() -> crate::plugins::Running {
 fn remote_tip(agents: bool, phone: crate::plugins::Running) -> Option<&'static str> {
     use crate::plugins::Running::{No, UntilRestart, Yes};
     Some(match (agents, phone) {
-        (true, Yes) => "Remote control: agent socket and phone remote are on",
-        (true, UntilRestart) => {
-            "Remote control: the agent socket is on; the phone remote is turned off and stops after restart"
-        }
-        (true, No) => "Remote control: the agent socket (vivi-mcp) is on",
-        (false, Yes) => "Remote control: the phone remote is on",
-        (false, UntilRestart) => {
-            "Remote control: the phone remote is turned off and stops after restart"
-        }
+        (true, Yes) => i18n::tr("Remote control: agent socket and phone remote are on"),
+        (true, UntilRestart) => i18n::tr(
+            "Remote control: the agent socket is on; the phone remote is turned off and stops after restart",
+        ),
+        (true, No) => i18n::tr("Remote control: the agent socket (vivi-mcp) is on"),
+        (false, Yes) => i18n::tr("Remote control: the phone remote is on"),
+        (false, UntilRestart) => i18n::tr(
+            "Remote control: the phone remote is turned off and stops after restart",
+        ),
         (false, No) => return None,
     })
 }
@@ -138,13 +139,23 @@ fn remote_tip(agents: bool, phone: crate::plugins::Running) -> Option<&'static s
 /// Tooltip of the volume leveling chip: ReplayGain (#88) and / or Normalize loudness.
 fn leveling_tip(replaygain: Option<&str>, norm: bool) -> Option<String> {
     let rg = replaygain.filter(|m| matches!(*m, "track" | "album"));
+    fn rg_label(m: &str) -> &str {
+        match m {
+            "track" => i18n::tr("track"),
+            "album" => i18n::tr("album"),
+            other => other,
+        }
+    }
     let what = match (rg, norm) {
-        (Some(m), true) => format!("ReplayGain ({m}) and loudness normalization are on"),
-        (Some(m), false) => format!("ReplayGain ({m}) is on"),
-        (None, true) => "Loudness normalization is on".into(),
+        (Some(m), true) => i18n::tr1(
+            "ReplayGain ({}) and loudness normalization are on",
+            rg_label(m),
+        ),
+        (Some(m), false) => i18n::tr1("ReplayGain ({}) is on", rg_label(m)),
+        (None, true) => i18n::tr("Loudness normalization is on").into(),
         (None, false) => return None,
     };
-    Some(format!("{what} — open Audio settings"))
+    Some(i18n::tr1("{} — open Audio settings", what))
 }
 
 /// The chips to show now.
@@ -164,13 +175,13 @@ fn current(p: &Player) -> Vec<Indicator> {
         v.push(chip(
             "ab-loop",
             "ab-loop",
-            &format!("A-B loop: {}", crate::abloop::state_text(a, b)),
+            &i18n::tr1("A-B loop: {}", crate::abloop::state_text(a, b)),
             "",
         ));
     }
     if let Some(s) = num(p, "speed").filter(|s| (s - 1.0).abs() > 0.001) {
         let l = speed_label(s);
-        v.push(chip("speed", "speed", &format!("Playing at {l}"), &l));
+        v.push(chip("speed", "speed", &i18n::tr1("Playing at {}", &l), &l));
     }
     if let Some(tip) = remote_tip(crate::ipc::listening(), remote_extension()) {
         v.push(chip("remote", "remote", tip, ""));

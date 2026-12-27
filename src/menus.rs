@@ -2,6 +2,7 @@
 //! context menus (file / folder / playlist), the library sort and view options, and the Home ⋯ menu.
 //! Slint draws them (ui/menu.slint); this module fills the rows and runs the actions.
 
+use crate::i18n;
 use crate::keymap::{self, Action as A};
 use crate::player::Player;
 use crate::plugins::{self, contrib};
@@ -39,21 +40,21 @@ fn div(mut m: MenuItem) -> MenuItem {
 /// Sort options in the Figma order. Disc numbers are not in the library, so those rows are
 /// left out; "Largest First" keeps Vivi's size sort.
 pub const SORTS: &[(&str, &str)] = &[
-    ("unwatched", "Unwatched First"),
-    ("watched", "Watched First"),
-    ("newest", "Newest First"),
-    ("oldest", "Oldest First"),
-    ("title", "Title A-Z"),
-    ("title-desc", "Title Z-A"),
-    ("artist", "Artist A-Z"),
-    ("artist-desc", "Artist Z-A"),
-    ("album", "Album A-Z"),
-    ("album-desc", "Album Z-A"),
-    ("track", "Track Number Ascending"),
-    ("track-desc", "Track Number Descending"),
-    ("uri", "URI Ascending"),
-    ("uri-desc", "URI Descending"),
-    ("size", "Largest First"),
+    ("unwatched", i18n::tr_mark("Unwatched First")),
+    ("watched", i18n::tr_mark("Watched First")),
+    ("newest", i18n::tr_mark("Newest First")),
+    ("oldest", i18n::tr_mark("Oldest First")),
+    ("title", i18n::tr_mark("Title A-Z")),
+    ("title-desc", i18n::tr_mark("Title Z-A")),
+    ("artist", i18n::tr_mark("Artist A-Z")),
+    ("artist-desc", i18n::tr_mark("Artist Z-A")),
+    ("album", i18n::tr_mark("Album A-Z")),
+    ("album-desc", i18n::tr_mark("Album Z-A")),
+    ("track", i18n::tr_mark("Track Number Ascending")),
+    ("track-desc", i18n::tr_mark("Track Number Descending")),
+    ("uri", i18n::tr_mark("URI Ascending")),
+    ("uri-desc", i18n::tr_mark("URI Descending")),
+    ("size", i18n::tr_mark("Largest First")),
 ];
 
 /// Legacy config values map onto the new keys.
@@ -72,7 +73,14 @@ fn plugin_rows(point: &str, icon: &str, now: &contrib::Playing) -> Vec<MenuItem>
     plugins::contributions(point)
         .into_iter()
         .filter(|e| e.applies(now))
-        .map(|e| row(&format!("plug:{}|{}", e.id, e.command), &e.label, icon, ""))
+        .map(|e| {
+            row(
+                &format!("plug:{}|{}", e.id, e.command),
+                &e.display_label(),
+                icon,
+                "",
+            )
+        })
         .collect()
 }
 
@@ -81,7 +89,14 @@ fn plugin_rows(point: &str, icon: &str, now: &contrib::Playing) -> Vec<MenuItem>
 fn item_rows(point: &str, icon: &str) -> Vec<MenuItem> {
     plugins::contributions(point)
         .into_iter()
-        .map(|e| row(&format!("plug:{}|{}", e.id, e.command), &e.label, icon, ""))
+        .map(|e| {
+            row(
+                &format!("plug:{}|{}", e.id, e.command),
+                &e.display_label(),
+                icon,
+                "",
+            )
+        })
         .collect()
 }
 
@@ -91,11 +106,11 @@ fn item_rows(point: &str, icon: &str) -> Vec<MenuItem> {
 fn plugins_menu(actions: Vec<MenuItem>, drawer: bool, extensions_hint: &str) -> Vec<MenuItem> {
     let mut v = actions;
     if drawer {
-        v.push(div(row("drawer", "Side drawer", "plugins", "")));
+        v.push(div(row("drawer", i18n::tr("Side drawer"), "plugins", "")));
     }
     v.push(div(row(
         "extensions",
-        "Extensions…",
+        i18n::tr("Extensions…"),
         "plugins",
         extensions_hint,
     )));
@@ -117,49 +132,57 @@ fn main_menu(a: &AppWindow, p: &Player) -> Vec<MenuItem> {
     vec![
         row(
             "play",
-            if paused { "Play" } else { "Pause" },
+            if paused {
+                i18n::tr("Play")
+            } else {
+                i18n::tr("Pause")
+            },
             "play",
             &keymap::hint(A::PlayPause),
         ),
-        row("stop", "Stop", "stop", &keymap::hint(A::Stop)),
+        row("stop", i18n::tr("Stop"), "stop", &keymap::hint(A::Stop)),
         row(
             "prev",
-            "Previous Item",
+            i18n::tr("Previous Item"),
             "previous-item",
             &keymap::hint_alt(A::QueueStep),
         ),
         row(
             "next",
-            "Next Item",
+            i18n::tr("Next Item"),
             "next-item",
             &keymap::hint(A::QueueStep),
         ),
         row(
             "record",
-            if rec { "Stop Recording" } else { "Record" },
+            if rec {
+                i18n::tr("Stop Recording")
+            } else {
+                i18n::tr("Record")
+            },
             "record",
             &keymap::hint(A::Record),
         ),
         div(row(
             "hide-ui",
             if a.get_ui_hidden() {
-                "Show UI"
+                i18n::tr("Show UI")
             } else {
-                "Hide UI"
+                i18n::tr("Hide UI")
             },
             "hide-ui",
             &keymap::hint(A::HideUi),
         )),
-        div(sub("playback", "Playback", "playback")),
-        sub("plugins", "Plugins", "plugins"),
-        sub("video", "Video", "video"),
-        sub("audio", "Audio", "audio"),
-        sub("subtitle", "Subtitle", "subtitle"),
-        div(sub("more", "More Settings", "more-settings")),
-        sub("playlist", "Playlist", "playlist"),
-        sub("open", "Open Media", "open-media"),
-        sub("recent", "Open Recent", "recent"),
-        row("quit", "Quit", "quit-vlc", &keymap::hint(A::Quit)),
+        div(sub("playback", i18n::tr("Playback"), "playback")),
+        sub("plugins", i18n::tr("Plugins"), "plugins"),
+        sub("video", i18n::tr("Video"), "video"),
+        sub("audio", i18n::tr("Audio"), "audio"),
+        sub("subtitle", i18n::tr("Subtitle"), "subtitle"),
+        div(sub("more", i18n::tr("More Settings"), "more-settings")),
+        sub("playlist", i18n::tr("Playlist"), "playlist"),
+        sub("open", i18n::tr("Open Media"), "open-media"),
+        sub("recent", i18n::tr("Open Recent"), "recent"),
+        row("quit", i18n::tr("Quit"), "quit-vlc", &keymap::hint(A::Quit)),
     ]
 }
 
@@ -178,7 +201,7 @@ fn submenu(a: &AppWindow, p: &Player, id: &str) -> Vec<MenuItem> {
                 .iter()
                 .map(|s| {
                     let l = if *s == 1.0 {
-                        "Normal speed".into()
+                        i18n::tr("Normal speed").into()
                     } else {
                         format!("{s}×")
                     };
@@ -187,26 +210,31 @@ fn submenu(a: &AppWindow, p: &Player, id: &str) -> Vec<MenuItem> {
                 .collect();
             v.push(div(check(
                 "loop",
-                "Loop File",
+                i18n::tr("Loop File"),
                 p.get("loop-file").is_some_and(|s| s != "no"),
             )));
             v.push(check(
                 "repeat",
-                "Repeat Queue",
+                i18n::tr("Repeat Queue"),
                 a.global::<crate::Playback>().get_repeat_on(),
             ));
             v.push(check(
                 "shuffle",
-                "Shuffle",
+                i18n::tr("Shuffle"),
                 a.global::<crate::Playback>().get_shuffle_on(),
             ));
-            v.push(div(row("panel:3", "Speed & Chapters…", "speed", "")));
+            v.push(div(row(
+                "panel:3",
+                i18n::tr("Speed & Chapters…"),
+                "speed",
+                "",
+            )));
             v
         }
         "video" => {
             let asp = p.get("video-aspect-override").unwrap_or_default();
             let mut v: Vec<MenuItem> = [
-                ("-1", "Default aspect"),
+                ("-1", i18n::tr("Default aspect")),
                 ("16:9", "16:9"),
                 ("4:3", "4:3"),
                 ("2.35:1", "2.35:1"),
@@ -233,60 +261,80 @@ fn submenu(a: &AppWindow, p: &Player, id: &str) -> Vec<MenuItem> {
                     });
                 }
             }
-            v.push(div(row("rotate", "Rotate 90°", "rotate", "")));
-            v.push(row("snapshot", "Take Snapshot", "snapshot", ""));
+            v.push(div(row("rotate", i18n::tr("Rotate 90°"), "rotate", "")));
+            v.push(row("snapshot", i18n::tr("Take Snapshot"), "snapshot", ""));
             v.push(row(
                 "fullscreen",
-                "Fullscreen",
+                i18n::tr("Fullscreen"),
                 "fullscreen",
                 &keymap::hint(A::Fullscreen),
             ));
             v.extend(grouped(plugin_rows(contrib::MENU_VIDEO, "video", &now)));
-            v.push(row("panel:2", "Video Adjustments…", "paint", ""));
+            v.push(row("panel:2", i18n::tr("Video Adjustments…"), "paint", ""));
             v
         }
         "audio" => {
             let mut v = tracks("audio", "aid");
             v.push(div(check(
                 "mute",
-                "Mute",
+                i18n::tr("Mute"),
                 p.get("mute").as_deref() == Some("yes"),
             )));
-            v.push(row("add-audio", "Add Audio Track…", "add-audio-tracks", ""));
+            v.push(row(
+                "add-audio",
+                i18n::tr("Add Audio Track…"),
+                "add-audio-tracks",
+                "",
+            ));
             v.extend(plugin_rows(contrib::MENU_AUDIO, "audio", &now));
-            v.push(row("panel:1", "Audio Settings…", "audio", ""));
+            v.push(row("panel:1", i18n::tr("Audio Settings…"), "audio", ""));
             v
         }
         "subtitle" => {
             let mut v = vec![check(
                 "sid:no",
-                "Off",
+                i18n::tr("Off"),
                 p.get("sid").as_deref() == Some("no"),
             )];
             v.extend(tracks("sub", "sid"));
             v.push(div(row(
                 "add-sub",
-                "Add Subtitle File…",
+                i18n::tr("Add Subtitle File…"),
                 "add-subtitle-tracks",
                 "",
             )));
-            v.push(row("sub-local", "Load from Computer…", "folder", ""));
+            v.push(row(
+                "sub-local",
+                i18n::tr("Load from Computer…"),
+                "folder",
+                "",
+            ));
             v.extend(plugin_rows(contrib::MENU_SUBTITLES, "subtitle", &now));
-            v.push(row("panel:0", "Subtitle Settings…", "subtitle", ""));
+            v.push(row(
+                "panel:0",
+                i18n::tr("Subtitle Settings…"),
+                "subtitle",
+                "",
+            ));
             v
         }
         "more" => vec![
-            row("mini", "Miniplayer", "pip", &keymap::hint(A::Miniplayer)),
-            row("customize", "Customize Player", "paint", ""),
+            row(
+                "mini",
+                i18n::tr("Miniplayer"),
+                "pip",
+                &keymap::hint(A::Miniplayer),
+            ),
+            row("customize", i18n::tr("Customize Player"), "paint", ""),
             row(
                 "shortcuts",
-                "Keyboard Shortcuts",
+                i18n::tr("Keyboard Shortcuts"),
                 "hotkeys",
                 &keymap::hint(A::Shortcuts),
             ),
             row(
                 "settings",
-                "Settings",
+                i18n::tr("Settings"),
                 "settings",
                 &keymap::hint(A::Settings),
             ),
@@ -298,21 +346,31 @@ fn submenu(a: &AppWindow, p: &Player, id: &str) -> Vec<MenuItem> {
             &keymap::hint(A::Extensions),
         ),
         "playlist" => vec![
-            row("panel:4", "Show Queue", "playlist", ""),
-            row("shuffle-now", "Shuffle Queue", "shuffle", ""),
-            row("save-queue", "Save as Playlist", "export-playlist", ""),
-            row("clear-queue", "Clear Queue", "remove", ""),
+            row("panel:4", i18n::tr("Show Queue"), "playlist", ""),
+            row("shuffle-now", i18n::tr("Shuffle Queue"), "shuffle", ""),
+            row(
+                "save-queue",
+                i18n::tr("Save as Playlist"),
+                "export-playlist",
+                "",
+            ),
+            row("clear-queue", i18n::tr("Clear Queue"), "remove", ""),
         ],
         "open" => vec![
             row(
                 "open-file",
-                "Open File(s)",
+                i18n::tr("Open File(s)"),
                 "file",
                 &keymap::hint(A::OpenFile),
             ),
-            row("open-folder", "Open Folder", "folder", ""),
-            row("open-network", "Open Stream / URL…", "streaming", ""),
-            row("library", "Library", "recent", ""),
+            row("open-folder", i18n::tr("Open Folder"), "folder", ""),
+            row(
+                "open-network",
+                i18n::tr("Open Stream / URL…"),
+                "streaming",
+                "",
+            ),
+            row("library", i18n::tr("Library"), "recent", ""),
         ],
         "recent" => recent_menu(),
         "lib:addpl" => {
@@ -327,7 +385,7 @@ fn submenu(a: &AppWindow, p: &Player, id: &str) -> Vec<MenuItem> {
                     )
                 })
                 .collect();
-            v.push(div(row("lib:newpl", "New Playlist…", "add", "")));
+            v.push(div(row("lib:newpl", i18n::tr("New Playlist…"), "add", "")));
             v
         }
         _ => Vec::new(),
@@ -350,14 +408,19 @@ fn recent_menu() -> Vec<MenuItem> {
                 &format!("recent:{}", e.target),
                 &e.display_title(),
                 e.kind.menu_icon(),
-                e.kind.label(),
+                e.kind.display_label(),
             )
         })
         .collect();
     if v.is_empty() {
-        v.push(row("recent-none", "Nothing yet", "recent", ""));
+        v.push(row("recent-none", i18n::tr("Nothing yet"), "recent", ""));
     } else {
-        v.push(div(row("recent-clear", "Clear Recent", "remove", "")));
+        v.push(div(row(
+            "recent-clear",
+            i18n::tr("Clear Recent"),
+            "remove",
+            "",
+        )));
     }
     v
 }
@@ -374,7 +437,7 @@ fn lib_menu_for(
     if recent {
         v.push(div(row(
             "lib:forget-recent",
-            "Remove from Recent",
+            i18n::tr("Remove from Recent"),
             "remove",
             "",
         )));
@@ -387,10 +450,15 @@ fn lib_menu_for(
 fn synced_rows(v: &mut Vec<MenuItem>, synced: bool) {
     if synced {
         let at = v.len().min(2);
-        v.insert(at, row("lib:playlist-sync", "Sync", "resync", ""));
+        v.insert(at, row("lib:playlist-sync", i18n::tr("Sync"), "resync", ""));
         v.insert(
             at + 1,
-            row("lib:playlist-open", "Open Source", "go-to-source", ""),
+            row(
+                "lib:playlist-open",
+                i18n::tr("Open Source"),
+                "go-to-source",
+                "",
+            ),
         );
     }
 }
@@ -404,15 +472,20 @@ fn is_smart_key(key: &str) -> bool {
 /// A smart playlist's menu; `saved` lists (not a temporary "Similar to") can be deleted.
 fn smart_menu(saved: bool) -> Vec<MenuItem> {
     let mut v = vec![
-        row("lib:play", "Play", "play", ""),
-        row("lib:shuffle", "Shuffle", "shuffle", ""),
-        row("lib:enqueue", "Add to Queue", "add-to-queue", ""),
-        row("lib:save-m3u", "Save as Playlist", "export-playlist", ""),
+        row("lib:play", i18n::tr("Play"), "play", ""),
+        row("lib:shuffle", i18n::tr("Shuffle"), "shuffle", ""),
+        row("lib:enqueue", i18n::tr("Add to Queue"), "add-to-queue", ""),
+        row(
+            "lib:save-m3u",
+            i18n::tr("Save as Playlist"),
+            "export-playlist",
+            "",
+        ),
     ];
     if saved {
         v.push(div(row(
             "lib:delete",
-            "Delete Smart Playlist",
+            i18n::tr("Delete Smart Playlist"),
             "remove",
             "",
         )));
@@ -422,93 +495,128 @@ fn smart_menu(saved: bool) -> Vec<MenuItem> {
 
 fn favorite_row(pinned: bool) -> MenuItem {
     if pinned {
-        row("lib:unpin", "Remove from Favorites", "favorite", "")
+        row(
+            "lib:unpin",
+            i18n::tr("Remove from Favorites"),
+            "favorite",
+            "",
+        )
     } else {
-        row("lib:pin", "Favorite", "favorite", "")
+        row("lib:pin", i18n::tr("Favorite"), "favorite", "")
     }
 }
 
 fn lib_menu(kind: &str, pinned: bool, watched: bool, progress: bool) -> Vec<MenuItem> {
     match kind {
         "folder" => vec![
-            row("lib:play", "Open", "play", ""),
-            row("lib:add-file", "Add File", "add-file", ""),
-            row("lib:add-folder", "Add Folder", "add-folder", ""),
+            row("lib:play", i18n::tr("Open"), "play", ""),
+            row("lib:add-file", i18n::tr("Add File"), "add-file", ""),
+            row("lib:add-folder", i18n::tr("Add Folder"), "add-folder", ""),
             row(
                 "lib:edit-subs",
-                "Edit Subtitle Tracks",
+                i18n::tr("Edit Subtitle Tracks"),
                 "edit-subtitle-tracks",
                 "",
             ),
             row(
                 "lib:edit-audio",
-                "Edit Audio Tracks",
+                i18n::tr("Edit Audio Tracks"),
                 "edit-audio-tracks",
                 "",
             ),
             favorite_row(pinned),
             row(
                 "lib:reveal",
-                "Show in File Explorer",
+                i18n::tr("Show in File Explorer"),
                 "show-in-file-explorer",
                 "",
             ),
-            row("lib:resync", "Resync", "resync", ""),
-            row("lib:info", "Info", "info", ""),
+            row("lib:resync", i18n::tr("Resync"), "resync", ""),
+            row("lib:info", i18n::tr("Info"), "info", ""),
         ],
         "playlist" | "group" => {
             let mut v = vec![
-                row("lib:play", "Play", "play", ""),
-                row("lib:shuffle", "Shuffle", "shuffle", ""),
+                row("lib:play", i18n::tr("Play"), "play", ""),
+                row("lib:shuffle", i18n::tr("Shuffle"), "shuffle", ""),
             ];
             if kind == "playlist" {
-                v.push(row("lib:export", "Export Playlist", "export-playlist", ""));
+                v.push(row(
+                    "lib:export",
+                    i18n::tr("Export Playlist"),
+                    "export-playlist",
+                    "",
+                ));
             }
-            v.push(row("lib:enqueue", "Add to Queue", "add-to-queue", ""));
+            v.push(row(
+                "lib:enqueue",
+                i18n::tr("Add to Queue"),
+                "add-to-queue",
+                "",
+            ));
             v.push(row(
                 "lib:info",
-                "Properties & Metadata",
+                i18n::tr("Properties & Metadata"),
                 "properties-metadata",
                 "",
             ));
             if kind == "playlist" {
-                v.push(div(row("lib:delete", "Delete Playlist", "remove", "")));
+                v.push(div(row(
+                    "lib:delete",
+                    i18n::tr("Delete Playlist"),
+                    "remove",
+                    "",
+                )));
             }
             v
         }
         "action" => Vec::new(),
         "bookmark" => vec![
-            row("lib:play", "Play from Here", "play", ""),
-            div(row("lib:delete-bookmark", "Delete Bookmark", "remove", "")),
+            row("lib:play", i18n::tr("Play from Here"), "play", ""),
+            div(row(
+                "lib:delete-bookmark",
+                i18n::tr("Delete Bookmark"),
+                "remove",
+                "",
+            )),
         ],
         _ => {
             let mut v = vec![
-                row("lib:play", "Play", "play", ""),
+                row("lib:play", i18n::tr("Play"), "play", ""),
                 row(
                     "lib:watched",
                     if watched {
-                        "Mark as Unwatched"
+                        i18n::tr("Mark as Unwatched")
                     } else {
-                        "Mark as Watched"
+                        i18n::tr("Mark as Watched")
                     },
                     "mark-as-watched",
                     "",
                 ),
                 favorite_row(pinned),
-                row("lib:enqueue", "Add to Queue", "add-to-queue", ""),
-                sub("lib:addpl", "Add to Playlist", "add-to-playlist"),
+                row("lib:enqueue", i18n::tr("Add to Queue"), "add-to-queue", ""),
+                sub("lib:addpl", i18n::tr("Add to Playlist"), "add-to-playlist"),
                 row(
                     "lib:reveal",
-                    "Show in File Explorer",
+                    i18n::tr("Show in File Explorer"),
                     "show-in-file-explorer",
                     "",
                 ),
-                row("lib:source", "Go to Source", "go-to-source", ""),
-                row("lib:sub", "Add Subtitle Tracks", "add-subtitle-tracks", ""),
-                row("lib:audio", "Add Audio Tracks", "add-audio-tracks", ""),
+                row("lib:source", i18n::tr("Go to Source"), "go-to-source", ""),
+                row(
+                    "lib:sub",
+                    i18n::tr("Add Subtitle Tracks"),
+                    "add-subtitle-tracks",
+                    "",
+                ),
+                row(
+                    "lib:audio",
+                    i18n::tr("Add Audio Tracks"),
+                    "add-audio-tracks",
+                    "",
+                ),
                 row(
                     "lib:info",
-                    "Properties & Metadata",
+                    i18n::tr("Properties & Metadata"),
                     "properties-metadata",
                     "",
                 ),
@@ -517,11 +625,21 @@ fn lib_menu(kind: &str, pinned: bool, watched: bool, progress: bool) -> Vec<Menu
             if kind == "audio" {
                 v.insert(
                     5,
-                    row("lib:similar", "Similar to This Track", "playlist", ""),
+                    row(
+                        "lib:similar",
+                        i18n::tr("Similar to This Track"),
+                        "playlist",
+                        "",
+                    ),
                 );
             }
             if progress {
-                v.push(div(row("lib:forget", "Clear Progress", "remove", "")));
+                v.push(div(row(
+                    "lib:forget",
+                    i18n::tr("Clear Progress"),
+                    "remove",
+                    "",
+                )));
             }
             v
         }
@@ -557,9 +675,9 @@ pub fn refresh_open() {
 /// Home ⋯ menu: Refresh, Customize, Reset Home Widgets (no Grid / List View).
 fn home_menu() -> Vec<MenuItem> {
     vec![
-        row("home-refresh", "Refresh", "refresh", ""),
-        row("home-edit", "Customize", "edit", ""),
-        row("home-reset", "Reset Home Widgets", "resync", ""),
+        row("home-refresh", i18n::tr("Refresh"), "refresh", ""),
+        row("home-edit", i18n::tr("Customize"), "edit", ""),
+        row("home-reset", i18n::tr("Reset Home Widgets"), "resync", ""),
     ]
 }
 
@@ -605,7 +723,7 @@ fn menu_rows(
             let cur = cfg.config().library.sort.clone();
             SORTS
                 .iter()
-                .map(|(k, l)| check(&format!("sort:{k}"), l, sort_key(&cur) == *k))
+                .map(|(k, l)| check(&format!("sort:{k}"), i18n::tr(l), sort_key(&cur) == *k))
                 .collect()
         }
         "view" => {
@@ -613,11 +731,11 @@ fn menu_rows(
             vec![
                 MenuItem {
                     checked: grid,
-                    ..row("view:grid", "Grid View", "grid-view", "")
+                    ..row("view:grid", i18n::tr("Grid View"), "grid-view", "")
                 },
                 MenuItem {
                     checked: !grid,
-                    ..row("view:list", "List View", "list-view", "")
+                    ..row("view:list", i18n::tr("List View"), "list-view", "")
                 },
             ]
         }
@@ -818,9 +936,9 @@ fn activate(a: &AppWindow, p: &Player, ctx: &Ctx, id: &str) {
                 let sub = id == "add-sub";
                 if let Some(f) = rfd::FileDialog::new()
                     .set_title(if sub {
-                        "Add subtitle file"
+                        i18n::tr("Add subtitle file")
                     } else {
-                        "Add audio track"
+                        i18n::tr("Add audio track")
                     })
                     .pick_file()
                 {
@@ -834,10 +952,10 @@ fn activate(a: &AppWindow, p: &Player, ctx: &Ctx, id: &str) {
             "home-reset" => crate::dialogs::confirm_core(
                 a,
                 "reset-home",
-                "Reset Home Widgets",
-                "Reset Home widgets to the defaults?",
-                "Your custom layout, sizes and widths go back to the defaults. This cannot be undone.",
-                "Reset",
+                i18n::tr("Reset Home Widgets"),
+                i18n::tr("Reset Home widgets to the defaults?"),
+                i18n::tr("Your custom layout, sizes and widths go back to the defaults. This cannot be undone."),
+                i18n::tr("Reset"),
                 || crate::homeview::action("reset", "", ""),
             ),
             "customize" => a.global::<crate::Overlays>().set_customize_open(true),
@@ -857,7 +975,7 @@ fn activate(a: &AppWindow, p: &Player, ctx: &Ctx, id: &str) {
                 let name = queue_name();
                 a.global::<crate::Panel>().invoke_playlist_save(name.into());
                 a.global::<crate::Notices>()
-                    .set_resume_text("Saved the queue as a playlist".into());
+                    .set_resume_text(i18n::tr("Saved the queue as a playlist").into());
             }
             "clear-queue" => a.global::<crate::Panel>().invoke_queue_clear(),
             "open-file" => a.global::<crate::Playback>().invoke_open_file(),
@@ -873,7 +991,7 @@ fn activate(a: &AppWindow, p: &Player, ctx: &Ctx, id: &str) {
 fn queue_name() -> String {
     let names: Vec<String> = store::playlists().into_iter().map(|(n, _)| n).collect();
     (1..)
-        .map(|i| format!("Queue {i}"))
+        .map(|i| i18n::tr1("Queue {}", i))
         .find(|n| !names.contains(n))
         .unwrap_or_default()
 }

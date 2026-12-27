@@ -15,7 +15,7 @@ mod bookmarks;
 #[cfg(unix)]
 mod playback;
 #[cfg(unix)]
-mod plugins;
+pub(crate) mod plugins;
 #[cfg(unix)]
 mod queue;
 #[cfg(unix)]
@@ -741,8 +741,11 @@ mod tests {
             icon: String::new(),
             label: label.into(),
             command: cmd.into(),
+            origin: crate::plugins::Origin::Builtin,
             when: Default::default(),
             home: Default::default(),
+            name_l10n: Default::default(),
+            label_l10n: Default::default(),
         };
         let v = plugin_commands(&[
             (

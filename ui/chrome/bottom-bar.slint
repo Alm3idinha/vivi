@@ -28,7 +28,7 @@ export component BottomBar inherits Rectangle {
     pure callback bar-active(string) -> bool;
     pure callback fmt(float) -> string;
     accessible-role: AccessibleRole.text;
-    accessible-label: "Playback controls";
+    accessible-label: @tr("Playback controls");
 
     background: Theme.panel(Theme.dark ? Theme.bar-dark : Theme.bar-solid, Theme.dark ? 0.95 : 0.94);
     y: root.win-h - self.height + (AutoHide.anim == 2 ? (1 - root.reveal) * self.height : 0);
@@ -60,11 +60,11 @@ export component BottomBar inherits Rectangle {
                 property <bool> ab: Playback.ab-a >= 0 && Playback.ab-b >= 0;
                 horizontal-stretch: id == "seek" || id == "spacer" ? 1 : 0;
                 spacing: 2px;
-                if id == "prev": IconButton { tab-focus: false; bar: true; size: !root.bar.classic ? ButtonSize.sm : ButtonSize.md; tip: "Previous"; duo: "previous"; clicked => { Playback.prev(); } }
-                if id == "play": IconButton { tab-focus: false; bar: true; size: !root.bar.classic ? ButtonSize.sm : ButtonSize.md; primary: true; tip: Playback.playing ? "Pause" : "Play"; duo: Playback.playing ? "pause" : "play"; clicked => { Playback.toggle-play(); root.focused(); } }
-                if id == "next": IconButton { tab-focus: false; bar: true; size: !root.bar.classic ? ButtonSize.sm : ButtonSize.md; tip: "Next"; duo: "next"; clicked => { Playback.next(); } }
-                if on && id == "back10": IconButton { tab-focus: false; bar: true; size: !root.bar.classic ? ButtonSize.sm : ButtonSize.md; tip: "Back 10 s"; duo: "backward-10-sec"; clicked => { Playback.seek(max(0, Playback.position - 10)); root.focused(); } }
-                if on && id == "fwd10": IconButton { tab-focus: false; bar: true; size: !root.bar.classic ? ButtonSize.sm : ButtonSize.md; tip: "Forward 10 s"; duo: "forward-10-sec"; clicked => { Playback.seek(min(Playback.duration, Playback.position + 10)); root.focused(); } }
+                if id == "prev": IconButton { tab-focus: false; bar: true; size: !root.bar.classic ? ButtonSize.sm : ButtonSize.md; tip: @tr("Previous"); duo: "previous"; clicked => { Playback.prev(); } }
+                if id == "play": IconButton { tab-focus: false; bar: true; size: !root.bar.classic ? ButtonSize.sm : ButtonSize.md; primary: true; tip: Playback.playing ? @tr("Pause") : @tr("Play"); duo: Playback.playing ? "pause" : "play"; clicked => { Playback.toggle-play(); root.focused(); } }
+                if id == "next": IconButton { tab-focus: false; bar: true; size: !root.bar.classic ? ButtonSize.sm : ButtonSize.md; tip: @tr("Next"); duo: "next"; clicked => { Playback.next(); } }
+                if on && id == "back10": IconButton { tab-focus: false; bar: true; size: !root.bar.classic ? ButtonSize.sm : ButtonSize.md; tip: @tr("Back 10 s"); duo: "backward-10-sec"; clicked => { Playback.seek(max(0, Playback.position - 10)); root.focused(); } }
+                if on && id == "fwd10": IconButton { tab-focus: false; bar: true; size: !root.bar.classic ? ButtonSize.sm : ButtonSize.md; tip: @tr("Forward 10 s"); duo: "forward-10-sec"; clicked => { Playback.seek(min(Playback.duration, Playback.position + 10)); root.focused(); } }
                 if id == "time": HorizontalLayout {
                     padding-left: 8px; padding-right: 6px; spacing: 4px;
                     Text {
@@ -74,21 +74,21 @@ export component BottomBar inherits Rectangle {
                     }
                     if ab: Text {
                         text: "‹"; color: na.has-hover ? Theme.accent-bright : Theme.fg-a2; font-size: Metrics.font-h3; vertical-alignment: center; width: 14px; horizontal-alignment: center;
-                        na := TouchArea { accessible-role: button; accessible-label: "Loop start 0.5 s earlier"; mouse-cursor: pointer; clicked => { Playback.set-ab(max(0, Playback.ab-a - 0.5), Playback.ab-b); } }
+                        na := TouchArea { accessible-role: button; accessible-label: @tr("Loop start 0.5 s earlier"); mouse-cursor: pointer; clicked => { Playback.set-ab(max(0, Playback.ab-a - 0.5), Playback.ab-b); } }
                     }
                 }
                 if id == "duration": HorizontalLayout {
                     padding-left: 6px; padding-right: 6px; spacing: 4px;
                     if ab: Text {
                         text: "›"; color: nb.has-hover ? Theme.accent-bright : Theme.fg-a2; font-size: Metrics.font-h3; vertical-alignment: center; width: 14px; horizontal-alignment: center;
-                        nb := TouchArea { accessible-role: button; accessible-label: "Loop end 0.5 s later"; mouse-cursor: pointer; clicked => { Playback.set-ab(Playback.ab-a, min(Playback.duration, Playback.ab-b + 0.5)); } }
+                        nb := TouchArea { accessible-role: button; accessible-label: @tr("Loop end 0.5 s later"); mouse-cursor: pointer; clicked => { Playback.set-ab(Playback.ab-a, min(Playback.duration, Playback.ab-b + 0.5)); } }
                     }
                     Text {
                         text: ab ? "*" + fmt(Playback.ab-b) : fmt(Playback.duration);
                         color: ab ? Theme.accent-bright : Theme.fg-a2;
                         font-size: Metrics.font-sm; vertical-alignment: center;
                     }
-                    if ab: IconButton { tab-focus: false; size: true ? ButtonSize.sm : ButtonSize.md; tip: "Clear A-B range"; icon: @image-url("../../assets/icons/close.svg"); clicked => { Playback.set-ab(-1, -1); root.focused(); } }
+                    if ab: IconButton { tab-focus: false; size: true ? ButtonSize.sm : ButtonSize.md; tip: @tr("Clear A-B range"); icon: @image-url("../../assets/icons/close.svg"); clicked => { Playback.set-ab(-1, -1); root.focused(); } }
                 }
                 // Centred on the row (a fixed-height child would sit at the top).
                 if id == "seek" && !root.bar.classic: VerticalLayout { alignment: center; horizontal-stretch: 1; SeekBar {
@@ -117,7 +117,7 @@ export component BottomBar inherits Rectangle {
                 }
             }
             if Customize.bar-slots > root.bar-fit: IconButton { tab-focus: false; bar: true;
-                size: !root.bar.classic ? ButtonSize.sm : ButtonSize.md; duo: "more"; tip: "More";
+                size: !root.bar.classic ? ButtonSize.sm : ButtonSize.md; duo: "more"; tip: @tr("More");
                 clicked => { root.more(); }
             }
         }

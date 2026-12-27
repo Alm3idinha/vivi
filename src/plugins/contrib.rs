@@ -19,6 +19,9 @@
 //! `youtube`, `youtube-music`, … or a host name) and `hidden` (shown only after the
 //! plugin sends `vivi-menu <id> <command> show`). See [`When`].
 
+use crate::i18n;
+use std::borrow::Cow;
+
 /// Sidebar → Sources: a content browser (`command` opens it).
 pub const SIDEBAR_SOURCE: &str = "sidebar.source";
 /// Subtitles menu (bottom bar / right-click → Subtitle).
@@ -190,6 +193,16 @@ impl Contribution {
             hidden: self.hidden,
         }
     }
+
+    /// Localized label for a built-in contribution (or `fallback_name` when `label` is empty).
+    pub fn display_label<'a>(&'a self, fallback_name: &'a str) -> Cow<'a, str> {
+        let raw = if self.label.is_empty() {
+            fallback_name
+        } else {
+            &self.label
+        };
+        i18n::tr_dyn(raw)
+    }
 }
 
 /// A string or a list of strings (`when = "stream"` or `when = ["stream", "audio"]`),
@@ -317,16 +330,17 @@ impl When {
         kinds && source
     }
 
-    /// Short description for the Extensions window ("streams, audio, YouTube").
+    /// Short canonical English description ("streams, audio, YouTube").
+    #[cfg(test)]
     pub fn describe(&self) -> String {
         let mut v: Vec<String> = self
             .kinds
             .iter()
             .map(|k| match k.as_str() {
-                "local" | "file" => "local files".to_string(),
-                "stream" => "streams".to_string(),
-                "video" => "video".to_string(),
-                "audio" => "audio".to_string(),
+                "local" | "file" => i18n::tr_mark("local files").to_string(),
+                "stream" => i18n::tr_mark("streams").to_string(),
+                "video" => i18n::tr_mark("video").to_string(),
+                "audio" => i18n::tr_mark("audio").to_string(),
                 k => k.to_string(),
             })
             .collect();
@@ -343,33 +357,70 @@ impl When {
             s => s.to_string(),
         }));
         if self.hidden {
-            v.push("when the plugin offers it".into());
+            v.push(i18n::tr_mark("when the plugin offers it").into());
+        }
+        v.join(", ")
+    }
+
+    /// Localized short description for the Extensions window.
+    pub fn display_describe(&self) -> String {
+        let mut v: Vec<String> = self
+            .kinds
+            .iter()
+            .map(|k| match k.as_str() {
+                "local" | "file" => i18n::tr("local files").to_string(),
+                "stream" => i18n::tr("streams").to_string(),
+                "video" => i18n::tr("video").to_string(),
+                "audio" => i18n::tr("audio").to_string(),
+                k => k.to_string(),
+            })
+            .collect();
+        v.extend(self.sources.iter().map(|s| match s.as_str() {
+            "youtube" => "YouTube".to_string(),
+            "youtube-music" => "YouTube Music".to_string(),
+            "soundcloud" => "SoundCloud".to_string(),
+            "bandcamp" => "Bandcamp".to_string(),
+            "twitch" => "Twitch".to_string(),
+            "vimeo" => "Vimeo".to_string(),
+            "dailymotion" => "Dailymotion".to_string(),
+            "jamendo" => "Jamendo".to_string(),
+            "archive" => "Internet Archive".to_string(),
+            s => s.to_string(),
+        }));
+        if self.hidden {
+            v.push(i18n::tr("when the plugin offers it").into());
         }
         v.join(", ")
     }
 }
 
 /// Human description of a point, for the Extensions window ("Where it shows up").
+/// Stays canonical English for IPC callers; use [`describe_localized`] for UI.
 pub fn describe(point: &str) -> &'static str {
     match point {
-        SIDEBAR_SOURCE => "Sidebar → Sources",
-        MENU_SUBTITLES => "Subtitles menu",
-        MENU_AUDIO => "Audio menu",
-        MENU_VIDEO => "Video menu",
-        CONTEXT_ITEM => "Right-click on a library item",
-        CONTEXT_PLAYER => "Right-click on the player",
-        PALETTE_COMMAND => "Command palette (Ctrl+K)",
-        DRAWER_PANEL => "Player side drawer",
-        HOME_WIDGET => "Home",
-        CONTROLBAR_BUTTON => "Control bar (Customize Player)",
-        TRAY_ITEM => "Tray menu",
-        NOTIFY => "Desktop notifications",
-        DOWNLOADS => "Downloads panel",
-        DOWNLOADS_ACTION => "Downloads panel button",
-        DOWNLOADS_URL => "Downloads panel: paste a link",
-        STREAMS_MUSIC => "Streams hub → Music",
+        SIDEBAR_SOURCE => i18n::tr_mark("Sidebar → Sources"),
+        MENU_SUBTITLES => i18n::tr_mark("Subtitles menu"),
+        MENU_AUDIO => i18n::tr_mark("Audio menu"),
+        MENU_VIDEO => i18n::tr_mark("Video menu"),
+        CONTEXT_ITEM => i18n::tr_mark("Right-click on a library item"),
+        CONTEXT_PLAYER => i18n::tr_mark("Right-click on the player"),
+        PALETTE_COMMAND => i18n::tr_mark("Command palette (Ctrl+K)"),
+        DRAWER_PANEL => i18n::tr_mark("Player side drawer"),
+        HOME_WIDGET => i18n::tr_mark("Home"),
+        CONTROLBAR_BUTTON => i18n::tr_mark("Control bar (Customize Player)"),
+        TRAY_ITEM => i18n::tr_mark("Tray menu"),
+        NOTIFY => i18n::tr_mark("Desktop notifications"),
+        DOWNLOADS => i18n::tr_mark("Downloads panel"),
+        DOWNLOADS_ACTION => i18n::tr_mark("Downloads panel button"),
+        DOWNLOADS_URL => i18n::tr_mark("Downloads panel: paste a link"),
+        STREAMS_MUSIC => i18n::tr_mark("Streams hub → Music"),
         _ => "",
     }
+}
+
+/// Localized description of a contribution point for the Extensions window.
+pub fn describe_localized(point: &str) -> Cow<'static, str> {
+    i18n::tr_dyn(describe(point))
 }
 
 /// Keep known points, drop the rest (newer manifests on an older Vivi).

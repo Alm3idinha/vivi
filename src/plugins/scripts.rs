@@ -88,6 +88,7 @@ pub fn manifest_from(stem: &str, main: &Path, src: &str) -> Manifest {
         origin: Origin::Script,
         role: Default::default(),
         contributes: Vec::new(),
+        l10n: Default::default(),
     };
     for line in src.lines().take(40) {
         let l = line.trim();

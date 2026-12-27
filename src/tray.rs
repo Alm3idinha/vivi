@@ -16,6 +16,7 @@
 //!
 //! Windows / macOS: no tray yet; the close button quits.
 
+use crate::i18n;
 use crate::player::Player;
 use crate::AppWindow;
 use slint::ComponentHandle;
@@ -23,6 +24,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 /// What the tray asks the UI thread to do.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 #[derive(Debug, Clone, PartialEq)]
 pub enum Cmd {
     Toggle,
@@ -51,16 +53,25 @@ pub struct State {
 }
 
 /// Menu entry ids (plugin entries are `PLUGIN + index`).
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 const TITLE: i32 = 1;
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 const PLAY: i32 = 3;
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 const PREV: i32 = 4;
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 const NEXT: i32 = 5;
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 const SHOW: i32 = 7;
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 const DOWNLOADS: i32 = 8;
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 const QUIT: i32 = 10;
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 const PLUGIN: i32 = 100;
 
 /// One menu row: id, label ("" = separator), enabled.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub fn entries(s: &State) -> Vec<(i32, String, bool)> {
     let sep = |id| (id, String::new(), true);
     let mut v = vec![(
@@ -68,41 +79,47 @@ pub fn entries(s: &State) -> Vec<(i32, String, bool)> {
         if s.has_media {
             s.title.clone()
         } else {
-            "Nothing playing".into()
+            i18n::tr("Nothing playing").into()
         },
         false,
     )];
     v.push(sep(2));
     v.push((
         PLAY,
-        if s.playing { "Pause" } else { "Play" }.into(),
+        if s.playing {
+            i18n::tr("Pause")
+        } else {
+            i18n::tr("Play")
+        }
+        .into(),
         s.has_media,
     ));
-    v.push((PREV, "Previous".into(), s.has_media));
-    v.push((NEXT, "Next".into(), s.has_media));
+    v.push((PREV, i18n::tr("Previous").into(), s.has_media));
+    v.push((NEXT, i18n::tr("Next").into(), s.has_media));
     v.push(sep(6));
     v.push((
         SHOW,
         if s.visible {
-            "Hide window"
+            i18n::tr("Hide window")
         } else {
-            "Show window"
+            i18n::tr("Show window")
         }
         .into(),
         true,
     ));
     if !s.downloads.is_empty() {
-        v.push((DOWNLOADS, format!("Downloads: {}", s.downloads), true));
+        v.push((DOWNLOADS, i18n::tr1("Downloads: {}", &s.downloads), true));
     }
     for (i, (_, _, label)) in s.items.iter().enumerate() {
         v.push((PLUGIN + i as i32, label.clone(), true));
     }
     v.push(sep(9));
-    v.push((QUIT, "Quit Vivi".into(), true));
+    v.push((QUIT, i18n::tr("Quit Vivi").into(), true));
     v
 }
 
 /// The command of menu entry `id`.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub fn command_of(s: &State, id: i32) -> Option<Cmd> {
     Some(match id {
         PLAY => Cmd::PlayPause,
@@ -124,10 +141,10 @@ pub fn tooltip(s: &State) -> String {
     let mut t = if s.has_media {
         format!("{} {}", if s.playing { "▶" } else { "⏸" }, s.title)
     } else {
-        "Nothing playing".into()
+        i18n::tr("Nothing playing").into()
     };
     if !s.downloads.is_empty() {
-        t.push_str(&format!("\nDownloads: {}", s.downloads));
+        t.push_str(&format!("\n{}", i18n::tr1("Downloads: {}", &s.downloads)));
     }
     t
 }
@@ -183,6 +200,11 @@ pub fn sync() {
     update();
 }
 
+/// Re-evaluate and force-republish tray state after a locale switch.
+pub fn refresh_locale() {
+    update_inner(true);
+}
+
 /// Hook the close button and start the tray shortly after startup.
 pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: crate::app::state::AppState) {
     let (tx, rx) = std::sync::mpsc::channel();
@@ -197,6 +219,7 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: crate::app::state::AppSt
             vid: None,
         })
     });
+    crate::i18n::register_refresh_hook(refresh_locale);
     // The top-bar close button closes the window like its title-bar button.
     let wc = app.as_weak();
     app.on_close_window(move || {
@@ -253,6 +276,10 @@ fn attach(bus: linux::Bus) {
 
 /// Copy the player state to the tray and announce changes.
 fn update() {
+    update_inner(false);
+}
+
+fn update_inner(force: bool) {
     let state = UI.with(|u| {
         let u = u.borrow();
         let u = u.as_ref()?;
@@ -271,15 +298,18 @@ fn update() {
     // Outside UI's borrow: the plugin registry may call back into this module.
     state.items = crate::plugins::contributions(crate::plugins::contrib::TRAY_ITEM)
         .into_iter()
-        .map(|e| (e.id, e.command, e.label))
+        .map(|e| {
+            let label = e.display_label().into_owned();
+            (e.id, e.command, label)
+        })
         .collect();
     UI.with(|u| {
         let mut u = u.borrow_mut();
         let Some(u) = u.as_mut() else { return };
-        if u.last == state {
+        if !force && u.last == state {
             return;
         }
-        let tip = tooltip(&state) != tooltip(&u.last);
+        let tip = force || tooltip(&state) != tooltip(&u.last);
         u.last = state.clone();
         #[cfg(target_os = "linux")]
         if let Some(b) = &u.bus {
@@ -368,7 +398,9 @@ pub fn show(a: &AppWindow) {
 }
 
 /// Name another `vivi` forwards its files to while the tray is up.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub const INSTANCE_NAME: &str = "io.github.loafer19.Vivi";
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 const INSTANCE_PATH: &str = "/io/github/loafer19/Vivi";
 
 /// Second launch: when a Vivi with a tray icon is running, hand it `files` (made
@@ -480,7 +512,7 @@ mod windows_ipc {
                         continue;
                     }
                     let mut files = Vec::new();
-                    for l in lines.flatten() {
+                    for l in lines.map_while(Result::ok) {
                         let s = l.trim().to_string();
                         if s == "--END--" {
                             break;
@@ -878,6 +910,7 @@ mod tests {
 
     #[test]
     fn menu_follows_state() {
+        let _restore = crate::i18n::TestLocaleGuard::set("en");
         let mut s = State {
             title: "Low Tide".into(),
             playing: true,
@@ -915,5 +948,36 @@ mod tests {
         s.downloads.clear();
         assert_eq!(entries(&s)[0].1, "Nothing playing");
         assert!(!entries(&s).iter().any(|(i, _, _)| *i == DOWNLOADS));
+    }
+
+    #[test]
+    fn entries_localize_under_zh_cn() {
+        let _restore = crate::i18n::TestLocaleGuard::set("zh-CN");
+        let playing = State {
+            title: "Low Tide".into(),
+            playing: true,
+            has_media: true,
+            visible: true,
+            downloads: String::new(),
+            items: Vec::new(),
+        };
+        let e = entries(&playing);
+        assert_eq!(e.iter().find(|(id, _, _)| *id == PLAY).unwrap().1, "暂停");
+        assert_eq!(
+            e.iter().find(|(id, _, _)| *id == QUIT).unwrap().1,
+            "退出 Vivi"
+        );
+
+        let idle = State {
+            playing: false,
+            has_media: false,
+            ..playing
+        };
+        let e = entries(&idle);
+        assert_eq!(
+            e.iter().find(|(id, _, _)| *id == TITLE).unwrap().1,
+            "未在播放"
+        );
+        assert_eq!(e.iter().find(|(id, _, _)| *id == PLAY).unwrap().1, "播放");
     }
 }

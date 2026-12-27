@@ -206,11 +206,18 @@ fn drain() {
                     let name = a.global::<crate::Notices>().get_loading_name().to_string();
                     if let Some(url) = d.load.end(err) {
                         let why = if d.last_err.is_empty() {
-                            "the stream did not respond".to_string()
+                            i18n::tr("the stream did not respond").to_string()
                         } else {
                             d.last_err.clone()
                         };
-                        show_stream_error(&a, &format!("Could not open {name}: {why}"), &url);
+                        show_stream_error(
+                            &a,
+                            &i18n::tr_fmt(
+                                "Could not open {name}: {why}",
+                                &[("name", &name), ("why", &why)],
+                            ),
+                            &url,
+                        );
                     }
                 }
                 PlayerEvent::ClientMessage(args) => {

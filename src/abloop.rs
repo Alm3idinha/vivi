@@ -7,6 +7,7 @@
 //! socket's `ab_loop` command (vivi-mcp `get_ab_loop` / `set_ab_loop`) reads and sets
 //! the points; the top-bar chip follows every change at once.
 
+use crate::i18n;
 use crate::player::Player;
 use crate::AppWindow;
 use slint::ComponentHandle;
@@ -50,13 +51,13 @@ pub fn fmt(t: f64) -> String {
     }
 }
 
-/// Side panel's *A-B Loop* line.
+/// Side panel's *A-B Loop* line (localized for UI display).
 pub fn state_text(a: Option<f64>, b: Option<f64>) -> String {
     match (a, b) {
-        (Some(x), Some(y)) => format!("Looping {} → {}", fmt(x), fmt(y)),
-        (Some(x), None) => format!("A = {}, set B", fmt(x)),
-        (None, Some(y)) => format!("B = {}, set A", fmt(y)),
-        _ => "Off".into(),
+        (Some(x), Some(y)) => i18n::tr_fmt("Looping {a} → {b}", &[("a", &fmt(x)), ("b", &fmt(y))]),
+        (Some(x), None) => i18n::tr1("A = {}, set B", fmt(x)),
+        (None, Some(y)) => i18n::tr1("B = {}, set A", fmt(y)),
+        _ => i18n::tr("Off").into(),
     }
 }
 
@@ -147,15 +148,23 @@ pub fn set(app: &AppWindow, p: &Player, which: Point) {
     sync(app, p);
     let name = |w| if w == Point::A { "A" } else { "B" };
     let msg = match (a, b) {
-        (Some(x), Some(y)) => format!("Loop {} → {} ({} set)", fmt(x), fmt(y), name(now)),
-        _ => format!(
-            "Loop point {}: {} (set {} next)",
-            name(now),
-            fmt(t),
-            name(match now {
-                Point::A => Point::B,
-                Point::B => Point::A,
-            })
+        (Some(x), Some(y)) => i18n::tr_fmt(
+            "Loop {a} → {b} ({point} set)",
+            &[("a", &fmt(x)), ("b", &fmt(y)), ("point", &name(now))],
+        ),
+        _ => i18n::tr_fmt(
+            "Loop point {point}: {time} (set {next} next)",
+            &[
+                ("point", &name(now)),
+                ("time", &fmt(t)),
+                (
+                    "next",
+                    &name(match now {
+                        Point::A => Point::B,
+                        Point::B => Point::A,
+                    }),
+                ),
+            ],
         ),
     };
     crate::plugins::toast(app, &msg);
@@ -166,7 +175,7 @@ pub fn clear(app: &AppWindow, p: &Player) {
     write(p, None, None);
     LAST.with(|l| l.set(Point::A));
     sync(app, p);
-    crate::plugins::toast(app, "A-B loop cleared");
+    crate::plugins::toast(app, i18n::tr("A-B loop cleared"));
 }
 
 /// Alt+← / Alt+→: move the point set last by one frame.
@@ -179,7 +188,7 @@ pub fn nudge_last(app: &AppWindow, p: &Player, dir: f64) {
     };
     let f = frame(prop(p, "container-fps"), prop(p, "estimated-vf-fps"));
     let Some(v) = nudge(a, b, which, dir, f, prop(p, "duration")) else {
-        crate::plugins::toast(app, "No A-B loop point to move (Alt+A sets A)");
+        crate::plugins::toast(app, i18n::tr("No A-B loop point to move (Alt+A sets A)"));
         return;
     };
     match which {
@@ -189,11 +198,18 @@ pub fn nudge_last(app: &AppWindow, p: &Player, dir: f64) {
     LAST.with(|l| l.set(which));
     sync(app, p);
     let name = if which == Point::A { "A" } else { "B" };
-    crate::plugins::toast(app, &format!("Loop point {name}: {}", fmt(v)));
+    crate::plugins::toast(
+        app,
+        &i18n::tr_fmt(
+            "Loop point {point}: {time}",
+            &[("point", &name), ("time", &fmt(v))],
+        ),
+    );
 }
 
 /// Loop points from the control socket: each point set, kept (`None` in `keep`) or
 /// cleared; A after B swaps them. Err for a negative or non-finite time.
+#[cfg_attr(not(unix), allow(dead_code))]
 pub fn set_both(
     app: &AppWindow,
     p: &Player,
@@ -217,9 +233,16 @@ pub fn set_both(
 }
 
 /// Control socket `ab_loop` state: the points (null = unset) and the panel's line.
+#[cfg_attr(not(unix), allow(dead_code))]
 pub fn state_json(p: &Player) -> serde_json::Value {
     let (a, b) = (point(p, "ab-loop-a"), point(p, "ab-loop-b"));
-    serde_json::json!({ "a": a, "b": b, "active": a.is_some() && b.is_some(), "state": state_text(a, b) })
+    let state_en = match (a, b) {
+        (Some(x), Some(y)) => format!("Looping {} → {}", fmt(x), fmt(y)),
+        (Some(x), None) => format!("A = {}, set B", fmt(x)),
+        (None, Some(y)) => format!("B = {}, set A", fmt(y)),
+        _ => "Off".into(),
+    };
+    serde_json::json!({ "a": a, "b": b, "active": a.is_some() && b.is_some(), "state": state_en })
 }
 
 /// `,` / `.`: one frame back / forward while paused, otherwise a 1 s seek.

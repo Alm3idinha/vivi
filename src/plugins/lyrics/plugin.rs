@@ -6,51 +6,67 @@ impl Plugin for Lyrics {
     fn manifest(&self) -> Manifest {
         Manifest::builtin(
             ID,
-            "Lyrics",
-            "Synced lyrics as a karaoke overlay, a full-screen karaoke view with word highlight or a side-drawer list, from your pick, a .lrc file, the file's tags or LRCLIB; click a line to jump there, per-track timing offset, save as .lrc or embed, radio lyrics by stream title, instrumental tracks recognised.",
+            i18n::tr_mark("Lyrics"),
+            i18n::tr_mark("Synced lyrics as a karaoke overlay, a full-screen karaoke view with word highlight or a side-drawer list, from your pick, a .lrc file, the file's tags or LRCLIB; click a line to jump there, per-track timing offset, save as .lrc or embed, radio lyrics by stream title, instrumental tracks recognised."),
             "lyrics",
         )
-        .contribute(contrib::PALETTE_COMMAND, "Find lyrics", "search-open")
-        .contribute(contrib::PALETTE_COMMAND, "Karaoke lyrics view", "karaoke")
-        .contribute(contrib::CONTROLBAR_BUTTON, "Karaoke lyrics view", "karaoke")
-        .contribute(contrib::CONTEXT_PLAYER, "Find lyrics…", "search-open")
+        .contribute(contrib::PALETTE_COMMAND, i18n::tr_mark("Find lyrics"), "search-open")
+        .contribute(contrib::PALETTE_COMMAND, i18n::tr_mark("Karaoke lyrics view"), "karaoke")
+        .contribute(contrib::CONTROLBAR_BUTTON, i18n::tr_mark("Karaoke lyrics view"), "karaoke")
+        .contribute(contrib::CONTEXT_PLAYER, i18n::tr_mark("Find lyrics…"), "search-open")
         .when(&["audio"])
-        .contribute(contrib::DRAWER_PANEL, "Lyrics", "")
+        .contribute(contrib::DRAWER_PANEL, i18n::tr_mark("Lyrics"), "")
         .setting(SettingSpec::toggle(
             "online",
-            "Search lyrics online (LRCLIB)",
-            "Sends artist, title, album and duration to lrclib.net (radio: the stream title). Results are cached; songs not found are asked again after a week.",
+            i18n::tr_mark("Search lyrics online (LRCLIB)"),
+            i18n::tr_mark("Sends artist, title, album and duration to lrclib.net (radio: the stream title). Results are cached; songs not found are asked again after a week."),
             true,
         ))
         .setting(SettingSpec::choice(
             "save-mode",
-            "Keep downloaded lyrics",
-            "Also store lyrics found on LRCLIB with the song: a .lrc file next to it (never replaces one) or embedded in its tags (a tag backup is kept, Auto-tagger → Restore).",
-            &["Don't save", "Save .lrc next to the song", "Embed in the file's tags"],
+            i18n::tr_mark("Keep downloaded lyrics"),
+            i18n::tr_mark("Also store lyrics found on LRCLIB with the song: a .lrc file next to it (never replaces one) or embedded in its tags (a tag backup is kept, Auto-tagger → Restore)."),
+            &[
+                i18n::tr_mark("Don't save"),
+                i18n::tr_mark("Save .lrc next to the song"),
+                i18n::tr_mark("Embed in the file's tags"),
+            ],
         ))
         .setting(SettingSpec::choice(
             "radio-mode",
-            "Radio lyrics",
-            "Network streams: lyrics are looked up when the stream title changes. The song's start is unknown, so they start as a list; with synced lyrics, click the line being sung to sync them.",
-            &["Click a line to sync", "Plain lyrics", "Off"],
+            i18n::tr_mark("Radio lyrics"),
+            i18n::tr_mark("Network streams: lyrics are looked up when the stream title changes. The song's start is unknown, so they start as a list; with synced lyrics, click the line being sung to sync them."),
+            &[
+                i18n::tr_mark("Click a line to sync"),
+                i18n::tr_mark("Plain lyrics"),
+                i18n::tr_mark("Off"),
+            ],
         ))
         .setting(SettingSpec::choice(
             "size",
-            "Text size",
+            i18n::tr_mark("Text size"),
             "",
-            &["Medium", "Small", "Large"],
+            &[
+                i18n::tr_mark("Medium"),
+                i18n::tr_mark("Small"),
+                i18n::tr_mark("Large"),
+            ],
         ))
         .setting(SettingSpec::choice(
             "display",
-            "Lyrics display",
-            "Off hides lyrics, Text is the overlay on the player, Karaoke is the full-screen view. L cycles the three.",
-            &["Text", "Off", "Karaoke"],
+            i18n::tr_mark("Lyrics display"),
+            i18n::tr_mark("Off hides lyrics, Text is the overlay on the player, Karaoke is the full-screen view. L cycles the three."),
+            &[
+                i18n::tr_mark("Text"),
+                i18n::tr_mark("Off"),
+                i18n::tr_mark("Karaoke"),
+            ],
         ))
         .setting(SettingSpec::action(
             "clear-cache",
-            "Downloaded lyrics",
-            "Delete cached lyrics, including songs remembered as not found and your manual picks.",
-            "Clear cache",
+            i18n::tr_mark("Downloaded lyrics"),
+            i18n::tr_mark("Delete cached lyrics, including songs remembered as not found and your manual picks."),
+            i18n::tr_mark("Clear cache"),
         ))
     }
     fn enable(&mut self, cx: &Ctx) {
@@ -84,13 +100,16 @@ impl Plugin for Lyrics {
             _ => {}
         }
     }
+    fn locale_changed(&mut self, cx: &Ctx) {
+        self.update_info(cx);
+    }
     fn command(&mut self, cx: &Ctx, name: &str, args: &[String]) {
         let arg = args.first().map(String::as_str).unwrap_or("");
         let idx = arg.parse::<usize>().ok();
         match name {
             "clear-cache" => {
                 let _ = std::fs::remove_dir_all(lyrics_dir());
-                cx.toast("Lyrics cache cleared");
+                cx.toast(i18n::tr("Lyrics cache cleared"));
                 self.load(cx);
             }
             "display" => {
@@ -153,7 +172,7 @@ impl Plugin for Lyrics {
                 } else {
                     self.load(cx);
                 }
-                cx.toast("Manual lyrics removed");
+                cx.toast(i18n::tr("Manual lyrics removed"));
             }
             "save-lrc" => self.save_lrc(cx, false),
             "embed" => self.embed(cx, false),

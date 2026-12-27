@@ -498,3 +498,33 @@ fn live_jamendo() {
         .iter()
         .all(|t| commercial_ok(&t.license_url)));
 }
+
+#[test]
+fn interactive_sources_chips_filters_and_actions_stay_canonical_under_zh_cn() {
+    let _guard = crate::i18n::TestLocaleGuard::set("zh-CN");
+    let src_labels = source_labels();
+    assert_eq!(SOURCES[0], "All sources");
+    assert_eq!(src_labels[0].as_str(), "全部来源");
+    assert_eq!(src_labels[1].as_str(), JAMENDO);
+
+    let chips = chip_labels();
+    assert_eq!(CHIPS[0].0, "Popular");
+    assert_eq!(chips[0].as_str(), "热门");
+    assert_eq!(CHIPS.iter().position(|x| x.0 == "Popular"), Some(0));
+
+    let f = md_filter("sort", &SORTS, 1);
+    assert_eq!(f.name.as_str(), "sort");
+    assert_eq!(f.value.as_str(), "Popular");
+    assert_eq!(f.options.row_data(1).unwrap().as_str(), "Popular");
+    assert_eq!(f.labels.row_data(1).unwrap().as_str(), "热门");
+
+    let mut tr = t("Air", "Bach");
+    tr.source = JAMENDO;
+    tr.album_id = "1".into();
+    tr.artist_id = "2".into();
+    let (labels, ids) = track_actions(true, Some(&tr));
+    let q_idx = ids.iter().position(|id| id.as_str() == "Queue").unwrap();
+    assert_eq!(labels[q_idx].as_str(), "队列");
+    assert!(ids.iter().any(|id| id.as_str() == "Copy credit"));
+    assert!(ids.iter().any(|id| id.as_str() == "Open on Jamendo"));
+}

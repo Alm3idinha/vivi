@@ -127,8 +127,8 @@ export component SeekBar inherits Rectangle {
     }
     ta := TouchArea {
         mouse-cursor: pointer;
-        accessible-role: slider; accessible-label: "Seek";
-        accessible-value: root.fmt(root.position) + " of " + root.fmt(root.duration);
+        accessible-role: slider; accessible-label: @tr("Seek");
+        accessible-value: @tr("{} of {}", root.fmt(root.position), root.fmt(root.duration));
         accessible-value-minimum: 0; accessible-value-maximum: root.duration; accessible-value-step: 5;
         accessible-action-increment => { root.seek(min(root.duration, root.position + 5)); }
         accessible-action-decrement => { root.seek(max(0, root.position - 5)); }
@@ -144,7 +144,7 @@ export component SeekBar inherits Rectangle {
         Rectangle { x: 3px; width: 4px; border-radius: self.width / 2; background: ha.has-hover || ha.pressed ? Theme.on-media : Theme.accent-bright; }
         ha := TouchArea {
             mouse-cursor: ew-resize;
-            accessible-role: slider; accessible-label: "Loop start";
+            accessible-role: slider; accessible-label: @tr("Loop start");
             accessible-value: root.fmt(root.ab-a); accessible-value-minimum: 0;
             accessible-value-maximum: root.duration; accessible-value-step: 0.5;
             accessible-action-increment => { root.ab-set(min(root.duration, root.ab-a + 0.5), root.ab-b); }
@@ -161,7 +161,7 @@ export component SeekBar inherits Rectangle {
         Rectangle { x: 3px; width: 4px; border-radius: self.width / 2; background: hb.has-hover || hb.pressed ? Theme.on-media : Theme.accent-bright; }
         hb := TouchArea {
             mouse-cursor: ew-resize;
-            accessible-role: slider; accessible-label: "Loop end";
+            accessible-role: slider; accessible-label: @tr("Loop end");
             accessible-value: root.fmt(root.ab-b); accessible-value-minimum: 0;
             accessible-value-maximum: root.duration; accessible-value-step: 0.5;
             accessible-action-increment => { root.ab-set(root.ab-a, min(root.duration, root.ab-b + 0.5)); }

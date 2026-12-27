@@ -28,6 +28,7 @@
 //! to the Subtitle Auto-Sync package (alass / ffsubsync with the shared media ffmpeg).
 
 use super::{contrib, Ctx, Manifest, Plugin, SettingSpec};
+use crate::i18n;
 use crate::{Item, SubHit};
 use slint::ComponentHandle;
 use slint::{ModelRc, VecModel};
@@ -43,7 +44,7 @@ pub use files::*;
 
 pub const ID: &str = "subtitle-search";
 const API: &str = "https://api.opensubtitles.com/api/v1";
-pub const NO_KEY: &str = "OpenSubtitles needs an API key. Get a free one at opensubtitles.com/consumers and enter it in Settings → Extensions → Subtitle Search.";
+pub const NO_KEY: &str = i18n::tr_mark("OpenSubtitles needs an API key. Get a free one at opensubtitles.com/consumers and enter it in Settings → Extensions → Subtitle Search.");
 /// Environment fallback for the API key (Settings wins).
 const KEY_ENV: &str = "VIVI_OPENSUBTITLES_KEY";
 /// Environment override of the API base (see [`api_base`]).
@@ -53,31 +54,31 @@ use crate::suboffset::SYNC_PACKAGE;
 
 /// Language chips of the dialog: OpenSubtitles code and name.
 pub const LANGS: &[(&str, &str)] = &[
-    ("en", "English"),
-    ("uk", "Ukrainian"),
-    ("es", "Spanish"),
-    ("fr", "French"),
-    ("de", "German"),
-    ("it", "Italian"),
-    ("pt-br", "Portuguese (BR)"),
-    ("pl", "Polish"),
-    ("nl", "Dutch"),
-    ("tr", "Turkish"),
-    ("ru", "Russian"),
-    ("ar", "Arabic"),
-    ("zh-cn", "Chinese"),
-    ("ja", "Japanese"),
-    ("ko", "Korean"),
+    ("en", i18n::tr_mark("English")),
+    ("uk", i18n::tr_mark("Ukrainian")),
+    ("es", i18n::tr_mark("Spanish")),
+    ("fr", i18n::tr_mark("French")),
+    ("de", i18n::tr_mark("German")),
+    ("it", i18n::tr_mark("Italian")),
+    ("pt-br", i18n::tr_mark("Portuguese (BR)")),
+    ("pl", i18n::tr_mark("Polish")),
+    ("nl", i18n::tr_mark("Dutch")),
+    ("tr", i18n::tr_mark("Turkish")),
+    ("ru", i18n::tr_mark("Russian")),
+    ("ar", i18n::tr_mark("Arabic")),
+    ("zh-cn", i18n::tr_mark("Chinese")),
+    ("ja", i18n::tr_mark("Japanese")),
+    ("ko", i18n::tr_mark("Korean")),
 ];
 
 enum Msg {
     /// Hash matches, sent before the name search finishes.
     Partial(Vec<Hit>),
-    Results(Result<Vec<Hit>, String>),
+    Results(Result<Vec<Hit>, ApiError>),
     Got {
         file_id: i64,
         preview: bool,
-        r: Result<(PathBuf, Option<i64>), String>,
+        r: Result<(PathBuf, Option<i64>), ApiError>,
     },
 }
 
@@ -138,11 +139,11 @@ pub(crate) fn track_lang_in(track: &str, langs: &str) -> bool {
         })
 }
 
-fn lang_name(code: &str) -> String {
+fn display_lang_name(code: &str) -> String {
     LANGS
         .iter()
         .find(|(c, _)| *c == code)
-        .map(|(_, n)| n.to_string())
+        .map(|(_, n)| i18n::tr_dyn(n).into_owned())
         .unwrap_or_else(|| code.to_uppercase())
 }
 
@@ -153,40 +154,51 @@ pub fn details(h: &Hit) -> String {
         l.push(h.title.clone());
     }
     if !h.release.is_empty() && h.release != h.title {
-        l.push(format!("Release: {}", h.release));
+        l.push(i18n::tr1("Release: {}", &h.release));
     }
-    l.push(format!("File: {}", h.file_name));
-    l.push(format!(
-        "Language: {}  ·  {} downloads",
-        lang_name(&h.language),
-        h.downloads
+    l.push(i18n::tr1("File: {}", &h.file_name));
+    let dl = i18n::tr_n("{n} download", "{n} downloads", h.downloads.max(0) as u64);
+    l.push(i18n::tr_fmt(
+        "Language: {lang}  ·  {downloads}",
+        &[
+            ("lang", &display_lang_name(&h.language)),
+            ("downloads", &dl),
+        ],
     ));
     if h.rating > 0.0 {
-        l.push(format!("Rating: {:.1} / 10 ({} votes)", h.rating, h.votes));
+        let rating = format!("{:.1}", h.rating);
+        let votes = i18n::tr_n("{n} vote", "{n} votes", h.votes.max(0) as u64);
+        l.push(i18n::tr_fmt(
+            "Rating: {rating} / 10 ({votes})",
+            &[("rating", &rating), ("votes", &votes)],
+        ));
     }
     if h.fps > 0.0 {
-        l.push(format!("Frame rate: {:.3} fps", h.fps));
+        l.push(i18n::tr1("Frame rate: {} fps", format!("{:.3}", h.fps)));
     }
     let mut flags = Vec::new();
     if h.hash_match {
-        flags.push("matches this exact file (hash)");
+        flags.push(i18n::tr("matches this exact file (hash)"));
     }
     if h.hearing_impaired {
-        flags.push("hearing impaired (sound descriptions)");
+        flags.push(i18n::tr("hearing impaired (sound descriptions)"));
     }
     if h.trusted {
-        flags.push("trusted uploader");
+        flags.push(i18n::tr("trusted uploader"));
     }
     if h.machine {
-        flags.push("machine translated");
+        flags.push(i18n::tr("machine translated"));
     }
     if !flags.is_empty() {
-        l.push(format!("Notes: {}", flags.join(", ")));
+        l.push(i18n::tr1("Notes: {}", flags.join(", ")));
     }
     match (h.uploader.is_empty(), h.uploaded.is_empty()) {
-        (false, false) => l.push(format!("Uploaded by {} on {}", h.uploader, h.uploaded)),
-        (false, true) => l.push(format!("Uploaded by {}", h.uploader)),
-        (true, false) => l.push(format!("Uploaded on {}", h.uploaded)),
+        (false, false) => l.push(i18n::tr_fmt(
+            "Uploaded by {user} on {date}",
+            &[("user", &h.uploader), ("date", &h.uploaded)],
+        )),
+        (false, true) => l.push(i18n::tr1("Uploaded by {}", &h.uploader)),
+        (true, false) => l.push(i18n::tr1("Uploaded on {}", &h.uploaded)),
         _ => {}
     }
     l.join("\n")
@@ -288,7 +300,7 @@ impl SubtitleSearch {
             .iter()
             .map(|(c, n)| Item {
                 key: (*c).into(),
-                label: (*n).into(),
+                label: i18n::tr_dyn(n).as_ref().into(),
                 selected: on.iter().any(|x| x == c),
             })
             .collect();
@@ -355,10 +367,10 @@ impl SubtitleSearch {
                 });
                 match std::fs::write(&dest, &data) {
                     Ok(()) => {
-                        note = format!(" · saved as {}", file_name(&dest));
+                        note = i18n::tr1(" · saved as {}", file_name(&dest));
                         path = dest;
                     }
-                    Err(e) => note = format!(" · could not save next to the video ({e})"),
+                    Err(e) => note = i18n::tr1(" · could not save next to the video ({})", e),
                 }
             }
         }
@@ -376,16 +388,19 @@ impl SubtitleSearch {
             Self::show_pick(cx, self.pick.as_ref(), cx.local_path().as_deref());
         }
         if auto {
-            let l = Some(lang)
-                .filter(|l| !l.is_empty())
-                .map(|l| format!(": {}", lang_name(l)))
-                .unwrap_or_default();
-            cx.toast(&format!("Exact-match subtitles loaded{l}{note}"));
+            if lang.is_empty() {
+                cx.toast(&i18n::tr1("Exact-match subtitles loaded{}", &note));
+            } else {
+                cx.toast(&i18n::tr_fmt(
+                    "Exact-match subtitles loaded: {lang}{note}",
+                    &[("lang", &display_lang_name(lang)), ("note", &note)],
+                ));
+            }
             return;
         }
         Self::status(cx, "", false);
         cx.app.global::<crate::Overlays>().set_subs_open(false);
-        cx.toast(&format!("Subtitles loaded{note}"));
+        cx.toast(&i18n::tr1("Subtitles loaded{}", &note));
     }
     /// Whether the playing file has a subtitle track that may be in `langs` (one with
     /// another known language does not count; external files and unknown languages do).
@@ -436,7 +451,7 @@ impl SubtitleSearch {
     }
     fn fetch(&mut self, cx: &Ctx, i: Option<usize>, preview: bool) {
         let Some(h) = i.and_then(|i| self.hits.get(i)).cloned() else {
-            Self::status(cx, "Select a subtitle first", false);
+            Self::status(cx, i18n::tr("Select a subtitle first"), false);
             return;
         };
         if let Some(p) = self
@@ -454,7 +469,7 @@ impl SubtitleSearch {
         }
         let c = Self::creds(cx);
         if c.key.is_empty() {
-            Self::status(cx, NO_KEY, false);
+            Self::status(cx, i18n::tr(NO_KEY), false);
             return;
         }
         let (tx, rx) = channel();
@@ -462,15 +477,15 @@ impl SubtitleSearch {
         Self::status(
             cx,
             if preview {
-                "Fetching preview…"
+                i18n::tr("Fetching preview…")
             } else {
-                "Downloading…"
+                i18n::tr("Downloading…")
             },
             true,
         );
         let dir = crate::store::cache_dir().join("subtitles");
         std::thread::spawn(move || {
-            let r = download(&c, h.file_id, &dir);
+            let r = download_err(&c, h.file_id, &dir);
             let _ = tx.send(Msg::Got {
                 file_id: h.file_id,
                 preview,
@@ -481,7 +496,7 @@ impl SubtitleSearch {
     fn start_search(&mut self, cx: &Ctx) {
         let c = Self::creds(cx);
         if c.key.is_empty() {
-            Self::status(cx, NO_KEY, false);
+            Self::status(cx, i18n::tr(NO_KEY), false);
             return;
         }
         let query = cx.app.global::<crate::Subtitles>().get_query().to_string();
@@ -493,15 +508,15 @@ impl SubtitleSearch {
         Self::status(
             cx,
             if local.is_some() {
-                "Searching OpenSubtitles by file hash…"
+                i18n::tr("Searching OpenSubtitles by file hash…")
             } else {
-                "Searching OpenSubtitles…"
+                i18n::tr("Searching OpenSubtitles…")
             },
             true,
         );
         std::thread::spawn(move || {
             let t: Sender<Msg> = tx.clone();
-            let r = search_all(&c, local.as_deref(), &query, &langs, |h| {
+            let r = search_all_err(&c, local.as_deref(), &query, &langs, |h| {
                 let _ = t.send(Msg::Partial(h.to_vec()));
             });
             let _ = tx.send(Msg::Results(r));
@@ -520,6 +535,7 @@ impl SubtitleSearch {
     }
 }
 
+#[cfg_attr(not(unix), allow(dead_code))]
 fn ctx_creds(ctx: &serde_json::Value) -> Result<Creds, String> {
     let s = |k: &str| ctx[k].as_str().unwrap_or("").to_string();
     let c = Creds {
@@ -535,6 +551,7 @@ fn ctx_creds(ctx: &serde_json::Value) -> Result<Creds, String> {
 
 /// Control socket `search_subtitles`: `query` (default: from the file name, IMDb ids
 /// accepted), `languages` (default: the plugin setting), `limit`.
+#[cfg_attr(not(unix), allow(dead_code))]
 pub fn mcp_search(
     ctx: &serde_json::Value,
     args: &serde_json::Value,
@@ -562,6 +579,7 @@ pub fn mcp_search(
 }
 
 /// Control socket `load_subtitle`: download `file_id` (or reuse the cached copy).
+#[cfg_attr(not(unix), allow(dead_code))]
 pub fn mcp_download(
     ctx: &serde_json::Value,
     args: &serde_json::Value,
@@ -582,43 +600,43 @@ impl Plugin for SubtitleSearch {
     fn manifest(&self) -> Manifest {
         Manifest::builtin(
             ID,
-            "Subtitle Search",
-            "Find subtitles on OpenSubtitles in the Add Subtitles dialog: by file hash first, then by name, episode (S01E05), year or IMDb id, with a text preview. The pick is remembered per file, and exact matches can load by themselves when a video opens without subtitles.",
+            i18n::tr_mark("Subtitle Search"),
+            i18n::tr_mark("Find subtitles on OpenSubtitles in the Add Subtitles dialog: by file hash first, then by name, episode (S01E05), year or IMDb id, with a text preview. The pick is remembered per file, and exact matches can load by themselves when a video opens without subtitles."),
             "subtitles",
         )
-        .contribute(contrib::MENU_SUBTITLES, "Search online…", "search-online")
-        .contribute(contrib::PALETTE_COMMAND, "Search subtitles online", "search-online")
-        .contribute(contrib::CONTROLBAR_BUTTON, "Search subtitles online", "search-online")
+        .contribute(contrib::MENU_SUBTITLES, i18n::tr_mark("Search online…"), "search-online")
+        .contribute(contrib::PALETTE_COMMAND, i18n::tr_mark("Search subtitles online"), "search-online")
+        .contribute(contrib::CONTROLBAR_BUTTON, i18n::tr_mark("Search subtitles online"), "search-online")
         .setting(SettingSpec::secret(
             "api-key",
-            "OpenSubtitles API key",
-            "Required. Create a free consumer key at opensubtitles.com/consumers.",
+            i18n::tr_mark("OpenSubtitles API key"),
+            i18n::tr_mark("Required. Create a free consumer key at opensubtitles.com/consumers."),
         ))
         .setting(SettingSpec::text(
             "languages",
-            "Languages",
-            "Comma-separated codes, e.g. en,uk (also picked in the dialog).",
+            i18n::tr_mark("Languages"),
+            i18n::tr_mark("Comma-separated codes, e.g. en,uk (also picked in the dialog)."),
             "en",
             "en",
         ))
         .setting(SettingSpec::text(
             "username",
-            "Username (optional)",
-            "Logged-in users get more downloads per day.",
+            i18n::tr_mark("Username (optional)"),
+            i18n::tr_mark("Logged-in users get more downloads per day."),
             "",
             "",
         ))
-        .setting(SettingSpec::secret("password", "Password (optional)", ""))
+        .setting(SettingSpec::secret("password", i18n::tr_mark("Password (optional)"), ""))
         .setting(SettingSpec::toggle(
             "save-next",
-            "Save next to the video",
-            "Keep downloaded subtitles as <video>.<lang>.srt beside the file (else in the cache).",
+            i18n::tr_mark("Save next to the video"),
+            i18n::tr_mark("Keep downloaded subtitles as <video>.<lang>.srt beside the file (else in the cache)."),
             false,
         ))
         .setting(SettingSpec::toggle(
             "auto-exact",
-            "Load exact matches automatically",
-            "When a local video opens without subtitles in your languages, load the most downloaded subtitle made for that exact file (hash match). Uses one download per new file.",
+            i18n::tr_mark("Load exact matches automatically"),
+            i18n::tr_mark("When a local video opens without subtitles in your languages, load the most downloaded subtitle made for that exact file (hash match). Uses one download per new file."),
             false,
         ))
     }
@@ -654,7 +672,7 @@ impl Plugin for SubtitleSearch {
                 if cx.app.global::<crate::Subtitles>().get_source() == 1 {
                     crate::sublocal::open(cx.app, cx.player);
                 } else if Self::creds(cx).key.is_empty() {
-                    Self::status(cx, NO_KEY, false);
+                    Self::status(cx, i18n::tr(NO_KEY), false);
                 } else {
                     Self::status(cx, "", false);
                     self.start_search(cx);
@@ -685,7 +703,7 @@ impl Plugin for SubtitleSearch {
                     crate::sublocal::command(cx.app, cx.player, "mode", "");
                 } else {
                     let key = Self::creds(cx).key;
-                    Self::status(cx, if key.is_empty() { NO_KEY } else { "" }, false);
+                    Self::status(cx, if key.is_empty() { i18n::tr(NO_KEY) } else { "" }, false);
                 }
             }
             // From Computer (core since 0.15.0, #84).
@@ -710,13 +728,13 @@ impl Plugin for SubtitleSearch {
                 }
                 self.pick = None;
                 cx.app.global::<crate::Subtitles>().set_has_pick(false);
-                cx.toast("Subtitle pick forgotten for this file");
+                cx.toast(i18n::tr("Subtitle pick forgotten for this file"));
             }
             "sync" => match Self::sync_available(cx) {
                 Some(script) => cx.player.cmd("script-message-to", &[&script, "sync"]),
-                None => cx.toast(
+                None => cx.toast(i18n::tr(
                     "Install Subtitle Auto-Sync (Settings → Extensions → Browse) to align subtitles to the audio",
-                ),
+                )),
             },
             _ => {}
         }
@@ -790,9 +808,10 @@ impl Plugin for SubtitleSearch {
                     self.set_hits(cx, h);
                     Self::status(
                         cx,
-                        &format!(
-                            "{n} exact match{} for this file · searching by name…",
-                            if n == 1 { "" } else { "es" }
+                        &i18n::tr_n(
+                            "{n} exact match for this file · searching by name…",
+                            "{n} exact matches for this file · searching by name…",
+                            n as u64,
                         ),
                         true,
                     );
@@ -803,11 +822,25 @@ impl Plugin for SubtitleSearch {
                         Ok(h) => {
                             let exact = h.iter().filter(|h| h.hash_match).count();
                             let s = if h.is_empty() {
-                                "No subtitles found. Try another query, an IMDb id (tt…) or more languages.".to_string()
+                                i18n::tr("No subtitles found. Try another query, an IMDb id (tt…) or more languages.").to_string()
                             } else if exact > 0 {
-                                format!("{} subtitles · {exact} match this exact file", h.len())
+                                let total =
+                                    i18n::tr_n("{n} subtitle", "{n} subtitles", h.len() as u64);
+                                let matched = i18n::tr_n(
+                                    "{n} matches this exact file",
+                                    "{n} match this exact file",
+                                    exact as u64,
+                                );
+                                i18n::tr_fmt(
+                                    "{total} · {matched}",
+                                    &[("total", &total), ("matched", &matched)],
+                                )
                             } else {
-                                format!("{} subtitles found", h.len())
+                                i18n::tr_n(
+                                    "{n} subtitle found",
+                                    "{n} subtitles found",
+                                    h.len() as u64,
+                                )
                             };
                             // Keep the pick selected when it is in the list.
                             let pick = self.pick.as_ref().map(|p| p.file_id);
@@ -816,7 +849,7 @@ impl Plugin for SubtitleSearch {
                             self.select(cx, sel);
                             Self::status(cx, &s, false);
                         }
-                        Err(e) => Self::status(cx, &e, false),
+                        Err(e) => Self::status(cx, &e.localized(), false),
                     }
                 }
                 Msg::Got {
@@ -829,12 +862,21 @@ impl Plugin for SubtitleSearch {
                         Ok((p, left)) => {
                             self.fetched.insert(file_id, p.clone());
                             let left = left
-                                .map(|n| format!(" · {n} downloads left today"))
+                                .map(|n| {
+                                    format!(
+                                        " · {}",
+                                        i18n::tr_n(
+                                            "{n} download left today",
+                                            "{n} downloads left today",
+                                            n.max(0) as u64,
+                                        )
+                                    )
+                                })
                                 .unwrap_or_default();
                             if preview {
                                 let i = self.hits.iter().position(|h| h.file_id == file_id);
                                 self.select(cx, i);
-                                Self::status(cx, &format!("Preview ready{left}"), false);
+                                Self::status(cx, &i18n::tr1("Preview ready{}", left), false);
                             } else {
                                 let lang = self
                                     .hits
@@ -845,7 +887,7 @@ impl Plugin for SubtitleSearch {
                                 self.use_file(cx, &p, file_id, &lang, false);
                             }
                         }
-                        Err(e) => Self::status(cx, &e, false),
+                        Err(e) => Self::status(cx, &e.localized(), false),
                     }
                 }
             }
@@ -1355,6 +1397,28 @@ mod mock {
         assert!(e.contains("allowed 20 subtitles"), "{e}");
         let e = download_from("http://127.0.0.1:9/api/v1", &creds(""), 11, &d).unwrap_err();
         assert!(!e.contains("127.0.0.1") && !e.contains("KEY123"), "{e}");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn mcp_and_canonical_api_errors_stay_english_under_zh_cn() {
+        let _guard = crate::i18n::TestLocaleGuard::set("zh-CN");
+        let err = api_err(406, "{}");
+        assert_eq!(err.english(), "OpenSubtitles: daily download limit reached");
+        assert_eq!(err.localized(), "OpenSubtitles：已达每日下载上限");
+
+        let (base, _) = serve(2, |_, _, _, _| (406, "{}".into()));
+        let d = tmp("locale-err");
+        let canonical = download_from(&base, &creds(""), 12, &d).unwrap_err();
+        assert_eq!(canonical, "OpenSubtitles: daily download limit reached");
+
+        let ui_err = download_from_err(&base, &creds(""), 13, &d).unwrap_err();
+        assert_eq!(
+            ui_err.english(),
+            "OpenSubtitles: daily download limit reached"
+        );
+        assert_eq!(ui_err.localized(), "OpenSubtitles：已达每日下载上限");
+
         let _ = std::fs::remove_dir_all(&d);
     }
 }

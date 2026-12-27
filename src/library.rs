@@ -52,6 +52,13 @@ impl MediaKind {
             Self::Audio => "audio",
         }
     }
+    /// Localized display label for UI metadata tables.
+    pub fn display_label(self) -> &'static str {
+        match self {
+            Self::Video => crate::i18n::tr("Video"),
+            Self::Audio => crate::i18n::tr("Audio"),
+        }
+    }
     /// From [`MediaKind::as_str`]; anything else is `None`.
     pub fn parse(s: &str) -> Option<Self> {
         match s {

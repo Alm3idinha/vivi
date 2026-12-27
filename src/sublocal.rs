@@ -8,6 +8,7 @@
 //! then `Video.en.srt` / `Video_English.srt`); each pair is remembered for the session and
 //! the subtitle is attached when that video loads.
 
+use crate::i18n;
 use crate::player::Player;
 use crate::{AppWindow, Item};
 use slint::{ComponentHandle, ModelRc, VecModel};
@@ -83,7 +84,7 @@ pub fn command(a: &AppWindow, p: &Player, name: &str, arg: &str) {
     match name {
         "mode" => scan(a, p),
         "browse" => {
-            let mut d = rfd::FileDialog::new().set_title("Folder with subtitles");
+            let mut d = rfd::FileDialog::new().set_title(i18n::tr("Folder with subtitles"));
             if let Some(dir) = S.with(|s| s.borrow().dir.clone()) {
                 d = d.set_directory(dir);
             }
@@ -170,11 +171,11 @@ fn scan(a: &AppWindow, p: &Player) {
     let g = a.global::<crate::Subtitles>();
     let folder = g.get_target() == 1;
     let Some(dir) = S.with(|s| s.borrow().dir.clone()) else {
-        g.set_folder("Choose a folder…".into());
+        g.set_folder(i18n::tr("Choose a folder…").into());
         g.set_local(ModelRc::default());
         status(
             a,
-            "Open a local file or click the folder bar to choose a folder.",
+            i18n::tr("Open a local file or click the folder bar to choose a folder."),
         );
         return;
     };
@@ -204,8 +205,8 @@ fn scan(a: &AppWindow, p: &Player) {
     status(
         a,
         match (empty, folder) {
-            (true, false) => "No subtitle files in this folder.",
-            (true, true) => "No videos in this folder.",
+            (true, false) => i18n::tr("No subtitle files in this folder."),
+            (true, true) => i18n::tr("No videos in this folder."),
             _ => "",
         },
     );
@@ -232,7 +233,7 @@ fn save(a: &AppWindow, p: &Player) {
                 .collect()
         });
         if files.is_empty() {
-            status(a, "Select at least one subtitle file");
+            status(a, i18n::tr("Select at least one subtitle file"));
             return;
         }
         for (i, f) in files.iter().enumerate() {
@@ -240,7 +241,11 @@ fn save(a: &AppWindow, p: &Player) {
             p.cmd("sub-add", &[&f.to_string_lossy(), flag]);
         }
         let n = files.len();
-        format!("{n} subtitle file{} added", if n == 1 { "" } else { "s" })
+        i18n::tr_n(
+            "{n} subtitle file added",
+            "{n} subtitle files added",
+            n as u64,
+        )
     } else {
         let n = S.with(|s| {
             let mut s = s.borrow_mut();
@@ -258,9 +263,10 @@ fn save(a: &AppWindow, p: &Player) {
             }
             n
         });
-        format!(
-            "Subtitles assigned to {n} video{}",
-            if n == 1 { "" } else { "s" }
+        i18n::tr_n(
+            "Subtitles assigned to {n} video",
+            "Subtitles assigned to {n} videos",
+            n as u64,
         )
     };
     crate::plugins::toast(a, &msg);

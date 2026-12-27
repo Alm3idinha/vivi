@@ -6,45 +6,45 @@ impl Plugin for FreeMusic {
     fn manifest(&self) -> Manifest {
         Manifest::builtin(
             ID,
-            "Free Music",
-            "Search and browse Creative Commons and public-domain music from Jamendo, the Internet Archive and the Free Music Archive: genres, moods, licence filters, album and artist pages, play similar, the licence on every track and on the now-playing card, and Internet Archive downloads with tags, cover and licence attribution that play from disk once saved (Jamendo tracks link to jamendo.com for downloading).",
+            i18n::tr_mark("Free Music"),
+            i18n::tr_mark("Search and browse Creative Commons and public-domain music from Jamendo, the Internet Archive and the Free Music Archive: genres, moods, licence filters, album and artist pages, play similar, the licence on every track and on the now-playing card, and Internet Archive downloads with tags, cover and licence attribution that play from disk once saved (Jamendo tracks link to jamendo.com for downloading)."),
             "free-music",
         )
         .source("open")
-        .contribute(contrib::PALETTE_COMMAND, "Find free music", "open")
-        .contribute(contrib::STREAMS_MUSIC, "Free Music", "open")
-        .contribute(contrib::HOME_WIDGET, "Discover free music", "open")
-        .contribute(contrib::DOWNLOADS, "Track downloads", "")
-        .contribute(contrib::DOWNLOADS_ACTION, "Find free music", "open")
+        .contribute(contrib::PALETTE_COMMAND, i18n::tr_mark("Find free music"), "open")
+        .contribute(contrib::STREAMS_MUSIC, i18n::tr_mark("Free Music"), "open")
+        .contribute(contrib::HOME_WIDGET, i18n::tr_mark("Discover free music"), "open")
+        .contribute(contrib::DOWNLOADS, i18n::tr_mark("Track downloads"), "")
+        .contribute(contrib::DOWNLOADS_ACTION, i18n::tr_mark("Find free music"), "open")
         .setting(SettingSpec::secret(
             "jamendo-client-id",
-            "Jamendo client ID",
-            "For Jamendo (the biggest catalogue; searched together with the Internet Archive once set). Get a free client ID at https://devportal.jamendo.com (sign up → My Apps → Add application). Only the public client ID is needed, never the secret. The Internet Archive needs no key.",
+            i18n::tr_mark("Jamendo client ID"),
+            i18n::tr_mark("For Jamendo (the biggest catalogue; searched together with the Internet Archive once set). Get a free client ID at https://devportal.jamendo.com (sign up → My Apps → Add application). Only the public client ID is needed, never the secret. The Internet Archive needs no key."),
         ))
         .setting(SettingSpec::text(
             "folder",
-            "Download folder",
-            "Where downloads go (one folder per artist). Add it to the library to see them there.",
+            i18n::tr_mark("Download folder"),
+            i18n::tr_mark("Where downloads go (one folder per artist). Add it to the library to see them there."),
             "~/Music/Free Music",
             "",
         ))
         .setting(SettingSpec::action(
             "choose-folder",
-            "Choose download folder",
-            "Pick the download folder with a dialog.",
-            "Choose…",
+            i18n::tr_mark("Choose download folder"),
+            i18n::tr_mark("Pick the download folder with a dialog."),
+            i18n::tr_mark("Choose…"),
         ))
         .setting(SettingSpec::choice(
             "downloader",
-            "Download with",
-            "Built-in saves tags, cover, licence and attribution. Offline Downloads (plugin) adds the file to its queue instead, without tags.",
+            i18n::tr_mark("Download with"),
+            i18n::tr_mark("Built-in saves tags, cover, licence and attribution. Offline Downloads (plugin) adds the file to its queue instead, without tags."),
             &DOWNLOADERS,
         ))
         .setting(SettingSpec::action(
             "open",
-            "Find free music",
-            "Opens the search and browse dialog.",
-            "Browse…",
+            i18n::tr_mark("Find free music"),
+            i18n::tr_mark("Opens the search and browse dialog."),
+            i18n::tr_mark("Browse…"),
         ))
     }
     fn disable(&mut self, cx: &Ctx) {
@@ -71,13 +71,15 @@ impl Plugin for FreeMusic {
                 let id = args.first().cloned().unwrap_or_default();
                 match self.dl_tracks.get(&id).cloned() {
                     Some(t) => self.download(cx, t),
-                    None => cx.toast("Find the track in Free Music again to download it"),
+                    None => cx.toast(i18n::tr(
+                        "Find the track in Free Music again to download it",
+                    )),
                 }
             }
             "choose-folder" => {
                 let _ = slint::invoke_from_event_loop(|| {
                     if let Some(d) = rfd::FileDialog::new()
-                        .set_title("Free Music download folder")
+                        .set_title(i18n::tr("Free Music download folder"))
                         .pick_folder()
                     {
                         crate::plugins::command(
@@ -93,7 +95,7 @@ impl Plugin for FreeMusic {
                     cx.set("folder", d);
                     self.saved.clear();
                     slint::Timer::single_shot(Duration::ZERO, crate::settings::refresh_ui);
-                    cx.toast(&format!("Free Music downloads go to {d}"));
+                    cx.toast(&i18n::tr1("Free Music downloads go to {}", d));
                 }
             }
             "search" => self.search(cx),
@@ -154,13 +156,13 @@ impl Plugin for FreeMusic {
             }
             "primary" => match self.at(args).or_else(|| self.selected().cloned()) {
                 Some(t) => self.play(cx, &t, false),
-                None => Self::ui(cx, "Select a track first", false),
+                None => Self::ui(cx, i18n::tr("Select a track first"), false),
             },
             "secondary" => match self.at(args).or_else(|| self.selected().cloned()) {
                 // Jamendo: its page, where the listener downloads it themselves (#85).
                 Some(t) if t.source == JAMENDO => crate::settings::open_url(&t.page),
                 Some(t) => self.download(cx, t),
-                None => Self::ui(cx, "Select a track first", false),
+                None => Self::ui(cx, i18n::tr("Select a track first"), false),
             },
             n if n.starts_with("act:") => {
                 if &n[4..] == "‹ Back" {
@@ -188,7 +190,7 @@ impl Plugin for FreeMusic {
                             album: Some((t.source, t.album_id.clone())),
                             ..Default::default()
                         };
-                        self.page_view(cx, format!("Album: {}", t.album), q);
+                        self.page_view(cx, i18n::tr1("Album: {}", &t.album), q);
                     }
                     "Artist" => {
                         let q = Query {
@@ -197,10 +199,10 @@ impl Plugin for FreeMusic {
                             artist: Some((t.source, t.artist_id.clone())),
                             ..Default::default()
                         };
-                        self.page_view(cx, format!("Artist: {}", t.artist), q);
+                        self.page_view(cx, i18n::tr1("Artist: {}", &t.artist), q);
                     }
                     // The dialog copied the text to the clipboard itself.
-                    "Copy credit" => cx.toast("Attribution copied to the clipboard"),
+                    "Copy credit" => cx.toast(i18n::tr("Attribution copied to the clipboard")),
                     a if a == page_label(&t) => crate::settings::open_url(&t.page),
                     _ => {}
                 }
@@ -302,7 +304,7 @@ impl Plugin for FreeMusic {
                     match r {
                         Ok(p) => {
                             self.dl_done += 1;
-                            self.dl_last = format!("Saved “{title}”");
+                            self.dl_last = i18n::tr1("Saved “{}”", &title);
                             crate::downloads::report(
                                 ID,
                                 &id,
@@ -315,9 +317,12 @@ impl Plugin for FreeMusic {
                         }
                         Err(e) => {
                             self.dl_last = if cancelled {
-                                format!("Cancelled “{title}”")
+                                i18n::tr1("Cancelled “{}”", &title)
                             } else {
-                                format!("“{title}” failed: {e}")
+                                i18n::tr_fmt(
+                                    "“{title}” failed: {err}",
+                                    &[("title", &title), ("err", &e)],
+                                )
                             };
                             let state = if cancelled { "cancelled" } else { "failed" };
                             crate::downloads::report(

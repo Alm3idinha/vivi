@@ -15,10 +15,13 @@ export component MusicPane inherits MusicBody {
     title: MusicDialogState.title; results: MusicDialogState.results; logos: MusicDialogState.caps.logos ? MusicDialogState.logos : []; status: MusicDialogState.status; busy: MusicDialogState.busy;
     detail: MusicDialogState.detail; placeholder: MusicDialogState.placeholder;
     detail-cover: MusicDialogState.detail-cover; has-detail-cover: MusicDialogState.has-detail-cover && MusicDialogState.detail-cover-owner == MusicDialogState.owner; search-label: MusicDialogState.search-label;
-    primary-text: MusicDialogState.primary; secondary-text: MusicDialogState.secondary; sources: MusicDialogState.sources;
+    primary-text: MusicDialogState.primary; secondary-text: MusicDialogState.secondary; sources: MusicDialogState.sources; source-labels: MusicDialogState.source-labels;
     source <=> MusicDialogState.source; query <=> MusicDialogState.query; selected <=> MusicDialogState.selected;
-    chips: MusicDialogState.caps.chips ? MusicDialogState.chips : []; chip: MusicDialogState.chip;
+    chips: MusicDialogState.caps.chips ? MusicDialogState.chips : []; chip-labels: MusicDialogState.caps.chips ? MusicDialogState.chip-labels : []; chip: MusicDialogState.chip;
     actions: MusicDialogState.caps.chips ? MusicDialogState.actions : [];
+    action-ids: MusicDialogState.caps.chips ? MusicDialogState.action-ids : [];
+    copy-action-id: MusicDialogState.copy-action-id;
+    secondary-enabled: MusicDialogState.secondary-enabled;
     rich: MusicDialogState.caps.rich; tracks: MusicDialogState.caps.rich ? MusicDialogState.tracks : [];
     // Pages show every owner's filters (the hub's Radio / TV filters are dropdowns too).
     filters: MusicDialogState.caps.rich || root.page ? MusicDialogState.filters : []; copy-text: MusicDialogState.copy;

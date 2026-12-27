@@ -1,6 +1,7 @@
 //! Settings → About: version and build info, the GitHub release update check,
 //! install-type detection for the Download button, and the bug-report system info.
 
+use crate::i18n;
 use crate::player::Player;
 use crate::{About, AppWindow};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
@@ -10,6 +11,47 @@ use std::rc::Rc;
 thread_local! {
     /// What the Download button opens: the matching asset or the release page.
     static TARGET: RefCell<String> = const { RefCell::new(String::new()) };
+    static LOCALE_STATE: RefCell<Option<(slint::Weak<AppWindow>, Rc<Build>)>> = const { RefCell::new(None) };
+}
+
+fn installed_message_if_idle(state: &str) -> Option<String> {
+    (state.is_empty() || state == "idle").then(|| {
+        i18n::tr_fmt(
+            "Installed: v{version} ({install})",
+            &[
+                ("version", &VERSION),
+                ("install", &detect_install().display_name()),
+            ],
+        )
+    })
+}
+
+fn push_build_info(a: &AppWindow, build: &Build) {
+    let g = a.global::<About>();
+    let rows = display_build_rows(build);
+    let s = |v: Vec<String>| {
+        ModelRc::new(VecModel::from(
+            v.into_iter().map(SharedString::from).collect::<Vec<_>>(),
+        ))
+    };
+    g.set_build_keys(s(rows.iter().map(|r| r.0.to_string()).collect()));
+    g.set_build_values(s(rows.iter().map(|r| r.1.clone()).collect()));
+    g.set_license(i18n::tr("MIT License").into());
+    g.set_sysinfo(system_info(build).into());
+    if let Some(msg) = installed_message_if_idle(g.get_state().as_str()) {
+        g.set_message(msg.into());
+    }
+}
+
+pub fn refresh_locale() {
+    let state = LOCALE_STATE.with(|slot| {
+        slot.borrow()
+            .as_ref()
+            .and_then(|(w, b)| Some((w.upgrade()?, b.clone())))
+    });
+    if let Some((a, build)) = state {
+        push_build_info(&a, &build);
+    }
 }
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -90,6 +132,17 @@ impl Install {
             Install::Flatpak => "Flatpak",
             Install::Pacman => "pacman package",
             Install::Tarball => "tarball",
+            Install::Windows => "Windows",
+            Install::MacOs => "macOS",
+        }
+    }
+
+    pub fn display_name(self) -> &'static str {
+        match self {
+            Install::AppImage => i18n::tr("AppImage"),
+            Install::Flatpak => i18n::tr("Flatpak"),
+            Install::Pacman => i18n::tr("pacman package"),
+            Install::Tarball => i18n::tr("tarball"),
             Install::Windows => "Windows",
             Install::MacOs => "macOS",
         }
@@ -185,6 +238,29 @@ fn build_rows(b: &Build) -> Vec<(&'static str, String)> {
     ]
 }
 
+fn display_build_rows(b: &Build) -> Vec<(&'static str, String)> {
+    let mpv = if b.mpv == "unknown" {
+        i18n::tr("unknown").to_string()
+    } else {
+        b.mpv.clone()
+    };
+    vec![
+        (i18n::tr("Version"), VERSION.to_string()),
+        (i18n::tr("Commit"), env!("VIVI_GIT_HASH").to_string()),
+        (i18n::tr("Build date"), env!("VIVI_BUILD_DATE").to_string()),
+        (
+            i18n::tr("Target"),
+            format!("{} / {}", std::env::consts::OS, std::env::consts::ARCH),
+        ),
+        ("libmpv", mpv),
+        ("Slint", env!("VIVI_SLINT_VERSION").to_string()),
+        (
+            i18n::tr("Install type"),
+            detect_install().display_name().to_string(),
+        ),
+    ]
+}
+
 pub fn system_info(b: &Build) -> String {
     let mut s = String::from("vivi system info\n");
     for (k, v) in build_rows(b) {
@@ -235,10 +311,10 @@ fn fetch_latest() -> Result<Release, String> {
         .map_err(|e| e.to_string())?;
     let st = r.status().as_u16();
     if st == 404 {
-        return Err("No releases published yet.".into());
+        return Err(i18n::tr("No releases published yet.").into());
     }
     if st != 200 {
-        return Err(format!("GitHub answered HTTP {st}."));
+        return Err(i18n::tr1("GitHub answered HTTP {}.", st));
     }
     let j: serde_json::Value = r.body_mut().read_json().map_err(|e| e.to_string())?;
     let s = |k: &str| j[k].as_str().unwrap_or_default().to_string();
@@ -297,18 +373,12 @@ pub fn setup(
     let build = Rc::new(Build { mpv });
     let g = app.global::<About>();
     g.set_version(VERSION.into());
-    let rows = build_rows(&build);
-    let s = |v: Vec<String>| {
-        ModelRc::new(VecModel::from(
-            v.into_iter().map(SharedString::from).collect::<Vec<_>>(),
-        ))
-    };
-    g.set_build_keys(s(rows.iter().map(|r| r.0.to_string()).collect()));
-    g.set_build_values(s(rows.iter().map(|r| r.1.clone()).collect()));
-    g.set_license("MIT License".into());
-    g.set_sysinfo(system_info(&build).into());
+    push_build_info(app, &build);
     g.set_auto_check(cfg.config().general.check_updates);
-    g.set_message(format!("Installed: v{VERSION} ({})", detect_install().name()).into());
+    let weak = app.as_weak();
+    let build_for_locale = build.clone();
+    LOCALE_STATE.with(|slot| *slot.borrow_mut() = Some((weak, build_for_locale)));
+    crate::i18n::register_refresh_hook(refresh_locale);
 
     TARGET.with(|t| *t.borrow_mut() = format!("{REPO}/releases/latest"));
     let check = {
@@ -330,9 +400,9 @@ pub fn setup(
                             let asset = pick_asset(install, std::env::consts::ARCH, &r.assets);
                             g.set_download_label(
                                 if asset.is_some() {
-                                    format!("Download {}", install.name())
+                                    i18n::tr1("Download {}", install.display_name())
                                 } else {
-                                    "Open release page".into()
+                                    i18n::tr("Open release page").into()
                                 }
                                 .into(),
                             );
@@ -340,7 +410,7 @@ pub fn setup(
                             g.set_state("available".into());
                             g.set_latest(r.tag.trim_start_matches('v').into());
                             g.set_notes(excerpt(&r.notes).into());
-                            g.set_message(format!("You have v{VERSION}.").into());
+                            g.set_message(i18n::tr1("You have v{}.", VERSION).into());
                         }
                         Ok(r) => {
                             if quiet {
@@ -348,7 +418,11 @@ pub fn setup(
                             }
                             g.set_state("current".into());
                             g.set_message(
-                                format!("v{VERSION} is the latest release ({}).", r.tag).into(),
+                                i18n::tr_fmt(
+                                    "v{current} is the latest release ({latest}).",
+                                    &[("current", &VERSION), ("latest", &r.tag)],
+                                )
+                                .into(),
                             );
                         }
                         Err(e) => {
@@ -451,5 +525,19 @@ mod tests {
         let e = excerpt("## Highlights\n\n**New** stuff\n");
         assert_eq!(e, "Highlights\nNew stuff");
         assert_eq!(enc("a b&c"), "a%20b%26c");
+    }
+
+    #[test]
+    fn installed_summary_populates_when_idle_or_empty() {
+        let empty = installed_message_if_idle("").expect("empty state");
+        let idle = installed_message_if_idle("idle").expect("idle state");
+        assert!(empty.contains(VERSION));
+        assert_eq!(idle, empty);
+        for active in ["checking", "current", "available", "error"] {
+            assert!(
+                installed_message_if_idle(active).is_none(),
+                "state {active:?} should keep its update message"
+            );
+        }
     }
 }

@@ -30,7 +30,7 @@ component MenuRow inherits ListRow {
     callback activated();
     callback hovered();
     label: root.item.label;
-    description: root.item.hint != "" ? root.item.hint : (root.item.sub ? "Opens submenu" : "");
+    description: root.item.hint != "" ? root.item.hint : (root.item.sub ? @tr("Opens submenu") : "");
     checked: root.item.checked;
     row-height: 48px; radius: Metrics.radius-md;
     hover-bg: Theme.bg-a3; selected-bg: Theme.bg-a3;
@@ -69,7 +69,7 @@ export component MenuPanel inherits Rectangle {
     height: min(col.preferred-height, root.cap-height);
     clip: true;
     accessible-role: list;
-    accessible-label: "Menu";
+    accessible-label: @tr("Menu");
     background: Theme.bar-solid.with-alpha(0.95);
     border-radius: Metrics.radius-xl;
     drop-shadow-blur: 15px; drop-shadow-offset-y: 8px; drop-shadow-color: Theme.shadow-soft;

@@ -15,6 +15,7 @@ pub(crate) use rows::*;
 
 use crate::app::state::{AppMsg, AppState};
 use crate::config::{self, Config, Preset};
+use crate::i18n;
 use crate::library;
 use crate::player::Player;
 use crate::plugins;
@@ -28,68 +29,116 @@ use std::sync::atomic::{AtomicU32, Ordering};
 pub(crate) const REMOTE_CONTROL: &str = "remote-control";
 pub(crate) const REMOTE_CONTROL_ROW: &str = "controls.remote_control";
 
-/// What the Remotes row offers: "Install", "Enable", or `None` (on: open its settings).
-pub(crate) fn remote_control_action(c: &Config) -> Option<&'static str> {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum RemoteAction {
+    Install,
+    Enable,
+}
+
+/// What the Remotes row offers: install, enable, or `None` (on: open its settings).
+pub(crate) fn remote_control_action(c: &Config) -> Option<RemoteAction> {
     let m = plugins::manifests()
         .into_iter()
         .find(|m| m.id == REMOTE_CONTROL);
     remote_action(m.is_some(), m.is_some_and(|m| plugins::is_enabled(c, &m)))
 }
 
-fn remote_action(installed: bool, enabled: bool) -> Option<&'static str> {
+fn remote_action(installed: bool, enabled: bool) -> Option<RemoteAction> {
     match (installed, enabled) {
-        (false, _) => Some("Install"),
-        (true, false) => Some("Enable"),
+        (false, _) => Some(RemoteAction::Install),
+        (true, false) => Some(RemoteAction::Enable),
         (true, true) => None,
     }
 }
 
-/// Sidebar order. The groups start at General (App), Seeking & Steps (Controls), Playback
-/// (Media) and Network (System); `ui/settings.slint` (`group`, `icons`) and the fixed
-/// indices in `ui/app.slint` / `ui/panel.slint` follow this list.
-const CATEGORIES: [&str; 17] = [
-    "General",
-    "Interface",
-    "Privacy",
-    "Seeking & Steps",
-    "Keyboard Shortcuts",
-    "Mouse",
-    "Remotes",
-    "Playback",
-    "Video",
-    "Audio",
-    "Subtitles",
-    "Library",
-    "Network",
-    "Performance",
-    "Recording",
-    "Extensions",
-    "About",
+/// Sidebar order as `(stable_id, english_label)`. The groups start at General (App),
+/// Seeking & Steps (Controls), Playback (Media) and Network (System);
+/// `ui/settings.slint` (`group`, `icons`) and the fixed indices in `ui/app.slint` /
+/// `ui/panel.slint` follow this list.
+pub(crate) const CATEGORIES: &[(&str, &str)] = &[
+    ("general", i18n::tr_mark("General")),
+    ("interface", i18n::tr_mark("Interface")),
+    ("privacy", i18n::tr_mark("Privacy")),
+    ("seeking-steps", i18n::tr_mark("Seeking & Steps")),
+    ("keyboard-shortcuts", i18n::tr_mark("Keyboard Shortcuts")),
+    ("mouse", i18n::tr_mark("Mouse")),
+    ("remotes", i18n::tr_mark("Remotes")),
+    ("playback", i18n::tr_mark("Playback")),
+    ("video", i18n::tr_mark("Video")),
+    ("audio", i18n::tr_mark("Audio")),
+    ("subtitles", i18n::tr_mark("Subtitles")),
+    ("library", i18n::tr_mark("Library")),
+    ("network", i18n::tr_mark("Network")),
+    ("performance", i18n::tr_mark("Performance")),
+    ("recording", i18n::tr_mark("Recording")),
+    ("extensions", i18n::tr_mark("Extensions")),
+    ("about", i18n::tr_mark("About")),
 ];
+
+pub fn category_names() -> Vec<SharedString> {
+    CATEGORIES
+        .iter()
+        .map(|(_, label)| SharedString::from(crate::i18n::tr(label)))
+        .collect()
+}
+
+pub fn category_ids() -> Vec<SharedString> {
+    CATEGORIES
+        .iter()
+        .map(|(id, _)| SharedString::from(*id))
+        .collect()
+}
 const ACCENTS: [&str; 9] = [
     "#D37918", "#C8452E", "#A68A1C", "#2E9A44", "#1E9AAE", "#2155C4", "#7C3FD1", "#C23B98",
     "#8C8C8C",
 ];
 
-/// Index of a Settings category by name (0 = General when unknown). Old names still
-/// work: "Controls" (the single page before 0.15) and "Skip Amounts" (0.15) open
+/// Index of a Settings category by name or id (0 = General when unknown). Old names
+/// still work: "Controls" (the single page before 0.15) and "Skip Amounts" (0.15) open
 /// Seeking & Steps.
 pub fn category(name: &str) -> i32 {
     let name = match name {
         "Controls" | "Skip Amounts" => "Seeking & Steps",
         n => n,
     };
-    CATEGORIES.iter().position(|c| *c == name).unwrap_or(0) as i32
+    CATEGORIES
+        .iter()
+        .position(|(id, label)| *id == name || *label == name)
+        .unwrap_or(0) as i32
 }
 
+type RefreshFn = Rc<dyn Fn(bool)>;
+
 thread_local! {
-    static REFRESH: RefCell<Option<Rc<dyn Fn()>>> = const { RefCell::new(None) };
+    static REFRESH: RefCell<Option<RefreshFn>> = const { RefCell::new(None) };
+}
+
+fn model_eq(a: &ModelRc<SharedString>, b: &ModelRc<SharedString>) -> bool {
+    a.row_count() == b.row_count() && a.iter().zip(b.iter()).all(|(x, y)| x == y)
+}
+
+pub(crate) fn row_changed(o: &SettingRow, r: &SettingRow) -> bool {
+    o.value != r.value
+        || o.info != r.info
+        || o.enabled != r.enabled
+        || o.card != r.card
+        || o.card_end != r.card_end
+        || !model_eq(&o.options, &r.options)
+        || !model_eq(&o.labels, &r.labels)
+        || !model_eq(&o.actions, &r.actions)
 }
 
 /// Rebuild the visible settings rows (e.g. after a background plugin job finished).
 pub fn refresh_ui() {
     if let Some(f) = REFRESH.with(|r| r.borrow().clone()) {
-        f();
+        f(false);
+    }
+}
+
+/// Force-replace all visible settings rows on locale switch (and refresh Extensions).
+pub fn refresh_ui_locale() {
+    if let Some(f) = REFRESH.with(|r| r.borrow().clone()) {
+        f(true);
     }
 }
 
@@ -105,7 +154,7 @@ fn bar_action(a: &AppWindow, p: &Player, id: &str) {
         "snapshot" => {
             p.run("screenshot");
             a.global::<crate::Notices>()
-                .set_resume_text("Snapshot saved".into());
+                .set_resume_text(i18n::tr("Snapshot saved").into());
         }
         "repeat" => {
             let on = !a.global::<crate::Playback>().get_repeat_on();
@@ -130,12 +179,9 @@ fn bar_action(a: &AppWindow, p: &Player, id: &str) {
 
 pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
     app.global::<crate::Settings>()
-        .set_categories(ModelRc::new(VecModel::from(
-            CATEGORIES
-                .iter()
-                .map(|s| SharedString::from(*s))
-                .collect::<Vec<_>>(),
-        )));
+        .set_categories(ModelRc::new(VecModel::from(category_names())));
+    app.global::<crate::Settings>()
+        .set_category_ids(ModelRc::new(VecModel::from(category_ids())));
     app.global::<crate::Settings>()
         .set_accent_names(strings(ACCENTS));
     app.global::<crate::Settings>()
@@ -162,26 +208,21 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
         .set_rows(ModelRc::from(rows.clone()));
     // Update rows in place when the set of rows is unchanged, so focused
     // widgets (e.g. the language text fields) are not recreated.
-    let refresh = {
+    let refresh_with = {
         let cfg = cfg.clone();
         let query = query.clone();
-        move || {
+        move |force: bool| {
             let q = query.borrow();
             let new = filtered(&cfg.config(), &devices, q.0, &q.1, q.2);
-            let same = new.len() == rows.row_count()
+            let same = !force
+                && new.len() == rows.row_count()
                 && new
                     .iter()
                     .zip(rows.iter())
                     .all(|(a, b)| a.id == b.id && a.title == b.title && a.kind == b.kind);
             if same {
                 for (i, r) in new.into_iter().enumerate() {
-                    if rows.row_data(i).is_some_and(|o| {
-                        o.value != r.value
-                            || o.info != r.info
-                            || o.enabled != r.enabled
-                            || o.card != r.card
-                            || o.card_end != r.card_end
-                    }) {
+                    if rows.row_data(i).is_some_and(|o| row_changed(&o, &r)) {
                         rows.set_row_data(i, r);
                     }
                 }
@@ -192,6 +233,10 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
             crate::extwin::refresh();
         }
     };
+    let refresh = {
+        let refresh_with = refresh_with.clone();
+        move || refresh_with(false)
+    };
     let save = {
         let w = app.as_weak();
         let cfg = cfg.clone();
@@ -199,16 +244,16 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
             let res = cfg.save();
             if let Some(a) = w.upgrade() {
                 a.global::<crate::Settings>().set_status(match res {
-                    Ok(()) => format!("Saved to {}", config::path().display()).into(),
-                    Err(e) => format!("Could not save: {e}").into(),
+                    Ok(()) => i18n::tr1("Saved to {}", config::path().display()).into(),
+                    Err(e) => i18n::tr1("Could not save: {}", e).into(),
                 });
             }
         }
     };
 
     {
-        let refresh = refresh.clone();
-        REFRESH.with(|r| *r.borrow_mut() = Some(Rc::new(refresh)));
+        let refresh_with = refresh_with.clone();
+        REFRESH.with(|r| *r.borrow_mut() = Some(Rc::new(refresh_with)));
     }
     crate::about::setup(app, player, &cfg, save.clone());
     customize(app, player, &cfg, save.clone(), log);
@@ -257,7 +302,7 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
                     return;
                 }
                 if let Some(pid) = id.strip_prefix("pkg.") {
-                    if v == "Uninstall" {
+                    if v == "uninstall" || v == "Uninstall" {
                         crate::extwin::confirm_uninstall(&a, pid, false);
                         return;
                     }
@@ -268,7 +313,11 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
                 if let Some(what) = id.strip_prefix("ext.") {
                     match what {
                         "tab" => plugins::packages::with_state(|s| {
-                            s.tab = v.into();
+                            s.tab = match v {
+                                "browse" | "Browse" => "browse",
+                                _ => "installed",
+                            }
+                            .into();
                             s.status.clear();
                         }),
                         "check" => plugins::packages::check(true),
@@ -302,8 +351,14 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
                         }
                         "rescan" => {
                             let n = plugins::rescan();
-                            a.global::<crate::Settings>()
-                                .set_status(format!("{n} mpv scripts found").into());
+                            a.global::<crate::Settings>().set_status(
+                                i18n::tr_n(
+                                    "{n} mpv script found",
+                                    "{n} mpv scripts found",
+                                    n as u64,
+                                )
+                                .into(),
+                            );
                         }
                         "catalog" => open_url(CATALOG_URL),
                         _ => {}
@@ -313,13 +368,15 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
                 }
                 if let Some(client) = id.strip_prefix("mcp.connect.") {
                     let status = match mcp_clients::connect_id(client) {
-                        Ok((c, path, mcp_clients::Merge::Added)) => {
-                            format!("Connected {} to {}", c.name(), path.display())
-                        }
-                        Ok((c, path, mcp_clients::Merge::AlreadyPresent)) => {
-                            format!("{} already has vivi-mcp ({})", c.name(), path.display())
-                        }
-                        Err(e) => format!("Could not connect: {e}"),
+                        Ok((c, path, mcp_clients::Merge::Added)) => i18n::tr_fmt(
+                            "Connected {name} to {path}",
+                            &[("name", &c.name()), ("path", &path.display())],
+                        ),
+                        Ok((c, path, mcp_clients::Merge::AlreadyPresent)) => i18n::tr_fmt(
+                            "{name} already has vivi-mcp ({path})",
+                            &[("name", &c.name()), ("path", &path.display())],
+                        ),
+                        Err(e) => i18n::tr1("Could not connect: {}", e),
                     };
                     a.global::<crate::Settings>().set_status(status.into());
                     refresh();
@@ -328,17 +385,18 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
                 if id.as_str() == REMOTE_CONTROL_ROW {
                     let action = remote_control_action(&cfg.config());
                     match action {
-                        Some("Install") => {
+                        Some(RemoteAction::Install) => {
                             plugins::packages::install_and_enable(&a, REMOTE_CONTROL)
                         }
-                        Some(_) => {
+                        Some(RemoteAction::Enable) => {
                             let msg = plugins::setting_changed(
                                 &plugins::toggle_id(REMOTE_CONTROL),
                                 "true",
                             );
                             refresh();
                             plugins::packages::toast(
-                                msg.as_deref().unwrap_or("Enabled Remote Control"),
+                                msg.as_deref()
+                                    .unwrap_or(i18n::tr("Enabled Remote Control")),
                             );
                         }
                         None => crate::extwin::open(&a, REMOTE_CONTROL, true),
@@ -347,23 +405,24 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
                 }
                 let mut rescan = false;
                 let mut remote = None;
+                let mut language = None;
                 // File dialogs block this thread: pick before borrowing the config, so no
                 // borrow is held across them.
                 let picked = match id.as_str() {
                     "general.log_file" if v == "::browse" => Some(
                         rfd::FileDialog::new()
-                            .set_title("Log file")
+                            .set_title(i18n::tr("Log file"))
                             .set_file_name("vivi.log")
                             .save_file(),
                     ),
                     "video.screenshot_dir" | "recording.dir" if v == "::browse" => Some(
                         rfd::FileDialog::new()
-                            .set_title("Choose folder")
+                            .set_title(i18n::tr("Choose folder"))
                             .pick_folder(),
                     ),
                     "library.add" => Some(
                         rfd::FileDialog::new()
-                            .set_title("Add library folder")
+                            .set_title(i18n::tr("Add library folder"))
                             .pick_folder(),
                     ),
                     _ => None,
@@ -383,6 +442,9 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
                                 // The same switch is on Settings → About.
                                 a.global::<crate::About>()
                                     .set_auto_check(c.general.check_updates);
+                            }
+                            if id == "general.language" {
+                                language = Some(c.general.language.clone());
                             }
                         }
                         "general.log_file" | "video.screenshot_dir" | "recording.dir" => {
@@ -454,7 +516,7 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
                             drop(c);
                             a.global::<crate::Library>().invoke_clear_recent();
                             a.global::<crate::Settings>()
-                                .set_status("Recent files cleared".into());
+                                .set_status(i18n::tr("Recent files cleared").into());
                             return;
                         }
                         "privacy.scrobbler" => {
@@ -472,7 +534,7 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
                                     );
                                     crate::settings::refresh_ui();
                                     crate::plugins::packages::toast(
-                                        msg.as_deref().unwrap_or("Enabled Scrobbler"),
+                                        msg.as_deref().unwrap_or(i18n::tr("Enabled Scrobbler")),
                                     );
                                 }
                                 _ => {
@@ -487,27 +549,29 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
                             let n = crate::bookmarks::count();
                             if n == 0 {
                                 a.global::<crate::Settings>()
-                                    .set_status("No bookmarks to clear".into());
+                                    .set_status(i18n::tr("No bookmarks to clear").into());
                                 return;
                             }
                             let w = a.as_weak();
                             crate::dialogs::confirm_core(
                                 &a,
                                 "clear-bookmarks",
-                                "Clear bookmarks",
-                                &format!(
-                                    "Delete {n} bookmark{}?",
-                                    if n == 1 { "" } else { "s" }
+                                i18n::tr("Clear bookmarks"),
+                                &i18n::tr_n(
+                                    "Delete {n} bookmark?",
+                                    "Delete {n} bookmarks?",
+                                    n as u64,
                                 ),
-                                "Every saved bookmark of every file and its saved frame is deleted. This cannot be undone.",
-                                "Clear",
+                                i18n::tr("Every saved bookmark of every file and its saved frame is deleted. This cannot be undone."),
+                                i18n::tr("Clear"),
                                 move || {
                                     let n = crate::bookmarks::clear_all();
                                     if let Some(a) = w.upgrade() {
                                         a.global::<crate::Settings>().set_status(
-                                            format!(
-                                                "{n} bookmark{} cleared",
-                                                if n == 1 { "" } else { "s" }
+                                            i18n::tr_n(
+                                                "{n} bookmark cleared",
+                                                "{n} bookmarks cleared",
+                                                n as u64,
                                             )
                                             .into(),
                                         );
@@ -521,25 +585,26 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
                                 .map_or(0, |c| crate::smart::play_count(&c));
                             if n == 0 {
                                 a.global::<crate::Settings>()
-                                    .set_status("The play history is empty".into());
+                                    .set_status(i18n::tr("The play history is empty").into());
                                 return;
                             }
                             let w = a.as_weak();
                             crate::dialogs::confirm_core(
                                 &a,
                                 "clear-plays",
-                                "Clear play history",
-                                &format!("Forget {n} play{}?", if n == 1 { "" } else { "s" }),
-                                "Top this week, Most played and the other smart playlists start over. Your files and playlists are not touched.",
-                                "Clear",
+                                i18n::tr("Clear play history"),
+                                &i18n::tr_n("Forget {n} play?", "Forget {n} plays?", n as u64),
+                                i18n::tr("Top this week, Most played and the other smart playlists start over. Your files and playlists are not touched."),
+                                i18n::tr("Clear"),
                                 move || {
                                     let n = library::open_db(&library::db_path())
                                         .map_or(0, |c| crate::smart::clear_history(&c));
                                     if let Some(a) = w.upgrade() {
                                         a.global::<crate::Settings>().set_status(
-                                            format!(
-                                                "{n} play{} forgotten",
-                                                if n == 1 { "" } else { "s" }
+                                            i18n::tr_n(
+                                                "{n} play forgotten",
+                                                "{n} plays forgotten",
+                                                n as u64,
                                             )
                                             .into(),
                                         );
@@ -553,7 +618,7 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
                             let _ = std::fs::remove_dir_all(store::watch_later_dir());
                             let _ = std::fs::create_dir_all(store::watch_later_dir());
                             a.global::<crate::Settings>()
-                                .set_status("Resume positions cleared".into());
+                                .set_status(i18n::tr("Resume positions cleared").into());
                             return;
                         }
                         "library.add" => {
@@ -574,7 +639,7 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
                             crate::images::clear();
                             refresh();
                             a.global::<crate::Settings>()
-                                .set_status("Image cache cleared".into());
+                                .set_status(i18n::tr("Image cache cleared").into());
                             return;
                         }
                         k if k.starts_with("library.remove:") => {
@@ -594,7 +659,11 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
                 apply_player(&p, &cfg.config());
                 sync_panel(&a, &p);
                 save();
-                refresh();
+                if let Some(lang) = language {
+                    crate::i18n::apply(&a, &p, &lang);
+                } else {
+                    refresh();
+                }
                 if rescan {
                     a.global::<crate::Library>().invoke_rescan();
                 }
@@ -623,7 +692,7 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: AppState, log: bool) {
             save();
             refresh();
             a.global::<crate::Notices>()
-                .set_resume_text(format!("Preset saved for “{key}”").into());
+                .set_resume_text(i18n::tr1("Preset saved for “{}”", &key).into());
             if log {
                 eprintln!("preset saved: {key} {:?}", cfg.config().presets.get(&key));
             }
@@ -655,8 +724,14 @@ fn bar_style(s: &str) -> crate::BarStyle {
 mod tests {
     #[test]
     fn remote_control_row_offers_install_enable_or_settings() {
-        assert_eq!(super::remote_action(false, false), Some("Install"));
-        assert_eq!(super::remote_action(true, false), Some("Enable"));
+        assert_eq!(
+            super::remote_action(false, false),
+            Some(RemoteAction::Install)
+        );
+        assert_eq!(
+            super::remote_action(true, false),
+            Some(RemoteAction::Enable)
+        );
         assert_eq!(super::remote_action(true, true), None);
     }
 
@@ -760,6 +835,14 @@ mod tests {
     #[test]
     fn every_category_has_rows() {
         let c = Config::default();
+        let ids = category_ids();
+        let names = category_names();
+        assert_eq!(ids.len(), CATEGORIES.len());
+        assert_eq!(names.len(), CATEGORIES.len());
+        assert_eq!(ids[16].as_str(), "about");
+        assert_eq!(CATEGORIES[16], ("about", "About"));
+        assert_eq!(category("about"), 16);
+        assert_eq!(category("seeking-steps"), 3);
         // About is a custom page (ui/about.slint), not setting rows.
         for i in 0..CATEGORIES.len() - 1 {
             assert!(!filtered(&c, &[], i as i32, "", false).is_empty(), "{i}");
@@ -872,5 +955,61 @@ mod tests {
         assert!(filtered(&c, &[], 0, "log file", false)
             .iter()
             .any(|r| r.id.as_str() == "general.log_file"));
+    }
+
+    #[test]
+    fn row_diff_detects_option_label_changes() {
+        let make = |opts: &[&str], labels: &[&str], actions: &[&str]| SettingRow {
+            id: "general.language".into(),
+            category: "General".into(),
+            title: "Interface language".into(),
+            info: "Language".into(),
+            kind: "choice".into(),
+            value: "system".into(),
+            options: strings(opts.iter().copied()),
+            swatches: ModelRc::default(),
+            labels: strings(labels.iter().copied()),
+            actions: strings(actions.iter().copied()),
+            minimum: 0.0,
+            maximum: 0.0,
+            step: 0.0,
+            enabled: true,
+            card: "row".into(),
+            card_end: false,
+            nested: false,
+        };
+        let base = make(
+            &["system", "en", "zh-CN"],
+            &["System default", "English", "简体中文"],
+            &[],
+        );
+        let same = make(
+            &["system", "en", "zh-CN"],
+            &["System default", "English", "简体中文"],
+            &[],
+        );
+        let label_changed = make(
+            &["system", "en", "zh-CN"],
+            &["跟随系统", "English", "简体中文"],
+            &[],
+        );
+        let option_changed = make(&["system", "en"], &["System default", "English"], &[]);
+        let action_changed = make(
+            &["system", "en", "zh-CN"],
+            &["System default", "English", "简体中文"],
+            &["run"],
+        );
+        let mut value_changed = make(
+            &["system", "en", "zh-CN"],
+            &["System default", "English", "简体中文"],
+            &[],
+        );
+        value_changed.value = "zh-CN".into();
+
+        assert!(!row_changed(&base, &same));
+        assert!(row_changed(&base, &label_changed));
+        assert!(row_changed(&base, &option_changed));
+        assert!(row_changed(&base, &action_changed));
+        assert!(row_changed(&base, &value_changed));
     }
 }

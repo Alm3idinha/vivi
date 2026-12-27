@@ -15,6 +15,7 @@
 use super::auto_tagger::{self, Tags};
 use super::web;
 use super::{contrib, Ctx, Manifest, Plugin, SettingSpec};
+use crate::i18n;
 use slint::ComponentHandle;
 use slint::Model;
 use slint::{ModelRc, SharedString, VecModel};
@@ -30,48 +31,59 @@ pub const JAMENDO: &str = "Jamendo";
 pub const IA: &str = "Internet Archive";
 pub const FMA: &str = "Free Music Archive";
 /// Source dropdown; FMA is searched through its Internet Archive mirror.
-pub const SOURCES: [&str; 4] = ["All sources", JAMENDO, IA, FMA];
-const NO_KEY: &str = "Jamendo needs a client ID (free at devportal.jamendo.com → Settings → Extensions → Free Music). Showing the Internet Archive only.";
-const NO_KEY_NOTE: &str = "Jamendo is off (no client ID in the settings).";
+pub const SOURCES: [&str; 4] = [i18n::tr_mark("All sources"), JAMENDO, IA, FMA];
+const NO_KEY: &str = i18n::tr_mark("Jamendo needs a client ID (free at devportal.jamendo.com → Settings → Extensions → Free Music). Showing the Internet Archive only.");
+const NO_KEY_NOTE: &str = i18n::tr_mark("Jamendo is off (no client ID in the settings).");
 pub const PAGE: usize = 24;
 
 /// Browse chips: three lists, then genres (label, Jamendo tag / IA subject).
 pub const CHIPS: [(&str, &str); 14] = [
-    ("Popular", ""),
-    ("New", ""),
-    ("Featured", ""),
-    ("Electronic", "electronic"),
-    ("Rock", "rock"),
-    ("Pop", "pop"),
-    ("Hip-hop", "hiphop"),
-    ("Jazz", "jazz"),
-    ("Classical", "classical"),
-    ("Ambient", "ambient"),
-    ("Lo-fi", "lofi"),
-    ("Folk", "folk"),
-    ("Metal", "metal"),
-    ("Soundtrack", "soundtrack"),
+    (i18n::tr_mark("Popular"), ""),
+    (i18n::tr_mark("New"), ""),
+    (i18n::tr_mark("Featured"), ""),
+    (i18n::tr_mark("Electronic"), "electronic"),
+    (i18n::tr_mark("Rock"), "rock"),
+    (i18n::tr_mark("Pop"), "pop"),
+    (i18n::tr_mark("Hip-hop"), "hiphop"),
+    (i18n::tr_mark("Jazz"), "jazz"),
+    (i18n::tr_mark("Classical"), "classical"),
+    (i18n::tr_mark("Ambient"), "ambient"),
+    (i18n::tr_mark("Lo-fi"), "lofi"),
+    (i18n::tr_mark("Folk"), "folk"),
+    (i18n::tr_mark("Metal"), "metal"),
+    (i18n::tr_mark("Soundtrack"), "soundtrack"),
 ];
 pub const MOODS: [&str; 8] = [
-    "Any mood",
-    "Relaxing",
-    "Happy",
-    "Energetic",
-    "Sad",
-    "Dark",
-    "Romantic",
-    "Epic",
+    i18n::tr_mark("Any mood"),
+    i18n::tr_mark("Relaxing"),
+    i18n::tr_mark("Happy"),
+    i18n::tr_mark("Energetic"),
+    i18n::tr_mark("Sad"),
+    i18n::tr_mark("Dark"),
+    i18n::tr_mark("Romantic"),
+    i18n::tr_mark("Epic"),
 ];
 pub const LICENCES: [&str; 6] = [
-    "Any licence",
-    "Commercial use OK",
-    "Remix allowed",
+    i18n::tr_mark("Any licence"),
+    i18n::tr_mark("Commercial use OK"),
+    i18n::tr_mark("Remix allowed"),
     "CC BY",
     "CC BY-SA",
-    "CC0 / public domain",
+    i18n::tr_mark("CC0 / public domain"),
 ];
-pub const LENGTHS: [&str; 4] = ["Any length", "Under 3 min", "3–6 min", "Over 6 min"];
-pub const SORTS: [&str; 5] = ["Best match", "Popular", "Newest", "Shortest", "Longest"];
+pub const LENGTHS: [&str; 4] = [
+    i18n::tr_mark("Any length"),
+    i18n::tr_mark("Under 3 min"),
+    i18n::tr_mark("3–6 min"),
+    i18n::tr_mark("Over 6 min"),
+];
+pub const SORTS: [&str; 5] = [
+    i18n::tr_mark("Best match"),
+    i18n::tr_mark("Popular"),
+    i18n::tr_mark("Newest"),
+    i18n::tr_mark("Shortest"),
+    i18n::tr_mark("Longest"),
+];
 
 mod api;
 mod catalog;
@@ -102,7 +114,10 @@ enum Msg {
 }
 
 /// Which way the downloads go ([`Manifest`] setting `downloader`).
-const DOWNLOADERS: [&str; 2] = ["Built-in (tags, cover, licence)", "Offline Downloads queue"];
+const DOWNLOADERS: [&str; 2] = [
+    i18n::tr_mark("Built-in (tags, cover, licence)"),
+    i18n::tr_mark("Offline Downloads queue"),
+];
 const RADIO: usize = 12;
 const DEBOUNCE: Duration = Duration::from_millis(450);
 
@@ -277,14 +292,88 @@ fn downloadable(t: &Track) -> bool {
 }
 
 /// Why a Jamendo track has no in-app download.
-const JAMENDO_DL: &str = "Jamendo tracks stream here; download them on jamendo.com (Open on Jamendo). Jamendo's API terms do not allow in-app downloads.";
+const JAMENDO_DL: &str = i18n::tr_mark("Jamendo tracks stream here; download them on jamendo.com (Open on Jamendo). Jamendo's API terms do not allow in-app downloads.");
 
-/// Label of the action that opens the track's page on its source.
+/// Canonical action id of the button that opens the track's page on its source.
 fn page_label(t: &Track) -> String {
     match t.source {
         JAMENDO => "Open on Jamendo".into(),
         _ => "Open on Internet Archive".into(),
     }
+}
+
+/// Localized label of the button that opens the track's page on its source.
+fn page_label_display(t: &Track) -> &'static str {
+    match t.source {
+        JAMENDO => i18n::tr("Open on Jamendo"),
+        _ => i18n::tr("Open on Internet Archive"),
+    }
+}
+
+pub(crate) fn source_labels() -> Vec<SharedString> {
+    SOURCES
+        .iter()
+        .map(|s| {
+            if *s == SOURCES[0] {
+                i18n::tr_dyn(s).into_owned().into()
+            } else {
+                (*s).into()
+            }
+        })
+        .collect()
+}
+
+pub(crate) fn chip_labels() -> Vec<SharedString> {
+    CHIPS
+        .iter()
+        .map(|c| i18n::tr_dyn(c.0).into_owned().into())
+        .collect()
+}
+
+pub(crate) fn md_filter(name: &str, opts: &[&str], i: usize) -> crate::MdFilter {
+    crate::MdFilter {
+        name: name.into(),
+        options: ModelRc::new(VecModel::from(
+            opts.iter()
+                .map(|o| SharedString::from(*o))
+                .collect::<Vec<_>>(),
+        )),
+        labels: ModelRc::new(VecModel::from(
+            opts.iter()
+                .map(|o| SharedString::from(i18n::tr_dyn(o).into_owned()))
+                .collect::<Vec<_>>(),
+        )),
+        value: opts[i.min(opts.len() - 1)].into(),
+    }
+}
+
+pub(crate) fn track_actions(
+    has_back: bool,
+    selected: Option<&Track>,
+) -> (Vec<SharedString>, Vec<SharedString>) {
+    let mut labels: Vec<SharedString> = Vec::new();
+    let mut ids: Vec<SharedString> = Vec::new();
+    let mut push = |id: &str, label: &str| {
+        ids.push(id.into());
+        labels.push(label.into());
+    };
+    if has_back {
+        push("‹ Back", i18n::tr("‹ Back"));
+    }
+    if let Some(t) = selected {
+        push("Queue", i18n::tr("Queue"));
+        push("Similar", i18n::tr("Similar"));
+        if !t.album_id.is_empty() {
+            push("Album", i18n::tr("Album"));
+        }
+        if !t.artist_id.is_empty() {
+            push("Artist", i18n::tr("Artist"));
+        }
+        push("Copy credit", i18n::tr("Copy credit"));
+        // A direct link to the track's page (Jamendo's API terms ask for one).
+        push(&page_label(t), page_label_display(t));
+    }
+    (labels, ids)
 }
 
 fn same_model(shown: &ModelRc<crate::FmRow>, m: &std::rc::Rc<VecModel<crate::FmRow>>) -> bool {
@@ -341,6 +430,9 @@ impl FreeMusic {
             cx.app
                 .global::<crate::MusicDialogState>()
                 .set_has_detail_cover(false);
+            cx.app
+                .global::<crate::MusicDialogState>()
+                .set_secondary_enabled(false);
         } else {
             self.base = self.tracks.clone();
         }
@@ -354,11 +446,11 @@ impl FreeMusic {
             if key.is_empty() {
                 if q.source == 1 || q.album.is_some() || q.artist.is_some() {
                     self.show(cx);
-                    Self::ui(cx, NO_KEY, false);
+                    Self::ui(cx, &i18n::tr_dyn(NO_KEY), false);
                     return;
                 }
                 // Short: it follows the result count on one status line.
-                self.note = NO_KEY_NOTE.into();
+                self.note = i18n::tr_dyn(NO_KEY_NOTE).into_owned();
             } else if self.more.get(JAMENDO).copied().unwrap_or(true) || q.page == 0 {
                 self.pending.insert(JAMENDO);
                 let (tx, q, key) = (self.tx.clone(), q.clone(), key.clone());
@@ -397,15 +489,14 @@ impl FreeMusic {
         if let Some((t, p)) = &self.dl_active {
             let pct = p.pm.load(Ordering::Relaxed) / 10;
             let left = self.dl_queue.len();
-            let s = format!(
-                "Downloading “{}” {pct}%{}",
-                t.title,
-                if left > 0 {
-                    format!(" · {left} more queued")
-                } else {
-                    String::new()
-                }
+            let mut s = i18n::tr_fmt(
+                "Downloading “{title}” {pct}%",
+                &[("title", &t.title), ("pct", &pct)],
             );
+            if left > 0 {
+                s += " · ";
+                s += &i18n::tr1("{} more queued", left);
+            }
             Self::ui(cx, &s, !self.pending.is_empty());
             return;
         }
@@ -415,25 +506,37 @@ impl FreeMusic {
             .collect();
         let n = self.tracks.len();
         let mut s = if !loading.is_empty() {
-            format!(
-                "{}Searching {}…",
-                if n > 0 {
-                    format!("{n} tracks · ")
-                } else {
-                    String::new()
-                },
-                loading.join(" and ")
-            )
+            let searching = match loading.as_slice() {
+                [only] => i18n::tr1("Searching {}…", only),
+                _ => i18n::tr_fmt(
+                    "Searching {a} and {b}…",
+                    &[("a", &loading[0]), ("b", &loading[1])],
+                ),
+            };
+            if n > 0 {
+                let count = i18n::tr_n("{n} track", "{n} tracks", n as u64);
+                format!("{count} · {searching}")
+            } else {
+                searching
+            }
         } else if n == 0 && !self.errors.is_empty() {
             self.errors.join(" · ")
         } else if n == 0 {
-            "Nothing found. Try other words, another genre or fewer filters.".into()
+            i18n::tr("Nothing found. Try other words, another genre or fewer filters.").into()
         } else {
+            let count = i18n::tr_n("{n} track", "{n} tracks", n as u64);
             let more = self.more.values().any(|m| *m);
-            format!(
-                "{n} tracks{}. Double-click plays; Download saves with tags and the licence.",
-                if more { " (scroll for more)" } else { "" }
-            )
+            if more {
+                i18n::tr1(
+                    "{} (scroll for more). Double-click plays; Download saves with tags and the licence.",
+                    count,
+                )
+            } else {
+                i18n::tr1(
+                    "{}. Double-click plays; Download saves with tags and the licence.",
+                    count,
+                )
+            }
         };
         if n > 0 && !self.errors.is_empty() && loading.is_empty() {
             s = format!("{s}  ({})", self.errors.join(" · "));
@@ -500,7 +603,11 @@ impl FreeMusic {
                         _ => "Archive",
                     }
                     .into(),
-                    lic: t.license().replace("Unknown licence", "?").into(),
+                    lic: if t.license_url.is_empty() {
+                        "?".into()
+                    } else {
+                        display_license_name(&t.license_url).into()
+                    },
                     free: commercial_ok(&t.license_url),
                     dur: t.length().into(),
                     has_cover: img.is_some(),
@@ -583,51 +690,33 @@ impl FreeMusic {
     }
 
     fn buttons(&self, cx: &Ctx) {
-        let mut acts: Vec<SharedString> = Vec::new();
-        if !self.back.is_empty() {
-            acts.push("‹ Back".into());
-        }
-        if let Some(t) = self.selected() {
-            acts.push("Queue".into());
-            acts.push("Similar".into());
-            if !t.album_id.is_empty() {
-                acts.push("Album".into());
-            }
-            if !t.artist_id.is_empty() {
-                acts.push("Artist".into());
-            }
-            acts.push("Copy credit".into());
-            // A direct link to the track's page (Jamendo's API terms ask for one).
-            acts.push(page_label(t).into());
-        }
-        cx.app
-            .global::<crate::MusicDialogState>()
-            .set_actions(ModelRc::new(VecModel::from(acts)));
-        cx.app.global::<crate::MusicDialogState>().set_secondary(
+        let (acts, act_ids) = track_actions(!self.back.is_empty(), self.selected());
+        let st = cx.app.global::<crate::MusicDialogState>();
+        st.set_actions(ModelRc::new(VecModel::from(acts)));
+        st.set_action_ids(ModelRc::new(VecModel::from(act_ids)));
+        st.set_copy_action_id("Copy credit".into());
+        let preview_only =
+            matches!(self.selected(), Some(t) if t.source != JAMENDO && t.download.is_empty());
+        st.set_secondary(
             match self.selected() {
-                Some(t) if t.source == JAMENDO => "Open on Jamendo",
-                Some(t) if t.download.is_empty() => "Preview only",
-                _ => "Download",
+                Some(t) if t.source == JAMENDO => i18n::tr("Open on Jamendo"),
+                Some(t) if t.download.is_empty() => i18n::tr("Preview only"),
+                _ => i18n::tr("Download"),
             }
             .into(),
         );
+        let enabled = !preview_only
+            && (self.selected().is_some() || !st.get_detail().is_empty())
+            && !self.tracks.is_empty();
+        st.set_secondary_enabled(enabled);
     }
 
     fn filters(&self, cx: &Ctx) {
-        let f = |name: &str, opts: &[&str], i: usize| crate::MdFilter {
-            name: name.into(),
-            options: ModelRc::new(VecModel::from(
-                opts.iter()
-                    .map(|o| SharedString::from(*o))
-                    .collect::<Vec<_>>(),
-            )),
-            value: opts[i.min(opts.len() - 1)].into(),
-        };
         let v = vec![
-            f("mood", &MOODS, self.q.mood),
-            f("licence", &LICENCES, self.q.lic),
-            f("length", &LENGTHS, self.q.len),
-            f("sort", &SORTS, self.q.sort),
+            md_filter("mood", &MOODS, self.q.mood),
+            md_filter("licence", &LICENCES, self.q.lic),
+            md_filter("length", &LENGTHS, self.q.len),
+            md_filter("sort", &SORTS, self.q.sort),
         ];
         cx.app
             .global::<crate::MusicDialogState>()
@@ -636,6 +725,9 @@ impl FreeMusic {
         cx.app
             .global::<crate::MusicDialogState>()
             .set_chips(ModelRc::new(VecModel::from(chips)));
+        cx.app
+            .global::<crate::MusicDialogState>()
+            .set_chip_labels(ModelRc::new(VecModel::from(chip_labels())));
         cx.app.global::<crate::MusicDialogState>().set_chip(
             self.q
                 .chip
@@ -651,16 +743,17 @@ impl FreeMusic {
 
     fn title_text(&self) -> String {
         if self.title.is_empty() {
-            "Free Music".into()
+            i18n::tr("Free Music").into()
         } else {
-            format!("Free Music  ›  {}", self.title)
+            i18n::tr1("Free Music  ›  {}", &self.title)
         }
     }
 
     fn detail(&self, t: &Track, cx: &Ctx) -> String {
         let mut d = format!("{}\n{}", t.title, t.artist);
         if !t.album.is_empty() {
-            d += &format!("\nAlbum: {}", t.album);
+            d += "\n";
+            d += &i18n::tr1("Album: {}", &t.album);
         }
         let mut meta = Vec::new();
         if !t.date.is_empty() {
@@ -679,24 +772,27 @@ impl FreeMusic {
             .take(8)
             .collect();
         if !tags.is_empty() {
-            d += &format!("\nTags: {}", tags.join(", "));
+            d += "\n";
+            d += &i18n::tr1("Tags: {}", tags.join(", "));
         }
         d += &format!(
-            "\n\nLicence: {}\n{}\n{}",
-            t.license(),
-            lic_summary(&t.license_url),
+            "\n\n{}\n{}\n{}",
+            i18n::tr1("Licence: {}", display_license_name(&t.license_url)),
+            display_lic_summary(&t.license_url),
             t.license_url
         );
         d += &format!(
-            "\n\nAttribution (Copy credit; also saved in the tags and a .licence.txt):\n{}",
+            "\n\n{}\n{}",
+            i18n::tr("Attribution (Copy credit; also saved in the tags and a .licence.txt):"),
             t.attribution()
         );
+        d += "\n\n";
         d += &if t.source == JAMENDO {
-            format!("\n\n{JAMENDO_DL}")
+            i18n::tr_dyn(JAMENDO_DL).into_owned()
         } else if t.download.is_empty() {
-            "\n\nThe artist allows streaming only, no download.".to_string()
+            i18n::tr("The artist allows streaming only, no download.").to_string()
         } else {
-            format!("\n\nDownloads to {}", Self::folder(cx).display())
+            i18n::tr1("Downloads to {}", Self::folder(cx).display())
         };
         d
     }
@@ -776,14 +872,22 @@ impl FreeMusic {
                 info: false,
             });
         a.global::<crate::MusicDialogState>()
-            .set_placeholder("Search songs, artists, albums, genres…".into());
+            .set_placeholder(i18n::tr("Search songs, artists, albums, genres…").into());
         a.global::<crate::MusicDialogState>()
-            .set_search_label("Search".into());
+            .set_search_label(i18n::tr("Search").into());
         a.global::<crate::MusicDialogState>()
-            .set_primary("Play".into());
+            .set_primary(i18n::tr("Play").into());
+        a.global::<crate::MusicDialogState>()
+            .set_action_ids(ModelRc::new(VecModel::from(Vec::<SharedString>::new())));
+        a.global::<crate::MusicDialogState>()
+            .set_copy_action_id("Copy credit".into());
+        a.global::<crate::MusicDialogState>()
+            .set_secondary_enabled(false);
         let src: Vec<SharedString> = SOURCES.iter().map(|s| (*s).into()).collect();
         a.global::<crate::MusicDialogState>()
             .set_sources(ModelRc::new(VecModel::from(src)));
+        a.global::<crate::MusicDialogState>()
+            .set_source_labels(ModelRc::new(VecModel::from(source_labels())));
         a.global::<crate::MusicDialogState>()
             .set_source(SOURCES[self.q.source].into());
         a.global::<crate::MusicDialogState>().set_detail("".into());
@@ -851,15 +955,15 @@ impl FreeMusic {
             let p = local.to_string_lossy().into_owned();
             if queue {
                 cx.player.enqueue(&p);
-                cx.toast(&format!(
-                    "Added {} — {} to the queue (downloaded copy)",
-                    t.artist, t.title
+                cx.toast(&i18n::tr_fmt(
+                    "Added {artist} — {title} to the queue (downloaded copy)",
+                    &[("artist", &t.artist), ("title", &t.title)],
                 ));
             } else {
                 cx.player.cmd("loadfile", &[&p]);
-                cx.toast(&format!(
-                    "Playing {} — {} (downloaded copy)",
-                    t.artist, t.title
+                cx.toast(&i18n::tr_fmt(
+                    "Playing {artist} — {title} (downloaded copy)",
+                    &[("artist", &t.artist), ("title", &t.title)],
                 ));
             }
             return;
@@ -875,10 +979,16 @@ impl FreeMusic {
         });
         if queue {
             cx.player.enqueue(&t.stream);
-            cx.toast(&format!("Added {} — {} to the queue", t.artist, t.title));
+            cx.toast(&i18n::tr_fmt(
+                "Added {artist} — {title} to the queue",
+                &[("artist", &t.artist), ("title", &t.title)],
+            ));
         } else {
             cx.player.cmd("loadfile", &[&t.stream]);
-            cx.toast(&format!("Playing {} — {}", t.artist, t.title));
+            cx.toast(&i18n::tr_fmt(
+                "Playing {artist} — {title}",
+                &[("artist", &t.artist), ("title", &t.title)],
+            ));
         }
     }
 
@@ -899,7 +1009,7 @@ impl FreeMusic {
         if q.source == 3 {
             q.source = 2;
         }
-        let title = format!("Similar to {}", t.title);
+        let title = i18n::tr1("Similar to {}", &t.title);
         self.page_view(cx, title, q);
         // Radio: the first results that arrive are queued after this track.
         self.radio = Some((self.gen, HashSet::from([t.key()])));
@@ -934,19 +1044,24 @@ impl FreeMusic {
             }
         }
         if n > 0 {
-            self.note = format!("Queued {} similar tracks.", seen.len() - 1);
+            let count = i18n::tr_n(
+                "{n} similar track",
+                "{n} similar tracks",
+                (seen.len() - 1) as u64,
+            );
+            self.note = i18n::tr1("Queued {}.", count);
         }
     }
 
     fn download(&mut self, cx: &Ctx, t: Track) {
         if t.source == JAMENDO {
-            Self::ui(cx, JAMENDO_DL, false);
+            Self::ui(cx, &i18n::tr_dyn(JAMENDO_DL), false);
             return;
         }
         if t.download.is_empty() {
             Self::ui(
                 cx,
-                "The artist does not allow downloads of this track (preview only)",
+                i18n::tr("The artist does not allow downloads of this track (preview only)"),
                 false,
             );
             return;
@@ -955,22 +1070,23 @@ impl FreeMusic {
             if let Some(script) = cx.package_script("offline-downloads") {
                 cx.player
                     .cmd("script-message-to", &[&script, "enqueue", &t.download]);
-                cx.toast(&format!(
+                cx.toast(&i18n::tr1(
                     "Sent “{}” to Offline Downloads (credit: Copy credit)",
-                    t.title
+                    &t.title,
                 ));
                 return;
             }
-            self.note = "Offline Downloads is not enabled; using the built-in downloader.".into();
+            self.note =
+                i18n::tr("Offline Downloads is not enabled; using the built-in downloader.").into();
         }
         if target(&t, &Self::folder(cx)).is_file() {
-            cx.toast(&format!("“{}” is already downloaded", t.title));
+            cx.toast(&i18n::tr1("“{}” is already downloaded", &t.title));
             return;
         }
         if self.dl_queue.iter().any(|x| x.id == t.id)
             || self.dl_active.as_ref().is_some_and(|(x, _)| x.id == t.id)
         {
-            cx.toast("Already in the download queue");
+            cx.toast(i18n::tr("Already in the download queue"));
             return;
         }
         crate::downloads::report(

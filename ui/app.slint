@@ -396,15 +396,15 @@ export component AppWindow inherits Window {
 
     if !root.mini && Playback.has-media && Viz.audio && !Overlays.library-open && !Overlays.karaoke-open && (root.show-ui || topbar.strip-hover): VizDropdown {
         x: 12px; y: 50px;
-        modes: Viz.modes; mode: Viz.mode;
+        modes: Viz.modes; labels: Viz.mode-labels; mode: Viz.mode;
         box-width: 180px;
         max-popup: root.height - 50px - 36px - root.bar-h - 12px;
         select(i) => { Viz.select(i); }
     }
     if !root.mini && Playback.has-media && Viz.audio && Viz.styles.length > 0 && !Overlays.library-open && !Overlays.karaoke-open && (root.show-ui || topbar.strip-hover): VizDropdown {
         x: 200px; y: 50px;
-        modes: Viz.styles; mode: Viz.style;
-        box-width: 140px; show-icons: false; accessible-name: "Style";
+        modes: Viz.styles; labels: Viz.style-labels; mode: Viz.style;
+        box-width: 140px; show-icons: false; accessible-name: @tr("Style");
         max-popup: root.height - 50px - 36px - root.bar-h - 12px;
         select(i) => { Viz.select-style(i); }
     }
@@ -436,8 +436,8 @@ export component AppWindow inherits Window {
         load-sub() => { Panel.load-sub(); }
         seek-to(k) => { Playback.seek(k.to-float()); }
         chapter-times: Panel.chapter-times;
-        viz-enabled: Viz.enabled; viz-modes: Viz.modes; viz-mode: Viz.mode;
-        viz-styles: Viz.styles; viz-style: Viz.style;
+        viz-enabled: Viz.enabled; viz-modes: Viz.modes; viz-mode-labels: Viz.mode-labels; viz-mode: Viz.mode;
+        viz-styles: Viz.styles; viz-style-labels: Viz.style-labels; viz-style: Viz.style;
         viz-select(i) => { Viz.select(i); }
         viz-select-style(i) => { Viz.select-style(i); }
         lyrics-enabled: Lyrics.enabled; karaoke-open: Overlays.karaoke-open; lyrics-display: Lyrics.display; lyrics-source: Lyrics.source;
