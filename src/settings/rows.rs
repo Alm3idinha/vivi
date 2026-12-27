@@ -1769,7 +1769,7 @@ mod tests {
                 .iter()
                 .map(|s| s.to_string())
                 .collect::<Vec<_>>(),
-            ["system", "en", "zh-CN"]
+            ["system", "en", "uk", "zh-CN"]
         );
         assert_eq!(lang.labels.row_data(0).unwrap().as_str(), "跟随系统");
 

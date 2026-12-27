@@ -35,7 +35,7 @@ jobs:
         with:
           shared-key: release-i18n-check
           save-if: ${{ github.ref == 'refs/heads/master' }}
-      - run: cargo run --bin vivi-i18n -- check --require zh_CN:100
+      - run: cargo run --bin vivi-i18n -- check --require zh_CN:100 --require uk:100
 
   linux:
     # arm64 is new: a failing arm64 build must not hold back the release.
