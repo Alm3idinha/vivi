@@ -6392,14 +6392,6 @@ msgctxt "subtitle"
 msgid "HI"
 msgstr "听障"
 
-msgctxt "toggle"
-msgid "OFF"
-msgstr "关"
-
-msgctxt "toggle"
-msgid "ON"
-msgstr "开"
-
 msgctxt "toolbar"
 msgid "Elapsed"
 msgstr "已播"

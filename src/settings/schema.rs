@@ -872,10 +872,15 @@ mod tests {
         let lang = row("general.language");
         let lang_opts: Vec<String> = lang.options.iter().map(|s| s.to_string()).collect();
         let lang_labels: Vec<String> = lang.labels.iter().map(|s| s.to_string()).collect();
-        assert_eq!(lang_opts, ["system", "en", "zh-CN"]);
+        assert_eq!(lang_opts, ["system", "en", "uk", "zh-CN"]);
         assert_eq!(
             lang_labels,
-            [crate::i18n::tr("System default"), "English", "简体中文"]
+            [
+                crate::i18n::tr("System default"),
+                "English",
+                "Українська",
+                "简体中文"
+            ]
         );
 
         let log_opts: Vec<String> = row("general.log_level")

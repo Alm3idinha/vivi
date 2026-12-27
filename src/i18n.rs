@@ -381,6 +381,12 @@ mod tests {
         assert_eq!(LANGUAGES[resolve_locale("system", Some("zh-yue"))].id, "en");
         assert_eq!(LANGUAGES[resolve_locale("system", Some("zh"))].id, "zh-CN");
         assert_eq!(LANGUAGES[resolve_locale("system", Some("fr-FR"))].id, "en");
+        assert_eq!(LANGUAGES[resolve_locale("uk", None)].id, "uk");
+        assert_eq!(LANGUAGES[resolve_locale("system", Some("uk-UA"))].id, "uk");
+        assert_eq!(
+            LANGUAGES[resolve_locale("system", Some("uk_UA.UTF-8"))].id,
+            "uk"
+        );
         assert_eq!(LANGUAGES[resolve_locale("unknown-XX", None)].id, "en");
         assert_eq!(
             LANGUAGES[resolve_locale("unknown-XX", Some("zh-CN"))].id,
