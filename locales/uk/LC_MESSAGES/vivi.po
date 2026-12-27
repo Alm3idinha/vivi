@@ -2338,7 +2338,7 @@ msgid "Jazz"
 msgstr "Джаз"
 
 msgid "Jump Back In"
-msgstr "Повернутися до перегляду"
+msgstr "Повернутися"
 
 msgid "Jump over intros and credits without asking; an Undo button shows for a few seconds (Alt+Shift+K undoes later too). Segments from extensions follow the extension's own setting."
 msgstr "Перестрибувати заставки й титри без запиту; кнопка «Скасувати» показується кілька секунд (Alt+Shift+K скасовує й пізніше). Сегменти від розширень підпорядковуються власному налаштуванню розширення."
@@ -6481,14 +6481,6 @@ msgstr "Доріжка"
 msgctxt "subtitle"
 msgid "HI"
 msgstr "HI"
-
-msgctxt "toggle"
-msgid "OFF"
-msgstr "ВИМК"
-
-msgctxt "toggle"
-msgid "ON"
-msgstr "УВІМК"
 
 msgctxt "toolbar"
 msgid "Elapsed"

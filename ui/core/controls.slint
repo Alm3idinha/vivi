@@ -10,7 +10,7 @@ export { Slider }
 export { Dropdown }
 
 
-// Figma ON/OFF toggle: 64×30 well, a square knob and the state label.
+// Figma ON/OFF toggle: 64×30 well, a square knob.
 export component Toggle inherits Rectangle {
     in property <bool> on;
     in property <bool> enabled: true;
@@ -26,11 +26,6 @@ export component Toggle inherits Rectangle {
         x: on ? 3px : parent.width / 2; y: 3px;
         width: parent.width / 2 - 3px; height: parent.height - 6px; border-radius: Metrics.radius-sm;
         background: on ? Theme.accent.mix(Theme.field, 30%) : Theme.field-raised;
-        Text {
-            text: on ? @tr("toggle" => "ON") : @tr("toggle" => "OFF"); font-size: Metrics.font-xs;
-            color: on ? Theme.accent : Theme.fg-a3;
-            horizontal-alignment: center; vertical-alignment: center;
-        }
     }
     Rectangle {
         x: on ? parent.width / 2 : 3px; y: 3px;
