@@ -52,6 +52,36 @@ fn entries() -> Vec<Entry> {
         i18n::tr("Customize Player"),
         "Customize Player",
     ));
+    v.push(app(
+        "app:karaoke:style:next",
+        i18n::tr("Karaoke: Next text style"),
+        "Karaoke: Next text style",
+    ));
+    for st in crate::config::KARAOKE_STYLES {
+        v.push(Entry {
+            id: format!("app:karaoke:style:{st}"),
+            label: i18n::tr1("Karaoke style: {}", i18n::tr(st)),
+            group: i18n::tr("Karaoke").into(),
+            en_label: format!("Karaoke style: {st}"),
+            en_group: "Karaoke".into(),
+            hint: String::new(),
+        });
+    }
+    v.push(app(
+        "app:karaoke:bg:next",
+        i18n::tr("Karaoke: Next background"),
+        "Karaoke: Next background",
+    ));
+    for bg in crate::config::KARAOKE_BACKGROUNDS {
+        v.push(Entry {
+            id: format!("app:karaoke:bg:{bg}"),
+            label: i18n::tr1("Karaoke background: {}", i18n::tr(bg)),
+            group: i18n::tr("Karaoke").into(),
+            en_label: format!("Karaoke background: {bg}"),
+            en_group: "Karaoke".into(),
+            hint: String::new(),
+        });
+    }
     // The Streams hub (#86).
     v.push(app(
         "app:streams:url",
@@ -232,11 +262,23 @@ fn run(a: &AppWindow, id: &str) {
         "drawer" => {
             crate::drawer::open(a, arg);
         }
-        _ => match arg {
-            "marketplace" => crate::extwin::open(a, "", false),
-            "customize" => a.global::<crate::Overlays>().set_customize_open(true),
-            p => crate::streams::open_page(a, p),
-        },
+        _ => {
+            if let Some(rest) = arg.strip_prefix("karaoke:") {
+                if let Some(st) = rest.strip_prefix("style:") {
+                    a.global::<crate::Lyrics>()
+                        .invoke_set_karaoke(st.into(), "".into());
+                } else if let Some(bg) = rest.strip_prefix("bg:") {
+                    a.global::<crate::Lyrics>()
+                        .invoke_set_karaoke("".into(), bg.into());
+                }
+                return;
+            }
+            match arg {
+                "marketplace" => crate::extwin::open(a, "", false),
+                "customize" => a.global::<crate::Overlays>().set_customize_open(true),
+                p => crate::streams::open_page(a, p),
+            }
+        }
     }
 }
 

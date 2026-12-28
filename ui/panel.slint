@@ -314,6 +314,7 @@ export component SidePanel inherits Rectangle {
     in property <string> ab-state: "Off";
     in property <string> hwdec: "auto-safe";
     in property <bool> viz-enabled: true;
+    in property <bool> viz-karaoke-active;
     in property <[string]> viz-modes: ["Disabled"];
     in property <[string]> viz-mode-labels: ["Disabled"];
     in property <int> viz-mode;
@@ -333,6 +334,17 @@ export component SidePanel inherits Rectangle {
     in property <bool> lyrics-can-save-lrc;
     in property <bool> lyrics-can-embed;
     in property <bool> lyrics-manual;
+    in property <string> karaoke-style: "Classic";
+    in property <string> karaoke-bg: "Cover art";
+    in property <[string]> karaoke-styles: ["Stage", "Classic", "Neon"];
+    in property <[string]> karaoke-style-labels;
+    in property <[string]> karaoke-bgs: ["None", "Cover art"];
+    in property <[string]> karaoke-bg-labels;
+    in property <int> pitch-s: 0;
+    in property <string> pitch-label: "0 st";
+    callback set-karaoke(string, string);
+    callback step-pitch(int);
+    callback reset-pitch();
     callback lyrics(string, string);
     // Subtitle Search plugin: per-file offset, Auto-sync, remembered pick (cmd → plugin-command).
     in property <bool> subs-enabled;
@@ -440,8 +452,25 @@ export component SidePanel inherits Rectangle {
                             Toggle { on: root.stats-on; label: @tr("Show Statistics"); toggled => { root.stats-on = !root.stats-on; root.run("script-binding stats/display-stats-toggle"); } } }
                         Line { label: @tr("Subtitle Timeline on Seekbar"); hint: @tr("Coming soon");
                             Toggle { on: root.sub-timeline; enabled: false; label: @tr("Subtitle Timeline on Seekbar"); toggled => { root.sub-timeline = !root.sub-timeline; } } }
-                        if root.viz-enabled: Line { label: @tr("Audio Visualizer"); hint: @tr("Music and radio (no video)");
-                            Dropdown { width: 170px; options: root.viz-modes; labels: root.viz-mode-labels; value: root.viz-modes.length > root.viz-mode ? root.viz-modes[root.viz-mode] : ""; label: @tr("Audio Visualizer"); selected(i, o) => { root.viz-select(i); } } }
+                        if root.viz-enabled: Line {
+                            label: @tr("Audio Visualizer");
+                            hint: root.karaoke-open && root.viz-karaoke-active ? @tr("Controlled by Karaoke background")
+                                : root.karaoke-open ? @tr("Paused while Karaoke is open")
+                                : @tr("Music and radio (no video)");
+                            Dropdown {
+                                width: 170px; options: root.viz-modes; labels: root.viz-mode-labels;
+                                value: root.karaoke-open && root.viz-karaoke-active ? root.karaoke-bg
+                                    : (root.viz-modes.length > root.viz-mode ? root.viz-modes[root.viz-mode] : "");
+                                label: @tr("Audio Visualizer");
+                                selected(i, o) => {
+                                    if (root.karaoke-open && root.viz-karaoke-active) {
+                                        root.set-karaoke("", i == 0 ? "None" : o);
+                                    } else {
+                                        root.viz-select(i);
+                                    }
+                                }
+                            }
+                        }
                         if root.viz-enabled && root.viz-styles.length > 0: Line { label: @tr("Style"); hint: @tr("Look of the current mode");
                             Dropdown { width: 170px; options: root.viz-styles; labels: root.viz-style-labels; value: root.viz-styles.length > root.viz-style ? root.viz-styles[root.viz-style] : ""; label: @tr("Visualizer style"); selected(i, o) => { root.viz-select-style(i); } } }
                     }
@@ -472,6 +501,24 @@ export component SidePanel inherits Rectangle {
                         Line { label: @tr("Lyrics"); hint: @tr("L cycles Off, Text and Karaoke");
                             Segmented { width: 200px; options: ["Off", "Text", "Karaoke"]; labels: [@tr("Off"), @tr("Text"), @tr("Karaoke")]; value: root.lyrics-display; label: @tr("Lyrics");
                                 selected(o) => { root.lyrics("display", o); } } }
+                        Line { label: @tr("Karaoke Style");
+                            Dropdown { width: 170px; options: root.karaoke-styles; labels: root.karaoke-style-labels; value: root.karaoke-style; label: @tr("Karaoke Style");
+                                selected(i, o) => { root.set-karaoke(o, ""); } } }
+                        Line { label: @tr("Background");
+                            Dropdown { width: 170px; options: root.karaoke-bgs; labels: root.karaoke-bg-labels; value: root.karaoke-bg; label: @tr("Karaoke Background");
+                                selected(i, o) => { root.set-karaoke("", o); } } }
+                        Line { label: @tr("Pitch"); hint: @tr("− / = ±1 st, 0 reset · tempo unchanged");
+                            HorizontalLayout { spacing: 4px;
+                                Rectangle { width: 32px; height: 26px; border-radius: Metrics.radius-md; background: kpm.has-hover ? Theme.field-raised : Theme.field;
+                                    Text { text: "−"; font-size: Metrics.font-md; color: Theme.fg-a2; horizontal-alignment: center; vertical-alignment: center; }
+                                    kpm := TouchArea { accessible-role: button; accessible-label: @tr("Pitch −1 semitone"); mouse-cursor: pointer; clicked => { root.step-pitch(-1); } } }
+                                Rectangle { width: 64px; height: 26px; border-radius: Metrics.radius-md; background: Theme.field;
+                                    Text { text: root.pitch-label; font-family: "DM Mono"; font-size: Metrics.font-sm; color: root.pitch-s == 0 ? Theme.fg-2 : Theme.accent; horizontal-alignment: center; vertical-alignment: center; }
+                                    TouchArea { accessible-role: button; accessible-label: @tr("Pitch {} (double-click to reset)", root.pitch-label); accessible-action-default => { root.reset-pitch(); } mouse-cursor: pointer; double-clicked => { root.reset-pitch(); } } }
+                                Rectangle { width: 32px; height: 26px; border-radius: Metrics.radius-md; background: kpp.has-hover ? Theme.field-raised : Theme.field;
+                                    Text { text: "+"; font-size: Metrics.font-md; color: Theme.fg-a2; horizontal-alignment: center; vertical-alignment: center; }
+                                    kpp := TouchArea { accessible-role: button; accessible-label: @tr("Pitch +1 semitone"); mouse-cursor: pointer; clicked => { root.step-pitch(1); } } }
+                            } }
                         Line { label: @tr("Timing Offset"); hint: @tr("Saved per track · [ ] ±0.1 s, Shift ±0.5 s");
                             HorizontalLayout { spacing: 4px;
                                 for d in [-0.5, -0.1]: Rectangle { width: 40px; height: 26px; border-radius: Metrics.radius-md; background: oa.has-hover ? Theme.field-raised : Theme.field;
@@ -556,6 +603,18 @@ export component SidePanel inherits Rectangle {
                             value <=> root.audio-delay; changed(v) => { root.set-prop("audio-delay", v); } }
                         SliderRow { label: @tr("Volume Boost"); unit: "%"; minimum: 0; maximum: 150; default-value: 100;
                             value <=> root.boost; changed(v) => { root.set-prop("volume", round(v)); } }
+                        Line { label: @tr("Pitch Shift"); hint: @tr("− / = ±1 st, 0 reset · tempo unchanged");
+                            HorizontalLayout { spacing: 4px;
+                                Rectangle { width: 32px; height: 26px; border-radius: Metrics.radius-md; background: apm.has-hover ? Theme.field-raised : Theme.field;
+                                    Text { text: "−"; font-size: Metrics.font-md; color: Theme.fg-a2; horizontal-alignment: center; vertical-alignment: center; }
+                                    apm := TouchArea { accessible-role: button; accessible-label: @tr("Pitch −1 semitone"); mouse-cursor: pointer; clicked => { root.step-pitch(-1); } } }
+                                Rectangle { width: 64px; height: 26px; border-radius: Metrics.radius-md; background: Theme.field;
+                                    Text { text: root.pitch-label; font-family: "DM Mono"; font-size: Metrics.font-sm; color: root.pitch-s == 0 ? Theme.fg-2 : Theme.accent; horizontal-alignment: center; vertical-alignment: center; }
+                                    TouchArea { accessible-role: button; accessible-label: @tr("Pitch {} (double-click to reset)", root.pitch-label); accessible-action-default => { root.reset-pitch(); } mouse-cursor: pointer; double-clicked => { root.reset-pitch(); } } }
+                                Rectangle { width: 32px; height: 26px; border-radius: Metrics.radius-md; background: app2.has-hover ? Theme.field-raised : Theme.field;
+                                    Text { text: "+"; font-size: Metrics.font-md; color: Theme.fg-a2; horizontal-alignment: center; vertical-alignment: center; }
+                                    app2 := TouchArea { accessible-role: button; accessible-label: @tr("Pitch +1 semitone"); mouse-cursor: pointer; clicked => { root.step-pitch(1); } } }
+                            } }
                     }
                     Group { title: @tr("Equalizer");
                         Equalizer { }

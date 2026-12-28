@@ -92,6 +92,9 @@ impl Plugin for Lyrics {
         self.load(cx);
         self.apply_display(cx, false);
     }
+    fn playback_restart(&mut self, cx: &Ctx) {
+        self.sync_position(cx);
+    }
     fn setting_changed(&mut self, cx: &Ctx, key: &str) {
         match key {
             "size" => self.apply_size(cx),
@@ -210,26 +213,6 @@ impl Plugin for Lyrics {
                 self.online_result(cx, res);
             }
         }
-        if self.lrc.is_none() || self.plain() {
-            return; // plain lyrics: nothing to highlight
-        }
-        let now: f64 = cx.player.mpv.get_property("time-pos").unwrap_or(0.0);
-        let t = if self.radio.is_some() {
-            match self.anchor.lyrics_time(now, self.offset) {
-                Some(t) => t,
-                None => return,
-            }
-        } else {
-            now - self.offset
-        };
-        let Some(l) = &self.lrc else { return };
-        let i = l.index_at(t + 0.15);
-        if i != self.index {
-            self.index = i;
-            cx.app
-                .global::<crate::Lyrics>()
-                .set_index(i.map(|i| i as i32).unwrap_or(-1));
-        }
-        self.update_words(cx, t + 0.05);
+        self.sync_position(cx);
     }
 }
