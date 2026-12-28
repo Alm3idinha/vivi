@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- **Karaoke header**: the lyrics timing offset stepper is now in the full-screen karaoke header, and the pitch stepper moved to the `⋯` menu.
+
 ## [0.17.0] - 2026-12-28
 
 Highlights: Vivi now speaks **Ukrainian** and **Simplified Chinese**, switchable on the fly (#137, #138); **Karaoke** gets three text styles, backgrounds, pitch shift and UI polish (#116); **magnet links and `.torrent` files** now route to plugins (#141); on Windows, Vivi shows up in **Open with** as **Vivi** (#139).
