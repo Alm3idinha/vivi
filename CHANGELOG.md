@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- **Windows "Open with"** (#139): after installing with `setup.exe`, Vivi did not show up in **Open with** for media files, and when picked manually it was listed as `vivi.exe`. The installer now registers Vivi for its video, audio and playlist formats in **Open with** and in Settings → Apps → Default apps, without changing the current default player, and removes these entries on uninstall. `vivi.exe` also carries Windows version info (`FileDescription` and `ProductName` = `Vivi`), so Windows shows it as **Vivi**; this applies to the portable zip and Scoop too.
+
 ## [0.16.10] - 2026-12-23
 
 Highlights: **Vivi no longer stays open on Windows after its window is closed** (#134); on Windows, **files opened from Explorer go to the running Vivi window** (#136); the **Flatpak moves to runtime 26.08 and mpv 0.41.0** with a **fuller metainfo**, and the **AppImage metainfo** works on older appstream (#133); a **subtitle margin error at startup** is fixed.

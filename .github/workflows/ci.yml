@@ -116,10 +116,31 @@ jobs:
           if (-not $key) { throw "uninstaller not registered" }
           $v = & "$app\vivi.exe" --version | Out-String
           if ($v -notmatch '^vivi \d') { throw "installed vivi --version printed nothing" }
+          # Open with / Default apps registration (#139), and the exe's version info that names it "Vivi".
+          $vi = (Get-Item "$app\vivi.exe").VersionInfo
+          if ($vi.FileDescription -ne 'Vivi' -or $vi.ProductName -ne 'Vivi') { Get-Content install.log; throw "vivi.exe version info: '$($vi.FileDescription)' / '$($vi.ProductName)'" }
+          $classes = 'HKCU:\Software\Classes'
+          if ((Get-Item "$classes\Applications\vivi.exe").GetValue('FriendlyAppName') -ne 'Vivi') { throw "Applications\vivi.exe FriendlyAppName missing" }
+          $cmd = (Get-Item "$classes\Applications\vivi.exe\shell\open\command").GetValue('')
+          if ($cmd -ne "`"$app\vivi.exe`" `"%1`"") { throw "Applications\vivi.exe open command is $cmd" }
+          if ($null -eq (Get-Item "$classes\Applications\vivi.exe\SupportedTypes").GetValue('.mp4')) { throw "SupportedTypes .mp4 missing" }
+          if ((Get-Item "$classes\Vivi.Media\shell\open\command").GetValue('') -ne "`"$app\vivi.exe`" `"%1`"") { throw "Vivi.Media open command missing" }
+          foreach ($ext in '.mp4', '.mp3', '.m3u8') {
+            $owp = Get-Item "$classes\$ext\OpenWithProgids" -ErrorAction SilentlyContinue
+            if (-not $owp -or $null -eq $owp.GetValue('Vivi.Media')) { throw "$ext OpenWithProgids Vivi.Media missing" }
+            if ((Get-Item 'HKCU:\Software\Vivi\Capabilities\FileAssociations').GetValue($ext) -ne 'Vivi.Media') { throw "Capabilities FileAssociations $ext missing" }
+          }
+          if ((Get-Item 'HKCU:\Software\RegisteredApplications').GetValue('Vivi') -ne 'Software\Vivi\Capabilities') { throw "RegisteredApplications Vivi missing" }
           Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
           Start-Sleep 3
           if (Test-Path "$app\vivi.exe") { throw "uninstall left vivi.exe" }
           if (Test-Path $lnk) { throw "uninstall left the shortcut" }
+          foreach ($k in "$classes\Applications\vivi.exe", "$classes\Vivi.Media", 'HKCU:\Software\Vivi') {
+            if (Test-Path $k) { throw "uninstall left $k" }
+          }
+          if ($null -ne (Get-Item 'HKCU:\Software\RegisteredApplications').GetValue('Vivi')) { throw "uninstall left RegisteredApplications Vivi" }
+          $owp = Get-Item "$classes\.mp4\OpenWithProgids" -ErrorAction SilentlyContinue
+          if ($owp -and $null -ne $owp.GetValue('Vivi.Media')) { throw "uninstall left .mp4 OpenWithProgids Vivi.Media" }
       - uses: actions/upload-artifact@v7
         with:
           name: windows-ci-${{ matrix.arch }}
