@@ -2,7 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+- **Downloads link routing by scheme**: a plugin's `downloads.url` entry can list `schemes` (e.g. `schemes = ["magnet"]`) and `extensions` (e.g. `extensions = ["torrent"]`). A link or path pasted into the Downloads panel's *paste a link* field goes to the plugin that claims its scheme or extension; everything else still goes to the first plugin without them, as before. The field is shown when any plugin offers it.
+- **`.torrent` in the Open dialog**: *Open media* and *Add to queue* list `.torrent` files under **Media**, and a **Torrent files** filter shows only them.
+
 ### Fixed
+- **Magnet links opened as paths**: mpv treats `magnet:?xt=…` as a relative file name and turns it into `/home/user/magnet:?xt=…`. Vivi now passes magnet links to mpv as a URL (`magnet:///magnet:?xt=…`), so they stay intact, including when reopened from the queue.
+
 - **Windows "Open with"** (#139): after installing with `setup.exe`, Vivi did not show up in **Open with** for media files, and when picked manually it was listed as `vivi.exe`. The installer now registers Vivi for its video, audio and playlist formats in **Open with** and in Settings → Apps → Default apps, without changing the current default player, and removes these entries on uninstall. `vivi.exe` also carries Windows version info (`FileDescription` and `ProductName` = `Vivi`), so Windows shows it as **Vivi**; this applies to the portable zip and Scoop too.
 
 ## [0.16.10] - 2026-12-23

@@ -1444,6 +1444,11 @@ pub struct Contributed {
     pub name_l10n: HashMap<String, String>,
     /// Optional per-locale contribution label overlays for packages.
     pub label_l10n: HashMap<String, String>,
+    /// `downloads.url`: URI schemes this entry handles (lower-case); empty = catch-all
+    /// unless `extensions` is set.
+    pub schemes: Vec<String>,
+    /// `downloads.url`: file extensions this entry handles (lower-case, no dot).
+    pub extensions: Vec<String>,
 }
 
 impl Contributed {
@@ -1678,6 +1683,8 @@ pub fn contributions_all(point: &str) -> Vec<Contributed> {
                         home: x.home_spec(),
                         name_l10n,
                         label_l10n,
+                        schemes: x.schemes.clone(),
+                        extensions: x.extensions.clone(),
                     }
                 })
             })
@@ -2033,6 +2040,8 @@ mod tests {
             home: Default::default(),
             name_l10n: HashMap::new(),
             label_l10n: HashMap::new(),
+            schemes: Vec::new(),
+            extensions: Vec::new(),
         };
         LAST_CONTRIBUTED.with(|l| l.borrow_mut().insert("test.point".into(), vec![e.clone()]));
         assert_eq!(contributions_all("test.point"), vec![e]);
@@ -2135,6 +2144,8 @@ mod tests {
                 ("zh-CN".into(), "夜间模式".into()),
                 ("zh".into(), "夜間通用".into()),
             ]),
+            schemes: Vec::new(),
+            extensions: Vec::new(),
             label_l10n: HashMap::from([("zh-CN".into(), "切换夜间模式".into())]),
         };
         assert_eq!(e_explicit.name, "Night Mode");
@@ -2290,6 +2301,8 @@ mod tests {
                 home: Default::default(),
                 name_l10n: HashMap::new(),
                 label_l10n: HashMap::new(),
+                schemes: Vec::new(),
+                extensions: Vec::new(),
             })
             .collect();
         order_by(&["c".into(), "a".into()], &mut v);

@@ -14,9 +14,11 @@ thread_local! {
     static OPEN: Cell<bool> = const { Cell::new(false) };
 }
 
-/// Media types the open / add pickers filter on.
+/// Media types the open / add pickers filter on (plus `.torrent`, which torrent plugins stream).
 pub const MEDIA: &[&str] = &[
     "mkv", "mp4", "webm", "avi", "mov", "m4v", "ts", "mp3", "flac", "ogg", "opus", "m4a", "wav",
+    // .torrent files: a plugin that streams torrents picks them up in its `on_load` hook.
+    "torrent",
 ];
 
 /// Show `dialog` without blocking, then call `done` with the picked paths (empty when
@@ -39,11 +41,16 @@ pub fn spawn(
     }
 }
 
-/// Media files (one, or several with `many`), with Media and All files filters.
+/// Torrent files, for plugins that stream them (e.g. Torrent Streaming).
+pub const TORRENT: &[&str] = &["torrent"];
+
+/// Media files (one, or several with `many`), with Media, Torrent files and All files
+/// filters.
 pub fn media(title: &str, many: bool, done: impl FnOnce(Vec<PathBuf>) + 'static) {
     let d = rfd::AsyncFileDialog::new()
         .set_title(title)
         .add_filter("Media", MEDIA)
+        .add_filter("Torrent files", TORRENT)
         .add_filter("All files", &["*"]);
     spawn(
         async move {
@@ -80,5 +87,6 @@ mod tests {
         for e in ["mkv", "mp4", "mp3", "flac", "opus"] {
             assert!(super::MEDIA.contains(&e));
         }
+        assert!(super::TORRENT.contains(&"torrent"));
     }
 }
