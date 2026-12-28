@@ -6578,3 +6578,15 @@ msgstr "Усього"
 
 #~ msgid "L  Off / Text / Karaoke   ·   Ctrl L  search"
 #~ msgstr "L  Вимк. / Текст / Караоке   ·   Ctrl L  пошук"
+
+msgid "Controlled by Karaoke background"
+msgstr "Керується фоном караоке"
+
+msgid "More karaoke actions"
+msgstr "Інші дії караоке"
+
+msgid "Paused while Karaoke is open"
+msgstr "Призупинено, поки відкрито караоке"
+
+msgid "Preview · click a line to jump"
+msgstr "Перегляд · натисніть рядок для переходу"

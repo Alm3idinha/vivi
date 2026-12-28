@@ -191,8 +191,9 @@ fn drain() {
                 }
                 PlayerEvent::PlaybackRestart => {
                     d.load.restart();
-                    // A seek while paused: redraw the visualizer's settled frame.
+                    // A seek while paused: redraw the visualizer's settled frame and sync plugins (e.g. lyrics).
                     crate::viz::wake();
+                    plugins::playback_restart();
                     if std::mem::take(&mut d.fit) {
                         crate::winstate::fit_video(&a, &d.player, &d.cfg.config());
                     }

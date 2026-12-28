@@ -314,6 +314,7 @@ export component SidePanel inherits Rectangle {
     in property <string> ab-state: "Off";
     in property <string> hwdec: "auto-safe";
     in property <bool> viz-enabled: true;
+    in property <bool> viz-karaoke-active;
     in property <[string]> viz-modes: ["Disabled"];
     in property <[string]> viz-mode-labels: ["Disabled"];
     in property <int> viz-mode;
@@ -451,8 +452,25 @@ export component SidePanel inherits Rectangle {
                             Toggle { on: root.stats-on; label: @tr("Show Statistics"); toggled => { root.stats-on = !root.stats-on; root.run("script-binding stats/display-stats-toggle"); } } }
                         Line { label: @tr("Subtitle Timeline on Seekbar"); hint: @tr("Coming soon");
                             Toggle { on: root.sub-timeline; enabled: false; label: @tr("Subtitle Timeline on Seekbar"); toggled => { root.sub-timeline = !root.sub-timeline; } } }
-                        if root.viz-enabled: Line { label: @tr("Audio Visualizer"); hint: @tr("Music and radio (no video)");
-                            Dropdown { width: 170px; options: root.viz-modes; labels: root.viz-mode-labels; value: root.viz-modes.length > root.viz-mode ? root.viz-modes[root.viz-mode] : ""; label: @tr("Audio Visualizer"); selected(i, o) => { root.viz-select(i); } } }
+                        if root.viz-enabled: Line {
+                            label: @tr("Audio Visualizer");
+                            hint: root.karaoke-open && root.viz-karaoke-active ? @tr("Controlled by Karaoke background")
+                                : root.karaoke-open ? @tr("Paused while Karaoke is open")
+                                : @tr("Music and radio (no video)");
+                            Dropdown {
+                                width: 170px; options: root.viz-modes; labels: root.viz-mode-labels;
+                                value: root.karaoke-open && root.viz-karaoke-active ? root.karaoke-bg
+                                    : (root.viz-modes.length > root.viz-mode ? root.viz-modes[root.viz-mode] : "");
+                                label: @tr("Audio Visualizer");
+                                selected(i, o) => {
+                                    if (root.karaoke-open && root.viz-karaoke-active) {
+                                        root.set-karaoke("", i == 0 ? "None" : o);
+                                    } else {
+                                        root.viz-select(i);
+                                    }
+                                }
+                            }
+                        }
                         if root.viz-enabled && root.viz-styles.length > 0: Line { label: @tr("Style"); hint: @tr("Look of the current mode");
                             Dropdown { width: 170px; options: root.viz-styles; labels: root.viz-style-labels; value: root.viz-styles.length > root.viz-style ? root.viz-styles[root.viz-style] : ""; label: @tr("Visualizer style"); selected(i, o) => { root.viz-select-style(i); } } }
                     }

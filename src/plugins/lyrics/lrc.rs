@@ -94,6 +94,52 @@ impl Lrc {
             .max(start + 0.5);
         ((t - start) / (end - start)).clamp(0.0, 1.0)
     }
+    /// Intro or instrumental gap countdown progress (`0.0..=1.0`) when waiting for the
+    /// next vocal line:
+    /// - Before line 0 if `lines[0].0 >= 2.0` and `0.0 <= t < lines[0].0`.
+    /// - On an empty/instrumental marker line if the gap to the next line is `>= 2.0 s`.
+    /// - After a sung line's estimated end if the gap to the next line is `>= 4.0 s`.
+    pub fn countdown_at(&self, t: f64) -> Option<f32> {
+        let first = self.lines.first()?;
+        if t < 0.0 {
+            return None;
+        }
+        if t < first.0 {
+            if first.0 >= 2.0 {
+                return Some((t / first.0).clamp(0.0, 1.0) as f32);
+            }
+            return None;
+        }
+        let i = self.index_at(t)?;
+        let next_t = self.lines.get(i + 1)?.0;
+        let (line_t, ref line_text) = self.lines[i];
+        if line_text.trim().is_empty() {
+            let dur = next_t - line_t;
+            if dur >= 2.0 && t < next_t {
+                return Some(((t - line_t) / dur).clamp(0.0, 1.0) as f32);
+            }
+            return None;
+        }
+        let sung_end = self
+            .words
+            .get(i)
+            .filter(|w| !w.is_empty())
+            .map(|w| {
+                let last = &w[w.len() - 1];
+                if last.1.is_empty() {
+                    last.0
+                } else {
+                    last.0 + 1.0
+                }
+            })
+            .unwrap_or_else(|| line_t + (line_text.chars().count() as f64 * 0.08).clamp(2.0, 4.5))
+            .min(next_t);
+        let gap = next_t - sung_end;
+        if gap >= 4.0 && t >= sung_end && t < next_t {
+            return Some(((t - sung_end) / gap).clamp(0.0, 1.0) as f32);
+        }
+        None
+    }
     /// The line texts (no timing).
     pub fn texts(&self) -> Vec<String> {
         self.lines.iter().map(|l| l.1.clone()).collect()

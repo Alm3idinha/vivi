@@ -297,6 +297,8 @@ impl Lyrics {
             .global::<crate::Lyrics>()
             .set_lines(ModelRc::new(VecModel::from(lines)));
         cx.app.global::<crate::Lyrics>().set_index(-1);
+        cx.app.global::<crate::Lyrics>().set_countdown_active(false);
+        cx.app.global::<crate::Lyrics>().set_countdown_progress(0.0);
         self.lrc = lrc.filter(|l| !l.lines.is_empty());
         if self.lrc.is_none() {
             self.current = None;
@@ -330,6 +332,7 @@ impl Lyrics {
         }
         self.current = self.lrc.is_some().then_some(f);
         self.update_info(cx);
+        self.sync_position(cx);
     }
 
     fn plain(&self) -> bool {
@@ -364,6 +367,7 @@ impl Lyrics {
         self.word_line = None;
         cx.app.global::<crate::Lyrics>().set_plain(false);
         self.update_info(cx);
+        self.sync_position(cx);
     }
 
     /// Source, offset and track labels for the karaoke view and the side panel.
@@ -465,9 +469,11 @@ impl Lyrics {
         let Some(t) = self.lrc.as_ref().and_then(|l| l.lines.get(i)).map(|l| l.0) else {
             return;
         };
-        cx.player.seek_abs(line_seek(t, self.offset));
+        let target = line_seek(t, self.offset);
+        cx.player.seek_abs(target);
         self.index = None;
         self.word_line = None;
+        self.sync_position_at(cx, target);
     }
 
     fn apply_size(&self, cx: &Ctx) {
@@ -687,8 +693,9 @@ impl Lyrics {
             save_offset(&offsets_file(), &self.key, self.offset);
         }
         self.update_info(cx);
-        self.index = None; // re-sync on the next tick
+        self.index = None;
         self.word_line = None;
+        self.sync_position(cx);
         cx.toast(&i18n::tr1("Lyrics offset {}", offset_label(self.offset)));
     }
 
@@ -959,6 +966,51 @@ impl Lyrics {
             }
         }
         cx.toast(i18n::tr("Lyrics saved for this track"));
+    }
+
+    /// Sync active lyric index, countdown dots and word timings to current mpv `time-pos`.
+    /// Safe to call while paused (e.g. after a seek or offset change).
+    pub(super) fn sync_position(&mut self, cx: &Ctx) {
+        if self.lrc.is_none() || self.plain() {
+            return;
+        }
+        let now: f64 = cx.player.mpv.get_property("time-pos").unwrap_or(0.0);
+        self.sync_position_at(cx, now);
+    }
+
+    fn sync_position_at(&mut self, cx: &Ctx, now: f64) {
+        if self.lrc.is_none() || self.plain() {
+            return;
+        }
+        let t = if self.radio.is_some() {
+            match self.anchor.lyrics_time(now, self.offset) {
+                Some(t) => t,
+                None => return,
+            }
+        } else {
+            now - self.offset
+        };
+        let Some(l) = &self.lrc else { return };
+        let i = l.index_at(t + 0.15);
+        if i != self.index {
+            self.index = i;
+            cx.app
+                .global::<crate::Lyrics>()
+                .set_index(i.map(|i| i as i32).unwrap_or(-1));
+        }
+        let cd = l.countdown_at(t + 0.05);
+        let lg = cx.app.global::<crate::Lyrics>();
+        let cd_on = cd.is_some();
+        if lg.get_countdown_active() != cd_on {
+            lg.set_countdown_active(cd_on);
+        }
+        let cd_p = cd.unwrap_or(0.0);
+        if (lg.get_countdown_progress() - cd_p).abs() > 0.005
+            || (!cd_on && lg.get_countdown_progress() != 0.0)
+        {
+            lg.set_countdown_progress(cd_p);
+        }
+        self.update_words(cx, t + 0.05);
     }
 
     // ---------- karaoke words ----------

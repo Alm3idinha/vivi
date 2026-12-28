@@ -489,8 +489,10 @@ pub fn refresh_locale() {
         let a = w.upgrade()?;
         let v = viz.borrow();
         let names: Vec<SharedString> = a.global::<crate::Viz>().get_modes().iter().collect();
+        let (_, bg_mode) = KARAOKE.with(|k| k.get());
+        let eff_mode = if bg_mode > 0 { bg_mode } else { v.mode };
         let mode_name = names
-            .get(v.mode)
+            .get(eff_mode)
             .map(|s| s.to_string())
             .unwrap_or_else(|| "Spectrum".into());
         Some((a, mode_name, v.spectrum, v.radial, names))
@@ -571,6 +573,21 @@ pub fn set_karaoke(a: &AppWindow) {
         l.set_beat(0.0);
     }
     if prev != (need_levels, bg_mode) {
+        let style_info = CTX.with(|c| {
+            let (_, _, viz) = c.borrow().clone()?;
+            let v = viz.try_borrow().ok()?;
+            let eff = if bg_mode > 0 { bg_mode } else { v.mode };
+            let name = a
+                .global::<crate::Viz>()
+                .get_modes()
+                .row_data(eff)
+                .map(|s| s.to_string())
+                .unwrap_or_default();
+            Some((name, v.spectrum, v.radial))
+        });
+        if let Some((name, spectrum, radial)) = style_info {
+            sync_style_ui(a, &name, spectrum, radial);
+        }
         wake();
     }
 }
@@ -672,28 +689,36 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>) {
         let Some(style) = a.global::<crate::Viz>().get_styles().row_data(i) else {
             return;
         };
-        let mode_name = a
+        let (_, bg_mode) = KARAOKE.with(|k| k.get());
+        let saved_idx = a.global::<crate::Viz>().get_mode() as usize;
+        let eff_idx = if bg_mode > 0 { bg_mode } else { saved_idx };
+        let eff_name = a
             .global::<crate::Viz>()
             .get_modes()
-            .row_data(a.global::<crate::Viz>().get_mode() as usize)
+            .row_data(eff_idx)
+            .unwrap_or_default();
+        let saved_name = a
+            .global::<crate::Viz>()
+            .get_modes()
+            .row_data(saved_idx)
             .unwrap_or_default();
         {
             let mut v = v.borrow_mut();
             if let Some(s) = modes::SpectrumStyle::parse(style.as_str()) {
-                if modes::norm(mode_name.as_str()) == "spectrum" && v.spectrum != s {
+                if modes::norm(eff_name.as_str()) == "spectrum" && v.spectrum != s {
                     v.spectrum = s;
                     v.canvas = Canvas::new(1, 1);
                     v.paused_for = 0.0;
                 }
             }
             if let Some(s) = modes::RadialStyle::parse(style.as_str()) {
-                if modes::norm(mode_name.as_str()) == "radial" && v.radial != s {
+                if modes::norm(eff_name.as_str()) == "radial" && v.radial != s {
                     v.radial = s;
                     v.canvas = Canvas::new(1, 1);
                     v.paused_for = 0.0;
                 }
             }
-            save_choice(mode_name.as_str(), v.spectrum, v.radial);
+            save_choice(saved_name.as_str(), v.spectrum, v.radial);
         }
         a.global::<crate::Viz>().set_style(i as i32);
         arm();

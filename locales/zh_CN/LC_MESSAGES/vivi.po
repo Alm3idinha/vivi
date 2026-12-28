@@ -6488,3 +6488,15 @@ msgstr "总长"
 
 #~ msgid "L  Off / Text / Karaoke   ·   Ctrl L  search"
 #~ msgstr "L  关 / 文本 / 卡拉 OK   ·   Ctrl L  搜索"
+
+msgid "Controlled by Karaoke background"
+msgstr "由卡拉 OK 背景控制"
+
+msgid "More karaoke actions"
+msgstr "更多卡拉 OK 操作"
+
+msgid "Paused while Karaoke is open"
+msgstr "打开卡拉 OK 时暂停"
+
+msgid "Preview · click a line to jump"
+msgstr "预览 · 点击行以跳转"

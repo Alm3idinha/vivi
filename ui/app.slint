@@ -333,7 +333,10 @@ export component AppWindow inherits Window {
         styles: Lyrics.styles; style-labels: Lyrics.style-labels;
         backgrounds: Lyrics.backgrounds; background-labels: Lyrics.background-labels;
         viz-active: Viz.audio && Viz.karaoke-active;
+        playing: Playback.playing;
         line-progress: Lyrics.line-progress;
+        countdown-active: Lyrics.countdown-active;
+        countdown-progress: Lyrics.countdown-progress;
         cover: Lyrics.cover; has-cover: Lyrics.has-cover;
         level: Lyrics.level; beat: Lyrics.beat;
         pitch-s: Lyrics.pitch; pitch-label: Lyrics.pitch-label;
@@ -446,7 +449,7 @@ export component AppWindow inherits Window {
         load-sub() => { Panel.load-sub(); }
         seek-to(k) => { Playback.seek(k.to-float()); }
         chapter-times: Panel.chapter-times;
-        viz-enabled: Viz.enabled; viz-modes: Viz.modes; viz-mode-labels: Viz.mode-labels; viz-mode: Viz.mode;
+        viz-enabled: Viz.enabled; viz-karaoke-active: Viz.karaoke-active; viz-modes: Viz.modes; viz-mode-labels: Viz.mode-labels; viz-mode: Viz.mode;
         viz-styles: Viz.styles; viz-style-labels: Viz.style-labels; viz-style: Viz.style;
         viz-select(i) => { Viz.select(i); }
         viz-select-style(i) => { Viz.select-style(i); }
