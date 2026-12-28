@@ -2,18 +2,30 @@
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-28
+
+Highlights: Vivi now speaks **Ukrainian** and **Simplified Chinese**, switchable on the fly (#137, #138); **Karaoke** gets three text styles, backgrounds, pitch shift and UI polish (#116); **magnet links and `.torrent` files** now route to plugins (#141); on Windows, Vivi shows up in **Open with** as **Vivi** (#139).
+
 ### Added
-- **Downloads link routing by scheme**: a plugin's `downloads.url` entry can list `schemes` (e.g. `schemes = ["magnet"]`) and `extensions` (e.g. `extensions = ["torrent"]`). A link or path pasted into the Downloads panel's *paste a link* field goes to the plugin that claims its scheme or extension; everything else still goes to the first plugin without them, as before. The field is shown when any plugin offers it.
-- **`.torrent` in the Open dialog**: *Open media* and *Add to queue* list `.torrent` files under **Media**, and a **Torrent files** filter shows only them.
-- **Karaoke text styles, backgrounds, and pitch shift**:
+- **Interface languages: Simplified Chinese and Ukrainian** (#137, #138): switch instantly in **Settings → General → Interface language** with no restart; *System* follows the OS locale and `VIVI_LANG` overrides per launch. Covers the full UI and built-in plugins, adds `[l10n]` overlays and locale broadcast for catalog plugins, and supports bilingual Settings search. Thanks to @1gcat for the localization work (#137).
+- **Downloads link routing by scheme** (#141): a plugin's `downloads.url` entry can list `schemes` (e.g. `schemes = ["magnet"]`) and `extensions` (e.g. `extensions = ["torrent"]`). A link or path pasted into the Downloads panel's *paste a link* field goes to the plugin that claims its scheme or extension; everything else still goes to the first plugin without them, as before. The field is shown when any plugin offers it. Thanks to Heus-Sueh for the torrent streaming idea (vivi-plugins#5).
+- **`.torrent` in the Open dialog** (#141): *Open media* and *Add to queue* list `.torrent` files under **Media**, and a **Torrent files** filter shows only them.
+- **Karaoke text styles, backgrounds, pitch shift and polish** (#116):
   - **Three Karaoke text styles** (*Stage* keeps the centred scrolling full-stage view; *Classic* shows two lines with word-level wipe and smooth per-line fill fallback for line-synced LRCs; *Neon* adds an audio-reactive glow pulsing with live level and beat data). A new installation (no saved Karaoke style) defaults to *Classic*.
   - **Karaoke backgrounds**: *None* (radial accent stage), *Cover art* (blurred, gently breathing track artwork), or any of the eight **Music Visualizer** modes dimmed behind the lyrics. A new installation (no saved Karaoke background) defaults to *Cover art*.
   - **Per-session pitch shift** (`-12..+12` semitones, tempo unchanged): `-` / `=` (`+`) step by ±1 semitone and `0` resets to `0 st`, plus steppers in the Karaoke header, side panel (*Playback → Lyrics* and *Audio → Synchronization*), and command palette entries. Uses mpv's `rubberband` filter with automatic fallback to FFmpeg's built-in `lavfi` pitch graph on builds without `librubberband`, and resets on track change unless *Keep pitch shift across tracks* is enabled under *Settings → Playback → Karaoke*.
+  - **UI & animation polish**: decluttered header with a `⋯` menu for secondary actions, centred `• • •` countdown dots in intros and gaps, smooth *Classic* transitions with wheel peek scroll, full-bleed *Neon* aura, synced side-panel visualizer, and instant line highlight on paused seek.
+
+### Changed
+- **Toggle switches** (#138): removed `ON` / `OFF` text inside toggle switches so translated labels do not overlap the knob.
+- **mpv built-in OSD**: disabled mpv's built-in OSD and OSD bar in favour of Vivi's own UI.
 
 ### Fixed
-- **Magnet links opened as paths**: mpv treats `magnet:?xt=…` as a relative file name and turns it into `/home/user/magnet:?xt=…`. Vivi now passes magnet links to mpv as a URL (`magnet:///magnet:?xt=…`), so they stay intact, including when reopened from the queue.
-
+- **Magnet links opened as paths** (#141): mpv treats `magnet:?xt=…` as a relative file name and turns it into `/home/user/magnet:?xt=…`. Vivi now passes magnet links to mpv as a URL (`magnet:///magnet:?xt=…`), so they stay intact, including when reopened from the queue.
 - **Windows "Open with"** (#139): after installing with `setup.exe`, Vivi did not show up in **Open with** for media files, and when picked manually it was listed as `vivi.exe`. The installer now registers Vivi for its video, audio and playlist formats in **Open with** and in Settings → Apps → Default apps, without changing the current default player, and removes these entries on uninstall. `vivi.exe` also carries Windows version info (`FileDescription` and `ProductName` = `Vivi`), so Windows shows it as **Vivi**; this applies to the portable zip and Scoop too.
+
+### Security
+- **`zbus` 5.19.0 → 5.19.1** (RUSTSEC-2026-0724) and replaced the yanked **`field-offset` 0.3.6 → 0.3.8**.
 
 ## [0.16.10] - 2026-12-23
 

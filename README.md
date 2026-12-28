@@ -4,7 +4,7 @@
 
 [viviplayer.app](https://viviplayer.app/?utm_source=github&utm_medium=readme) · [Plugins](https://plugins.viviplayer.app/?utm_source=github&utm_medium=readme) · [Write a plugin](https://plugins.viviplayer.app/dev/?utm_source=github&utm_medium=readme) · [MCP](docs/mcp.md) · [Full feature reference](docs/features.md)
 
-![Vivi](docs/screenshots/player.png)
+![Vivi](docs/screenshots/home-hero.png)
 
 ## Features
 - **Plays anything** mpv plays, with hardware decoding, on Wayland, X11, Windows and macOS

@@ -73,6 +73,12 @@
     <binary>vivi</binary>
   </provides>
   <releases>
+    <release version="0.17.0" date="2026-12-28">
+      <url type="details">https://github.com/Loafer19/vivi/releases/tag/v0.17.0</url>
+      <description>
+        <p>Adds Ukrainian and Simplified Chinese interface languages with instant switching, Karaoke text styles, backgrounds and pitch shift, magnet and .torrent link routing for plugins, and Windows Open with registration.</p>
+      </description>
+    </release>
     <release version="0.16.10" date="2026-12-23">
       <url type="details">https://github.com/Loafer19/vivi/releases/tag/v0.16.10</url>
       <description>
