@@ -16,7 +16,7 @@ export component TopBar inherits Rectangle {
     callback hovered(bool);
     out property <bool> strip-hover: strip.has-hover;
     accessible-role: AccessibleRole.text;
-    accessible-label: Playback.has-media ? Playback.media-title : "Vivi Media Player";
+    accessible-label: Playback.has-media ? Playback.media-title : @tr("Vivi Media Player");
 
 // ---------- Top bar (title) ----------
 // Hover strip that reveals the bar. It must sit *below* the bar in z-order (declared
@@ -33,14 +33,14 @@ if root.reveal > 0: Rectangle {
     changed has-hover => { root.hovered(self.has-hover); root.activity(); }
     HorizontalLayout {
         padding-left: 6px; padding-right: 6px; padding-top: 4px; padding-bottom: 4px; spacing: Theme.gap;
-        IconButton { tab-focus: false; bar: true; duo: "open"; tip: "Open file"; clicked => { Playback.open-file(); } }
-        if Playback.has-media: IconButton { tab-focus: false; bar: true; duo: "home"; tip: "Library"; active: Overlays.library-open; clicked => { Overlays.library-open = !Overlays.library-open; } }
+        IconButton { tab-focus: false; bar: true; duo: "open"; tip: @tr("Open file"); clicked => { Playback.open-file(); } }
+        if Playback.has-media: IconButton { tab-focus: false; bar: true; duo: "home"; tip: @tr("Library"); active: Overlays.library-open; clicked => { Overlays.library-open = !Overlays.library-open; } }
         // The title in the bright text colour (it is the one name on screen), with
         // artist · album under it, dimmer, when the file has tags.
         VerticalLayout {
             horizontal-stretch: 1; alignment: center; spacing: 0px;
             Text {
-                text: Playback.has-media ? Playback.media-title : "Vivi Media Player";
+                text: Playback.has-media ? Playback.media-title : @tr("Vivi Media Player");
                 color: Playback.has-media ? Theme.fg-1 : Theme.fg-2;
                 font-size: Playback.has-media && Playback.media-sub != "" ? Metrics.font-md : Metrics.font-base;
                 horizontal-alignment: center; vertical-alignment: center;
@@ -55,11 +55,11 @@ if root.reveal > 0: Rectangle {
         }
         // Status indicators (sleep timer, loudness, A-B loop, speed, remote, plugins).
         for it in Status.items: StatusChip { y: (parent.height - self.height) / 2; it: it; clicked => { Status.clicked(it.id); } }
-        if Playback.has-media: IconButton { tab-focus: false; bar: true; duo: "pip"; tip: "Miniplayer (P)"; clicked => { Playback.toggle-mini(); } }
-        IconButton { tab-focus: false; bar: true; duo: "settings"; tip: "Settings (Ctrl+,)"; active: Overlays.settings-open; clicked => { Overlays.settings-open = !Overlays.settings-open; Settings.refresh(Settings.category, "", false); } }
-        IconButton { tab-focus: false; bar: true; duo: "fullscreen"; tip: root.fullscreen ? "Exit fullscreen (F)" : "Fullscreen (F)"; active: root.fullscreen; clicked => { Playback.toggle-fullscreen(); } }
+        if Playback.has-media: IconButton { tab-focus: false; bar: true; duo: "pip"; tip: @tr("Miniplayer (P)"); clicked => { Playback.toggle-mini(); } }
+        IconButton { tab-focus: false; bar: true; duo: "settings"; tip: @tr("Settings (Ctrl+,)"); active: Overlays.settings-open; clicked => { Overlays.settings-open = !Overlays.settings-open; Settings.refresh(Settings.category, "", false); } }
+        IconButton { tab-focus: false; bar: true; duo: "fullscreen"; tip: root.fullscreen ? @tr("Exit fullscreen (F)") : @tr("Fullscreen (F)"); active: root.fullscreen; clicked => { Playback.toggle-fullscreen(); } }
         // Same as the window's close button (General → Window → Close button: tray or quit).
-        IconButton { tab-focus: false; bar: true; duo: "close-window"; tip: "Close"; clicked => { root.close-window(); } }
+        IconButton { tab-focus: false; bar: true; duo: "close-window"; tip: @tr("Close"); clicked => { root.close-window(); } }
     }
     }
 }

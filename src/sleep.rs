@@ -5,6 +5,7 @@
 //! (`sleep`) and packages (`vivi-sleep <spec>`); its state is published in mpv's
 //! `user-data/vivi/sleep` (once a second while counting down).
 
+use crate::i18n;
 use crate::player::Player;
 use crate::AppWindow;
 use slint::ComponentHandle;
@@ -92,11 +93,15 @@ pub fn clock(secs: f64) -> String {
 pub fn describe(m: Mode, left: Option<f64>, items_left: u32) -> String {
     match m {
         Mode::Off => String::new(),
-        Mode::Minutes(_) => format!("Pausing in {}", clock(left.unwrap_or(0.0))),
-        Mode::EndOfFile => "Pausing at the end of this file".into(),
-        Mode::EndOfChapter => "Pausing at the end of this chapter".into(),
-        Mode::Items(_) if items_left <= 1 => "Pausing at the end of this file".into(),
-        Mode::Items(_) => format!("Pausing after {items_left} files (this one included)"),
+        Mode::Minutes(_) => i18n::tr1("Pausing in {}", clock(left.unwrap_or(0.0))),
+        Mode::EndOfFile => i18n::tr("Pausing at the end of this file").into(),
+        Mode::EndOfChapter => i18n::tr("Pausing at the end of this chapter").into(),
+        Mode::Items(_) if items_left <= 1 => i18n::tr("Pausing at the end of this file").into(),
+        Mode::Items(_) => i18n::tr_n(
+            "Pausing after {n} file (this one included)",
+            "Pausing after {n} files (this one included)",
+            items_left as u64,
+        ),
     }
 }
 
@@ -132,6 +137,13 @@ thread_local! {
     static T: RefCell<Timer> = RefCell::new(Timer::default());
     static CTX: RefCell<Option<Ctx>> = const { RefCell::new(None) };
     static TICK: slint::Timer = slint::Timer::default();
+}
+
+/// Drop the sleep timer's player. Its callback looks the player up; it does not own it (#134).
+pub fn release() {
+    CTX.with(|c| {
+        c.borrow_mut().take();
+    });
 }
 
 fn ctx() -> Option<(AppWindow, Rc<Player>, crate::app::state::AppState)> {
@@ -271,7 +283,10 @@ pub fn indicator() -> Option<(String, String)> {
         (_, Some(l)) if l > 0.0 => clock(l),
         _ => String::new(),
     };
-    Some((label, format!("Sleep timer — {}", describe(m, left, items))))
+    Some((
+        label,
+        i18n::tr1("Sleep timer — {}", describe(m, left, items)),
+    ))
 }
 
 /// State for IPC / `user-data/vivi/sleep`.
@@ -326,7 +341,7 @@ fn finish(a: &AppWindow, p: &Player) {
         hold_end(&mut t, p, false);
     });
     set(Mode::Off);
-    crate::plugins::toast(a, "Sleep timer: paused");
+    crate::plugins::toast(a, i18n::tr("Sleep timer: paused"));
 }
 
 /// Every 250 ms while a timer runs: fade, fire, refresh the panel text.

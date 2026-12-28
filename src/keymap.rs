@@ -8,6 +8,7 @@
 //! Keys that match no binding go to mpv (`forward_key`), so mpv's own defaults and the
 //! key bindings of plugin packages keep working.
 
+use crate::i18n::tr_mark;
 use slint::platform::Key;
 
 /// What a shortcut does. Parameters (seek step, offset size, direction) are worked out
@@ -19,6 +20,10 @@ pub enum Action {
     SeekBack,
     VolumeUp,
     VolumeDown,
+    /// `<` / `>`: playback speed down / up by `controls.speed_step`.
+    SpeedStep,
+    /// `Backspace`: reset playback speed to 1×.
+    SpeedReset,
     Fullscreen,
     Miniplayer,
     Mute,
@@ -163,70 +168,75 @@ use K::{Named as N, Text as T};
 #[rustfmt::skip]
 pub const BINDINGS: &[Binding] = &[
     // Before Play / pause, whose K matches with any Ctrl state.
-    b(A::Palette, &[T("k")], On, Any, "Command palette", "Ctrl+K"),
+    b(A::Palette, &[T("k")], On, Any, tr_mark("Command palette"), "Ctrl+K"),
     // Before Fullscreen (F ignores Ctrl), so Ctrl+F is the search, not the fullscreen.
-    b(A::LibrarySearch, &[T("f")], On, Any, "Search the library", "Ctrl+F"),
-    b(A::PlayPause, &[T(" "), T("k")], Any, Any, "Play / pause", "Space  K").no_alt(),
-    b(A::SeekForward, &[N(Key::RightArrow)], Any, Any, "Seek forward (Shift: long skip)", "→").no_alt(),
-    b(A::SeekBack, &[N(Key::LeftArrow)], Any, Any, "Seek back (Shift: long skip)", "←").no_alt(),
-    b(A::VolumeUp, &[N(Key::UpArrow)], Any, Any, "Volume up", "↑"),
-    b(A::VolumeDown, &[N(Key::DownArrow)], Any, Any, "Volume down", "↓"),
-    b(A::Fullscreen, &[T("f")], Any, Any, "Fullscreen", "F"),
-    b(A::Miniplayer, &[T("p")], Off, Any, "Miniplayer on / off", "P"),
-    b(A::Mute, &[T("m")], Any, Any, "Mute", "M"),
-    b(A::Stop, &[T("s"), T("S")], Off, Any, "Stop", "S"),
-    b(A::QueueStep, &[T("n"), T("N")], Off, Any, "Next / previous in queue", "N  Shift+N"),
-    b(A::AbLoop, &[T("l"), T("L")], Off, On, "A-B loop: set A / set B / clear", "Shift+L"),
-    alt(A::AbSetA, &[T("a"), T("A")], Off, "A-B loop: set A here", "Alt+A"),
-    alt(A::AbSetB, &[T("b"), T("B")], Off, "A-B loop: set B here", "Alt+B"),
-    alt(A::AbClear, &[T("c"), T("C")], Off, "A-B loop: clear", "Alt+C"),
+    b(A::LibrarySearch, &[T("f")], On, Any, tr_mark("Search the library"), "Ctrl+F"),
+    b(A::PlayPause, &[T(" "), T("k")], Any, Any, tr_mark("Play / pause"), "Space  K").no_alt(),
+    b(A::SeekForward, &[N(Key::RightArrow)], Any, Any, tr_mark("Seek forward (Shift: long skip)"), "→").no_alt(),
+    b(A::SeekBack, &[N(Key::LeftArrow)], Any, Any, tr_mark("Seek back (Shift: long skip)"), "←").no_alt(),
+    b(A::VolumeUp, &[N(Key::UpArrow)], Any, Any, tr_mark("Volume up"), "↑"),
+    b(A::VolumeDown, &[N(Key::DownArrow)], Any, Any, tr_mark("Volume down"), "↓"),
+    b(A::SpeedStep, &[T("<"), T(">")], Off, Any, tr_mark("Playback speed down / up"), "<  >"),
+    b(A::SpeedReset, &[N(Key::Backspace)], Off, Off, tr_mark("Reset playback speed (1×)"), "Backspace"),
+    b(A::Fullscreen, &[T("f")], Any, Any, tr_mark("Fullscreen"), "F"),
+    b(A::Miniplayer, &[T("p")], Off, Any, tr_mark("Miniplayer on / off"), "P"),
+    b(A::Mute, &[T("m")], Any, Any, tr_mark("Mute"), "M"),
+    b(A::Stop, &[T("s"), T("S")], Off, Any, tr_mark("Stop"), "S"),
+    b(A::QueueStep, &[T("n"), T("N")], Off, Any, tr_mark("Next / previous in queue"), "N  Shift+N"),
+    b(A::AbLoop, &[T("l"), T("L")], Off, On, tr_mark("A-B loop: set A / set B / clear"), "Shift+L"),
+    alt(A::AbSetA, &[T("a"), T("A")], Off, tr_mark("A-B loop: set A here"), "Alt+A"),
+    alt(A::AbSetB, &[T("b"), T("B")], Off, tr_mark("A-B loop: set B here"), "Alt+B"),
+    alt(A::AbClear, &[T("c"), T("C")], Off, tr_mark("A-B loop: clear"), "Alt+C"),
     alt(A::AbNudge, &[N(Key::LeftArrow), N(Key::RightArrow)], Any,
-        "A-B loop: nudge the last set point by one frame", "Alt+←  Alt+→"),
+        tr_mark("A-B loop: nudge the last set point by one frame"), "Alt+←  Alt+→"),
     b(A::FrameStep, &[T(","), T(".")], Off, Off,
-        "One frame back / forward (paused; 1 s while playing)", ",  ."),
-    b(A::Karaoke, &[T("l"), T("L")], Off, Any, "Lyrics display: Off / Text / Karaoke", "L"),
-    b(A::FindLyrics, &[T("l"), T("L")], On, Any, "Find lyrics", "Ctrl+L"),
+        tr_mark("One frame back / forward (paused; 1 s while playing)"), ",  ."),
+    b(A::Karaoke, &[T("l"), T("L")], Off, Any, tr_mark("Lyrics display: Off / Text / Karaoke"), "L"),
+    b(A::FindLyrics, &[T("l"), T("L")], On, Any, tr_mark("Find lyrics"), "Ctrl+L"),
     b(A::LyricsOffset, &[T("["), T("]"), T("{"), T("}")], Off, Any,
-        "Lyrics timing offset ±0.1 s (Shift: 0.5 s)", "[  ]"),
-    b(A::PitchDown, &[T("-")], Off, Off, "Pitch −1 semitone (tempo unchanged)", "-"),
-    b(A::PitchUp, &[T("="), T("+")], Off, Any, "Pitch +1 semitone (tempo unchanged)", "=  +"),
-    b(A::PitchReset, &[T("0")], Off, Off, "Reset pitch to 0 st", "0"),
+        tr_mark("Lyrics timing offset ±0.1 s (Shift: 0.5 s)"), "[  ]"),
+    b(A::PitchDown, &[T("-")], Off, Off, tr_mark("Pitch −1 semitone (tempo unchanged)"), "-"),
+    b(A::PitchUp, &[T("="), T("+")], Off, Any, tr_mark("Pitch +1 semitone (tempo unchanged)"), "=  +"),
+    b(A::PitchReset, &[T("0")], Off, Off, tr_mark("Reset pitch to 0 st"), "0"),
     // Before the plain z / x row, which matches with Alt held too.
     alt(A::SubtitleOffsetAlt, &[T("z"), T("x"), T("Z"), T("X")], Any,
-        "Subtitle offset ±0.1 s (Alt+Shift: 1 s), per file", "Alt+Z  Alt+X"),
+        tr_mark("Subtitle offset ±0.1 s (Alt+Shift: 1 s), per file"), "Alt+Z  Alt+X"),
     b(A::SubtitleOffset, &[T("z"), T("x"), T("Z"), T("X")], Off, Any,
-        "Subtitle offset ±0.1 s (Shift: 1 s), per file", "Z  X"),
+        tr_mark("Subtitle offset ±0.1 s (Shift: 1 s), per file"), "Z  X"),
     b(A::Visualizer, &[T("v"), T("V")], Off, Any,
-        "Next / previous visualizer mode (music and radio)", "V  Shift+V"),
-    b(A::Record, &[T("r"), T("R")], Off, Any, "Start / stop recording", "R"),
-    b(A::HideUi, &[T("\\")], On, Any, "Hide / show the interface", "Ctrl+\\"),
-    b(A::Quit, &[T("q")], On, Any, "Quit", "Ctrl+Q"),
-    b(A::OpenFile, &[T("o")], On, Any, "Open file", "Ctrl+O"),
-    b(A::Settings, &[T(",")], On, Any, "Settings", "Ctrl+,"),
-    b(A::Extensions, &[T("e")], On, Any, "Extensions", "Ctrl+E"),
-    b(A::Bookmark, &[T("b")], On, Any, "Add bookmark", "Ctrl+B"),
-    b(A::Shortcuts, &[T("?")], Off, Any, "Keyboard shortcuts", "?"),
-    alt(A::EqPreset, &[T("e"), T("E")], Off, "Next equalizer preset (turns it on)", "Alt+E"),
-    alt(A::EqToggle, &[T("e"), T("E")], On, "Equalizer on / off", "Alt+Shift+E"),
-    alt(A::SkipSegment, &[T("k"), T("K")], Off, "Skip intro, credits or segment (the Skip button)", "Alt+K"),
-    alt(A::UndoSkip, &[T("k"), T("K")], On, "Undo the last skip or mute", "Alt+Shift+K"),
+        tr_mark("Next / previous visualizer mode (music and radio)"), "V  Shift+V"),
+    b(A::Record, &[T("r"), T("R")], Off, Any, tr_mark("Start / stop recording"), "R"),
+    b(A::HideUi, &[T("\\")], On, Any, tr_mark("Hide / show the interface"), "Ctrl+\\"),
+    b(A::Quit, &[T("q")], On, Any, tr_mark("Quit"), "Ctrl+Q"),
+    b(A::OpenFile, &[T("o")], On, Any, tr_mark("Open file"), "Ctrl+O"),
+    b(A::Settings, &[T(",")], On, Any, tr_mark("Settings"), "Ctrl+,"),
+    b(A::Extensions, &[T("e")], On, Any, tr_mark("Extensions"), "Ctrl+E"),
+    b(A::Bookmark, &[T("b")], On, Any, tr_mark("Add bookmark"), "Ctrl+B"),
+    b(A::Shortcuts, &[T("?")], Off, Any, tr_mark("Keyboard shortcuts"), "?"),
+    alt(A::EqPreset, &[T("e"), T("E")], Off, tr_mark("Next equalizer preset (turns it on)"), "Alt+E"),
+    alt(A::EqToggle, &[T("e"), T("E")], On, tr_mark("Equalizer on / off"), "Alt+Shift+E"),
+    alt(A::SkipSegment, &[T("k"), T("K")], Off, tr_mark("Skip intro, credits or segment (the Skip button)"), "Alt+K"),
+    alt(A::UndoSkip, &[T("k"), T("K")], On, tr_mark("Undo the last skip or mute"), "Alt+Shift+K"),
     b(A::Escape, &[N(Key::Escape)], Any, Any,
-        "Close the top dialog or panel, then leave miniplayer / fullscreen", "Esc"),
+        tr_mark("Close the top dialog or panel, then leave miniplayer / fullscreen"), "Esc"),
 ];
 
 /// Mouse and drag & drop as (action, input), listed after the keys.
 pub const MOUSE: &[(&str, &str)] = &[
     // Click and double-click are settings (Settings → Controls → Mouse, `mouse.rs`).
     (
-        "Fullscreen (default, Settings → Controls → Mouse)",
+        tr_mark("Fullscreen (default, Settings → Controls → Mouse)"),
         "Double-click",
     ),
     (
-        "Play / pause (default, Settings → Controls → Mouse)",
+        tr_mark("Play / pause (default, Settings → Controls → Mouse)"),
         "Click",
     ),
-    ("Context menu", "Right-click"),
-    ("Open files or add them to the queue", "Drop files"),
+    (tr_mark("Context menu"), tr_mark("Right-click")),
+    (
+        tr_mark("Open files or add them to the queue"),
+        tr_mark("Drop files"),
+    ),
 ];
 
 fn matches(k: &K, text: &str) -> bool {
@@ -437,7 +447,16 @@ mod tests {
             Some(A::Settings),
             "Ctrl+, still Settings"
         );
-        assert_eq!(lookup("<", true, false, false), None);
+        assert_eq!(lookup("<", true, false, false), Some(A::SpeedStep));
+        assert_eq!(lookup("<", false, false, false), Some(A::SpeedStep));
+        assert_eq!(lookup(">", true, false, false), Some(A::SpeedStep));
+        assert_eq!(lookup("<", true, true, false), None);
+        assert_eq!(
+            lookup(&key(Key::Backspace), false, false, false),
+            Some(A::SpeedReset)
+        );
+        assert_eq!(lookup(&key(Key::Backspace), true, false, false), None);
+        assert_eq!(lookup(&key(Key::Backspace), false, true, false), None);
         assert_eq!(shown(A::EqToggle), "Alt+Shift+E");
         // The Skip button (Skip Intro & Credits; SponsorBlock used these keys before).
         assert_eq!(lookup("k", false, false, true), Some(A::SkipSegment));

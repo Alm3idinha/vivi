@@ -24,6 +24,19 @@ env:
 # vivi-X.Y.Z-windows-{x64,arm64}-setup.exe and SHA256SUMS. scripts/bump-packaging.py, scripts/build-site.py and docs/site/install.sh use them.
 
 jobs:
+  i18n-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: System deps
+        run: sudo apt-get update && sudo apt-get install -y libmpv-dev libxkbcommon-dev libfontconfig1-dev libgtk-3-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release-i18n-check
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - run: cargo run --bin vivi-i18n -- check --require zh_CN:100 --require uk:100
+
   linux:
     # arm64 is new: a failing arm64 build must not hold back the release.
     continue-on-error: ${{ matrix.arch == 'arm64' }}
@@ -359,8 +372,8 @@ jobs:
         with: { name: flatpak, path: dist/* }
 
   publish:
-    needs: [linux, appimage, windows, macos, flatpak]
-    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.linux.result == 'success' && needs.appimage.result == 'success'
+    needs: [i18n-check, linux, appimage, windows, macos, flatpak]
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.i18n-check.result == 'success' && needs.linux.result == 'success' && needs.appimage.result == 'success'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -402,7 +415,8 @@ jobs:
               fi
             done
             AUR="[Arch PKGBUILD](https://github.com/${GITHUB_REPOSITORY}/tree/master/packaging/aur/vivi-bin)"
-            SCRIPT="[install script](https://viviplayer.app/#install)"
+            SCRIPT="[install script](https://viviplayer.app/?utm_source=github&utm_medium=release-notes#install)"
+            PLUGINS="Plugins: [plugins.viviplayer.app](https://plugins.viviplayer.app/?utm_source=github&utm_medium=release-notes)"
             echo "| Linux x64 | $(join "$(link AppImage "vivi-${V}-linux-x64.AppImage")") | $(join "$(link Flatpak "vivi-${V}-linux-x64.flatpak")" "$(link 'tar.gz (needs mpv)' "vivi-${V}-linux-x64.tar.gz")" "$AUR" "$SCRIPT") |"
             if has "vivi-${V}-linux-arm64.AppImage" || has "vivi-${V}-linux-arm64.tar.gz"; then
               echo "| Linux arm64 | $(join "$(link AppImage "vivi-${V}-linux-arm64.AppImage")") | $(join "$(link 'tar.gz (needs mpv)' "vivi-${V}-linux-arm64.tar.gz")" "$SCRIPT") |"
@@ -412,6 +426,8 @@ jobs:
             fi
             echo
             echo "Checksums: [SHA256SUMS](${DL}/SHA256SUMS)."
+            echo
+            echo "$PLUGINS"
           } >> notes.md
           cat notes.md
       - name: GitHub Release

@@ -1,6 +1,7 @@
 //! "Open Network Stream" (several links, optional playlist name) and "New Playlist"
 //! (title, thumbnail, files by picker or drag & drop) from the Figma dialog frame.
 
+use crate::i18n;
 use crate::player::Player;
 use crate::{store, AppWindow};
 use slint::ComponentHandle;
@@ -27,15 +28,15 @@ pub fn parse_urls(text: &str) -> Result<Vec<String>, String> {
                 && !rest.contains(char::is_whitespace)
         });
         if !ok {
-            return Err(format!(
-                "Line {}: “{l}” is not a stream URL (http, https, rtsp, rtmp, udp, srt…).",
-                i + 1
+            return Err(i18n::tr_fmt(
+                "Line {n}: “{url}” is not a stream URL (http, https, rtsp, rtmp, udp, srt…).",
+                &[("n", &(i + 1)), ("url", &l)],
             ));
         }
         out.push(l.to_string());
     }
     if out.is_empty() {
-        return Err("Enter at least one link.".into());
+        return Err(i18n::tr("Enter at least one link.").into());
     }
     Ok(out)
 }
@@ -136,8 +137,9 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>) {
                             p.open(&path.to_string_lossy());
                         }
                         Err(e) => {
-                            a.global::<crate::Dialogs>()
-                                .set_net_error(format!("Could not save the playlist: {e}").into());
+                            a.global::<crate::Dialogs>().set_net_error(
+                                i18n::tr1("Could not save the playlist: {}", e).into(),
+                            );
                             return;
                         }
                     }
@@ -166,8 +168,8 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>) {
         app.global::<crate::Dialogs>()
             .on_new_playlist_pick_cover(move || {
                 let Some(img) = rfd::FileDialog::new()
-                    .set_title("Playlist thumbnail")
-                    .add_filter("Images", &["jpg", "jpeg", "png", "webp"])
+                    .set_title(i18n::tr("Playlist thumbnail"))
+                    .add_filter(i18n::tr("Images"), &["jpg", "jpeg", "png", "webp"])
                     .pick_file()
                 else {
                     return;
@@ -183,15 +185,15 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>) {
         app.global::<crate::Dialogs>()
             .on_new_playlist_pick_files(move || {
                 let Some(files) = rfd::FileDialog::new()
-                    .set_title("Add files to the playlist")
+                    .set_title(i18n::tr("Add files to the playlist"))
                     .add_filter(
-                        "Media",
+                        i18n::tr("Media"),
                         &[
                             "mkv", "mp4", "webm", "avi", "mov", "m4v", "ts", "mp3", "flac", "ogg",
                             "opus", "m4a", "wav",
                         ],
                     )
-                    .add_filter("All files", &["*"])
+                    .add_filter(i18n::tr("All files"), &["*"])
                     .pick_files()
                 else {
                     return;
@@ -247,7 +249,7 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>) {
                 }
                 if store::playlists().iter().any(|(n, _)| *n == name) {
                     a.global::<crate::Dialogs>().set_new_playlist_error(
-                        format!("A playlist called “{name}” already exists.").into(),
+                        i18n::tr1("A playlist called “{}” already exists.", &name).into(),
                     );
                     return;
                 }
@@ -272,7 +274,7 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>) {
                     }
                     Err(e) => a
                         .global::<crate::Dialogs>()
-                        .set_new_playlist_error(format!("Could not save: {e}").into()),
+                        .set_new_playlist_error(i18n::tr1("Could not save: {}", e).into()),
                 }
             });
     }
@@ -318,7 +320,7 @@ pub fn show_qr(a: &AppWindow, title: &str, text: &str, caption: &str) {
         return;
     };
     let title = if title.trim().is_empty() {
-        "QR code"
+        i18n::tr("QR code")
     } else {
         title.trim()
     };

@@ -50,7 +50,7 @@ pub(crate) fn wire(
             // rfd uses the XDG desktop portal (GTK/KDE/Hyprland portals) on Linux; the
             // async picker keeps the window answering while it is open.
             let (p, weak) = (p.clone(), weak.clone());
-            crate::filepick::media("Open media", false, move |files| {
+            crate::filepick::media(i18n::tr("Open media"), false, move |files| {
                 if let Some(f) = files.first() {
                     p.open(&f.to_string_lossy());
                 }
@@ -79,7 +79,7 @@ pub(crate) fn wire(
             let key = keymap::shown(keymap::Action::Record);
             let msg = if !rec.is_empty() {
                 p.set("stream-record", "");
-                format!("Recording stopped · saved to {rec}")
+                i18n::tr1("Recording stopped · saved to {}", &rec)
             } else {
                 let set = std::path::PathBuf::from(cfg.config().recording.dir.trim());
                 let videos = store::home().join("Videos");
@@ -99,7 +99,10 @@ pub(crate) fn wire(
                     n += 1;
                 };
                 p.set("stream-record", &out.to_string_lossy());
-                format!("Recording to {} · press {key} to stop", out.display())
+                i18n::tr_fmt(
+                    "Recording to {path} · press {key} to stop",
+                    &[("path", &out.display()), ("key", &key)],
+                )
             };
             if let Some(a) = weak.upgrade() {
                 plugins::toast(&a, &msg);
@@ -108,7 +111,7 @@ pub(crate) fn wire(
         let p = player.clone();
         app.global::<crate::Library>().on_open_folder(move || {
             let p = p.clone();
-            crate::filepick::folder("Open folder", move |d| {
+            crate::filepick::folder(i18n::tr("Open folder"), move |d| {
                 let Some(d) = d else { return };
                 open_folder(&p, &d);
             });

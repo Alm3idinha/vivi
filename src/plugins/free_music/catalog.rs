@@ -150,7 +150,18 @@ pub fn lic_match(url: &str, i: usize) -> bool {
     }
 }
 
-/// One line on what the licence allows (detail pane).
+/// Localized licence name for UI display (CC identifiers stay canonical).
+pub fn display_license_name(url: &str) -> String {
+    let n = license_name(url);
+    match n.as_str() {
+        "Public Domain Mark" => i18n::tr("Public Domain Mark").into(),
+        "Public domain" => i18n::tr("Public domain").into(),
+        "Unknown licence" => i18n::tr("Unknown licence").into(),
+        _ => n,
+    }
+}
+
+/// One line on what the licence allows (canonical English for `.licence.txt`).
 pub fn lic_summary(url: &str) -> String {
     match lic(url) {
         None => "Licence unknown: check the source page before reusing.".into(),
@@ -168,6 +179,30 @@ pub fn lic_summary(url: &str) -> String {
                 "remixes must use the same licence"
             } else {
                 "remixes OK"
+            });
+            v.join(" · ")
+        }
+    }
+}
+
+/// Localized one-line licence summary for the detail pane.
+pub fn display_lic_summary(url: &str) -> String {
+    match lic(url) {
+        None => i18n::tr("Licence unknown: check the source page before reusing.").into(),
+        Some(l) if l.pd => i18n::tr("No rights reserved: use it for anything.").into(),
+        Some(l) => {
+            let mut v = vec![i18n::tr("Credit the artist")];
+            v.push(if l.nc {
+                i18n::tr("non-commercial use only")
+            } else {
+                i18n::tr("commercial use OK")
+            });
+            v.push(if l.nd {
+                i18n::tr("no remixes / edits")
+            } else if l.sa {
+                i18n::tr("remixes must use the same licence")
+            } else {
+                i18n::tr("remixes OK")
             });
             v.join(" · ")
         }

@@ -7,6 +7,57 @@
   - **Three Karaoke text styles** (*Stage* keeps the centred scrolling full-stage view; *Classic* shows two lines with word-level wipe and smooth per-line fill fallback for line-synced LRCs; *Neon* adds an audio-reactive glow pulsing with live level and beat data). A new installation (no saved Karaoke style) defaults to *Classic*.
   - **Karaoke backgrounds**: *None* (radial accent stage), *Cover art* (blurred, gently breathing track artwork), or any of the eight **Music Visualizer** modes dimmed behind the lyrics. A new installation (no saved Karaoke background) defaults to *Cover art*.
   - **Per-session pitch shift** (`-12..+12` semitones, tempo unchanged): `-` / `=` (`+`) step by ±1 semitone and `0` resets to `0 st`, plus steppers in the Karaoke header, side panel (*Playback → Lyrics* and *Audio → Synchronization*), and command palette entries. Uses mpv's `rubberband` filter with automatic fallback to FFmpeg's built-in `lavfi` pitch graph on builds without `librubberband`, and resets on track change unless *Keep pitch shift across tracks* is enabled under *Settings → Playback → Karaoke*.
+
+### Fixed
+- **Windows "Open with"** (#139): after installing with `setup.exe`, Vivi did not show up in **Open with** for media files, and when picked manually it was listed as `vivi.exe`. The installer now registers Vivi for its video, audio and playlist formats in **Open with** and in Settings → Apps → Default apps, without changing the current default player, and removes these entries on uninstall. `vivi.exe` also carries Windows version info (`FileDescription` and `ProductName` = `Vivi`), so Windows shows it as **Vivi**; this applies to the portable zip and Scoop too.
+
+## [0.16.10] - 2026-12-23
+
+Highlights: **Vivi no longer stays open on Windows after its window is closed** (#134); on Windows, **files opened from Explorer go to the running Vivi window** (#136); the **Flatpak moves to runtime 26.08 and mpv 0.41.0** with a **fuller metainfo**, and the **AppImage metainfo** works on older appstream (#133); a **subtitle margin error at startup** is fixed.
+
+### Changed
+- **Flatpak runtime 26.08 and mpv 0.41.0** (#133): the Flatpak now builds on `org.freedesktop.Platform` 26.08 with mpv v0.41.0, because mpv 0.40.0 does not build against FFmpeg 8 in 26.08. The Flathub submission manifest gets the same runtime and mpv.
+- **Fuller Flatpak metainfo** (#133): the upstream metainfo adds a contribute link, six captioned screenshots, branding colors and a display requirement. The Flathub metainfo gains the missing 0.16.2 and 0.13.0 release entries.
+
+### Fixed
+- **Vivi staying open on Windows after closing** (#134): after the window was closed, `vivi.exe` could stay in Task Manager, and the installer then reported Vivi as still running. libmpv was shut down too late, during process exit, after Windows had already stopped its threads. Vivi now frees the player while libmpv's threads are still alive, so the process exits cleanly.
+- **Opening files from Explorer on Windows** (#136): opening a video from Explorer started a new Vivi window every time. A new launch now sends its files to the running Vivi window and exits. `VIVI_NEW_WINDOW=1` still opens a separate window. Thanks to @thexjacob.
+- **AppImage on older appstream** (#133): the AppImage's copied metainfo drops the contribute link and branding, which Ubuntu 22.04's appstream 0.15 does not know.
+- **Subtitle margin error at startup**: before the window had a size, Vivi sent `sub-margin-y=51862` to mpv, which rejected it (`Raw(-9)`). Vivi now waits until the window has a height and keeps the margin within 0–600.
+
+## [0.16.9] - 2026-12-20
+
+Highlights: **the purple screen on Windows** fixed (#127, a regression in 0.16.8); the **AppImage shows its name and icon in the Ubuntu dock** (#130); **keyboard shortcuts for playback speed** (`<` / `>`, `Backspace`; #129); **`serde_json` updated** to fix three security advisories.
+
+### Added
+- **Playback speed shortcuts** (#129): `<` slows playback down and `>` speeds it up by the **Speed step** (Settings → Controls → Seeking & Steps; 0.05, 0.1 or 0.25, default 0.05), within 0.25×–4×. `Backspace` resets the speed to 1×. The top-bar speed chip and the side panel update at once. The keys do nothing while no file is loaded. mpv's `[` / `]` stay on the lyrics offset.
+
+### Fixed
+- **Purple screen on Windows** (#127): in 0.16.8 the Windows builds shipped a newer libmpv whose render API defaults to the `gpu-next` renderer. With it, the picture turned purple while a video played and showed a frame only when paused, on any MP4, and sometimes in fullscreen. Vivi now asks libmpv for the stable `gpu` renderer explicitly and falls back cleanly on older libmpv builds that do not know this option. The Windows libmpv download is also pinned to the known-good build `20261111`.
+- **AppImage name and icon in the Ubuntu dock** (#130): launched from an AppImage, Vivi reported the window class `AppRun`, which did not match `StartupWMClass=vivi` in its desktop file, so the dock showed a generic icon without the name. Vivi now sets its app id to `vivi`, so the dock shows its name and icon.
+
+### Security
+- **`serde_json` 1.0.154 → 1.0.157**: fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659. Yanked crates are replaced too: `serde`, `serde_core` and `serde_derive` 1.0.229 → 1.0.230, `pin-project-lite` 0.2.17 → 0.2.19, `owned_ttf_parser` 0.25.1 → 0.25.3 (with `ab_glyph` 0.2.32 → 0.2.33).
+
+## [0.16.8] - 2026-12-14
+
+Highlights: a **pure-black OLED theme** (#123), a **polished first-run onboarding**; **no console window flashes on Windows** (#120, #121); the Auto-tagger's **Open folder** works on Windows and macOS (#122).
+
+### Added
+- **OLED theme** (#123): Settings → Interface → Theme and the first-run theme step offer *OLED*, a pure-black (`#000000`) variant of the dark theme. Elevated surfaces stay a step above black, with visible dividers, so cards, dialogs, menus and sidebars still read. `interface.theme = "oled"`. It applies at once. System stays the default.
+
+### Changed
+- **Onboarding polish** (#125): the first-run theme step shows four theme cards in the order *System*, *Light*, *Dark*, *OLED*; the *System* card gets a split light / dark preview, and *System* is highlighted only when it is the saved choice. Shortcut rows draw each key as its own keycap (`Space` / `K`, `←` / `→`, `↑` / `↓`). The welcome text is shorter, each step fades in, and the dialog has a softer shadow.
+
+### Fixed
+- **No console window flashes on Windows** (#120): when a track starts or library thumbnails are generated, Vivi runs ffmpeg (and, for other features, fpcalc or yt-dlp) in the background. Release builds of Vivi have no console of their own, so each of these console tools briefly opened one, and a Windows Terminal set to reuse windows came to the front over the player. These tools are now started without a console window.
+- **Auto-tagger: "Open folder" works on Windows and macOS**: the button in the Auto-tagger results always ran `xdg-open`, which only exists on Linux. It now uses the same cross-platform opener as the rest of the app (Explorer on Windows, Finder on macOS).
+
+## [0.16.7] - 2026-12-02
+
+Highlights: **library-wide search from Home** (Ctrl+F) with **smarter matching** (ranking, typos, diacritics, UA/EN keyboard layout and transliteration); an **artist / album line** under the player title and **brighter titles**; **new defaults** for clean installs (keep-hover on, Flat bar volume); **no audio on Windows** fixed (#118); the AppImage's AppStream metadata is found.
+
+### Added
 - **Library search from Home** (Ctrl+F): a Search icon in the Home header and **Ctrl+F** open the library-wide search (videos and music) from Home, a folder, or the docked library while a file plays. The field takes the keyboard focus; **Esc** clears and closes it before anything else (then the library). Ctrl+F no longer toggles fullscreen (F still does).
 - **Artist / album line under the player title**: the top bar shows the artist and album (or whatever secondary metadata exists: tags, plugin metadata, stream titles) dimmer under the title. Untagged files and the idle window show the title alone.
 - **Smarter library search**: one matcher for Home, Videos, Music, the docked library and the `search` MCP tool. It ranks the best match first (exact word and word start, then letters in order such as `sntl` → Sintel, then typos) and forgives typing mistakes: one wrong, missing, extra or swapped letter in words of 4-7 letters, two in longer words. Case and diacritics are ignored (`cafe` finds *Café*, `елка` finds *Ёлка*; `й`, `ї`, `ґ` fold to `и`, `і`, `г`). A Ukrainian or English query is also tried as typed on the other keyboard layout (`ghbdsn` finds *Привіт*; ЙЦУКЕН ↔ QWERTY including `і ї є ґ`) and transliterated (`сінтел` ↔ `sintel`), ranked below direct matches. Typing waits about 0.1 s after the last key; the library index is rebuilt once on first start (a few seconds for 100k files).
@@ -552,7 +603,7 @@ Milestone M8 (v0.8): Figma fidelity. Each part has a side-by-side Figma vs Vivi 
 - `Player::cmd` quoted arguments with mpv's `%len%` syntax, which `mpv_command_string` does not understand. Adding a subtitle or audio file from the menu failed. Arguments are now double-quoted with escapes.
 
 ### Changed
-- **Menus** (#34): the main menu, its submenus and the library context menus (file, folder, playlist, group) now match the Figma frames, including sizes, icons, shortcut hints and checked rows. New entries: Stop (`S`), Record, Hide UI (`Ctrl+\`), Open Folder, Mark as Watched, Show in File Explorer, Go to Source, Add Subtitle/Audio Tracks, Add to Playlist, Properties & Metadata, and Clear Progress.
+- **Menus** (#34): the main menu, its submenus and the library context menus (file, folder, playlist, group) now match the Figma frames, including sizes, icons, shortcut hints and checked rows. New entries: Stop (`S`), Record, Hide UI (`Ctrl+`), Open Folder, Mark as Watched, Show in File Explorer, Go to Source, Add Subtitle/Audio Tracks, Add to Playlist, Properties & Metadata, and Clear Progress.
 - **Sort, view and dropdowns** (#35): the sort and view menus follow Figma, with the active sort shown as checked and a new "Largest First" sort. The library can sort by unwatched or watched. Settings uses the new Figma dropdown in place of ComboBox.
 - **Library sidebar** (#36): it was rebuilt with a 50 px icon rail (Home, Videos, Songs, Streaming, Playlists, Recent, Add), back and forward history, a breadcrumb that collapses to "…" when long, an item count, and sort, view and search buttons. The Home screen shows these sections: Continue Watching, Listen Again, Frequently Visited Folders and Playlists, Frequently Listened Artists, Favorites, Recently Added and Recently Played. During playback the sidebar stays docked on the left. The Music root, Network (with recent stream URLs) and Recent views were added.
 - **Cone volume control** (#37): the outline and gradient fill now match the Figma states.

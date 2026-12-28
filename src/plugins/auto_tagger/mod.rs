@@ -40,6 +40,7 @@
 
 use super::web;
 use super::{contrib, Ctx, Manifest, Plugin, SettingSpec};
+use crate::i18n;
 use crate::Item;
 use lofty::config::WriteOptions;
 use lofty::picture::{MimeType, Picture, PictureType};
@@ -184,35 +185,57 @@ impl AutoTagger {
         }
     }
 
+    fn sync_secondary(a: &crate::AppWindow, busy: bool, selected: i32, results_len: usize) {
+        a.global::<crate::MusicDialogState>()
+            .set_secondary_enabled(!busy && selected >= 0 && results_len > 0);
+    }
+
     fn ui(cx: &Ctx, status: &str, busy: bool) {
-        cx.app
-            .global::<crate::MusicDialogState>()
-            .set_status(status.into());
-        cx.app.global::<crate::MusicDialogState>().set_busy(busy);
+        use slint::Model;
+        let st = cx.app.global::<crate::MusicDialogState>();
+        st.set_status(status.into());
+        st.set_busy(busy);
+        Self::sync_secondary(
+            cx.app,
+            busy,
+            st.get_selected(),
+            st.get_results().row_count(),
+        );
     }
 
     fn open(&mut self, cx: &Ctx, target: String) {
         let a = cx.app;
-        a.global::<crate::MusicDialogState>().set_owner(ID.into());
-        a.global::<crate::MusicDialogState>()
-            .set_caps(crate::MdCaps::default());
-        a.global::<crate::MusicDialogState>()
-            .set_title("Auto-tagger".into());
-        a.global::<crate::MusicDialogState>()
-            .set_placeholder("File or folder to tag".into());
-        a.global::<crate::MusicDialogState>()
-            .set_search_label("Identify".into());
-        a.global::<crate::MusicDialogState>()
-            .set_primary("Review changes…".into());
-        a.global::<crate::MusicDialogState>()
-            .set_secondary("Review all files…".into());
-        a.global::<crate::MusicDialogState>()
-            .set_sources(ModelRc::new(VecModel::from(
-                Vec::<slint::SharedString>::new(),
-            )));
-        a.global::<crate::MusicDialogState>()
-            .set_query(target.into());
-        a.global::<crate::MusicDialogState>().set_detail("".into());
+        let st = a.global::<crate::MusicDialogState>();
+        st.set_owner(ID.into());
+        st.set_caps(crate::MdCaps::default());
+        st.set_title(i18n::tr("Auto-tagger").into());
+        st.set_placeholder(i18n::tr("File or folder to tag").into());
+        st.set_search_label(i18n::tr("Identify").into());
+        st.set_primary(i18n::tr("Review changes…").into());
+        st.set_secondary(i18n::tr("Review all files…").into());
+        st.set_secondary_enabled(false);
+        st.set_actions(ModelRc::new(VecModel::from(
+            Vec::<slint::SharedString>::new(),
+        )));
+        st.set_action_ids(ModelRc::new(VecModel::from(
+            Vec::<slint::SharedString>::new(),
+        )));
+        st.set_copy_action_id("".into());
+        st.set_sources(ModelRc::new(VecModel::from(
+            Vec::<slint::SharedString>::new(),
+        )));
+        st.set_source_labels(ModelRc::new(VecModel::from(
+            Vec::<slint::SharedString>::new(),
+        )));
+        st.set_chips(ModelRc::new(VecModel::from(
+            Vec::<slint::SharedString>::new(),
+        )));
+        st.set_chip_labels(ModelRc::new(VecModel::from(
+            Vec::<slint::SharedString>::new(),
+        )));
+        st.set_filters(ModelRc::new(VecModel::from(Vec::<crate::MdFilter>::new())));
+        st.set_query(target.into());
+        st.set_detail("".into());
         crate::streams::open_dialog(a);
         self.rows.clear();
         self.show_rows(cx, None);
@@ -246,7 +269,7 @@ impl AutoTagger {
                         } else {
                             format!(" ({})", &t.date[..t.date.len().min(4)])
                         },
-                        r.cand.source,
+                        display_source_name(r.cand.source),
                         r.cand.score
                     )
                     .into(),
@@ -254,9 +277,15 @@ impl AutoTagger {
                 }
             })
             .collect();
-        cx.app
-            .global::<crate::MusicDialogState>()
-            .set_results(ModelRc::new(VecModel::from(items)));
+        let st = cx.app.global::<crate::MusicDialogState>();
+        let len = items.len();
+        st.set_results(ModelRc::new(VecModel::from(items)));
+        Self::sync_secondary(
+            cx.app,
+            st.get_busy(),
+            selected.map_or_else(|| st.get_selected(), |i| i as i32),
+            len,
+        );
     }
 
     fn detail(&self, i: usize) -> String {
@@ -266,19 +295,22 @@ impl AutoTagger {
         let d = diff(&r.old, &r.cand.tags);
         let mut s = format!("{}\n\n", r.path.display());
         if d.is_empty() {
-            s += "Tags already match.\n";
+            s += i18n::tr("Tags already match.");
+            s += "\n";
         }
         for (f, o, n) in d {
             let o = if o.is_empty() { "—".to_string() } else { o };
-            s += &format!("{f}:  {o}  →  {n}\n");
+            s += &format!("{}:  {o}  →  {n}\n", display_field_name(f));
         }
         if let Some(n) = &r.rename {
             s += &format!(
-                "File name:  {}  →  {n}\n",
+                "{}:  {}  →  {n}\n",
+                i18n::tr("File name"),
                 r.path.file_name().unwrap_or_default().to_string_lossy()
             );
         }
-        s += "Cover:  front cover from the Cover Art Archive, if there is one\n";
+        s += i18n::tr("Cover:  front cover from the Cover Art Archive, if there is one");
+        s += "\n";
         s
     }
 
@@ -300,12 +332,15 @@ impl AutoTagger {
                             (o, n)
                         };
                         TagField {
-                            name: name.into(),
+                            name: display_field_name(name).into_owned().into(),
                             changed,
                             old: o.into(),
                             new: n.into(),
                             checked: *on,
-                            source: super::tagsources::source_of(&r.cand, name).into(),
+                            source: display_source_name(super::tagsources::source_of(
+                                &r.cand, name,
+                            ))
+                            .into(),
                             alts: r.alts_of(j) as i32,
                         }
                     })
@@ -313,7 +348,7 @@ impl AutoTagger {
                 // Rename proposal: the row after the tag fields.
                 if let Some(n) = &r.rename {
                     fields.push(TagField {
-                        name: "File name".into(),
+                        name: i18n::tr("File name").into(),
                         changed: true,
                         old: r
                             .path
@@ -324,7 +359,7 @@ impl AutoTagger {
                             .into(),
                         new: n.as_str().into(),
                         checked: r.rename_on,
-                        source: "Your pattern".into(),
+                        source: i18n::tr("Your pattern").into(),
                         alts: 0,
                     });
                 }
@@ -350,7 +385,7 @@ impl AutoTagger {
                         if r.cand.source.starts_with("AcoustID") {
                             "AcoustID + MusicBrainz"
                         } else {
-                            "MusicBrainz search"
+                            i18n::tr("MusicBrainz search")
                         },
                         r.cand.confidence()
                     )
@@ -378,10 +413,13 @@ impl AutoTagger {
         let on: Vec<&Review> = self.reviews.iter().filter(|r| r.on).collect();
         let n: usize = on.iter().map(|r| r.changes()).sum();
         cx.app.global::<crate::TagReview>().set_status(
-            format!(
-                "{} of {} files selected · {n} changes · ⇄ switches to another source's value · 🔍 enlarges a cover",
-                on.len(),
-                self.reviews.len()
+            i18n::tr_fmt(
+                "{selected} of {total} files selected · {changes} changes · ⇄ switches to another source's value · 🔍 enlarges a cover",
+                &[
+                    ("selected", &on.len()),
+                    ("total", &self.reviews.len()),
+                    ("changes", &n),
+                ],
             )
             .into(),
         );
@@ -404,7 +442,7 @@ impl AutoTagger {
             })
             .collect();
         if picks.is_empty() {
-            Self::ui(cx, "Select a match first", false);
+            Self::ui(cx, i18n::tr("Select a match first"), false);
             return;
         }
         let embed = cx.flag("cover");
@@ -432,33 +470,36 @@ impl AutoTagger {
         if !opts.discogs_token.is_empty() {
             asked.push("Discogs");
         }
-        let asked = format!(
-            "Sources: {}{}",
-            asked.join(", "),
-            if opts.lyrics {
-                " · lyrics: LRCLIB"
-            } else {
-                " · lyrics embedding off"
-            }
-        );
+        let asked = if opts.lyrics {
+            i18n::tr1("Sources: {} · lyrics: LRCLIB", asked.join(", "))
+        } else {
+            i18n::tr1("Sources: {} · lyrics embedding off", asked.join(", "))
+        };
         let (tx, rx) = channel();
         self.rx = Some(rx);
-        Self::ui(cx, "Asking more sources and fetching cover art…", true);
+        Self::ui(
+            cx,
+            i18n::tr("Asking more sources and fetching cover art…"),
+            true,
+        );
         std::thread::spawn(move || {
             let total = picks.len();
             let v = picks
                 .into_iter()
                 .enumerate()
                 .map(|(i, (mut r, others))| {
-                    let _ = tx.send(Msg::Status(format!(
-                        "Deezer / iTunes / Last.fm / Discogs / lyrics {}/{total}…",
-                        i + 1
+                    let _ = tx.send(Msg::Status(i18n::tr_fmt(
+                        "Deezer / iTunes / Last.fm / Discogs / lyrics {i}/{total}…",
+                        &[("i", &(i + 1)), ("total", &total)],
                     )));
                     let dur = read_tags(&r.path).map(|(_, d)| d).unwrap_or(0.0);
                     for n in super::tagsources::enrich(&mut r.cand, &opts, dur) {
                         eprintln!("vivi: tagger source: {n}");
                     }
-                    let _ = tx.send(Msg::Status(format!("Fetching covers {}/{total}…", i + 1)));
+                    let _ = tx.send(Msg::Status(i18n::tr_fmt(
+                        "Fetching covers {i}/{total}…",
+                        &[("i", &(i + 1)), ("total", &total)],
+                    )));
                     let covers = cover_candidates(&r.cand, &others, 6);
                     let mut rv =
                         Review::new(r.path, r.old, r.cand, covers, embed).with_rename(r.rename);
@@ -479,7 +520,7 @@ impl AutoTagger {
         if !self.reviews.iter().any(|r| r.on && r.changes() > 0) {
             cx.app
                 .global::<crate::TagReview>()
-                .set_status("Nothing selected to change".into());
+                .set_status(i18n::tr("Nothing selected to change").into());
             return;
         }
         let all = self.reviews.clone();
@@ -493,7 +534,7 @@ impl AutoTagger {
         cx.app.global::<crate::TagReview>().set_busy(true);
         cx.app
             .global::<crate::TagReview>()
-            .set_status("Writing tags…".into());
+            .set_status(i18n::tr("Writing tags…").into());
         let dir = session.clone();
         self.session = Some((session, Vec::new()));
         std::thread::spawn(move || {
@@ -502,7 +543,10 @@ impl AutoTagger {
                 .iter()
                 .enumerate()
                 .map(|(i, r)| {
-                    let _ = tx.send(Msg::Status(format!("Writing tags {}/{total}…", i + 1)));
+                    let _ = tx.send(Msg::Status(i18n::tr_fmt(
+                        "Writing tags {i}/{total}…",
+                        &[("i", &(i + 1)), ("total", &total)],
+                    )));
                     apply_one(r, &backup_dir(), &dir)
                 })
                 .collect();
@@ -515,26 +559,26 @@ impl AutoTagger {
         use crate::TagResult;
         let (tagged, renamed, skipped, failed) = result_counts(&self.results);
         let undone = self.results.iter().filter(|r| r.status == "undone").count();
-        let plural = |n: usize, w: &str| format!("{n} {w}{}", if n == 1 { "" } else { "s" });
         let head = if tagged == 0 && undone > 0 {
-            "Changes undone".to_string()
+            i18n::tr("Changes undone").to_string()
         } else if tagged == 0 {
-            "Nothing was written".to_string()
+            i18n::tr("Nothing was written").to_string()
         } else {
-            format!("{} tagged", plural(tagged, "file"))
+            let files = i18n::tr_n("{n} file", "{n} files", tagged as u64);
+            i18n::tr1("{} tagged", files)
         };
         let mut sub = Vec::new();
         if renamed > 0 {
-            sub.push(format!("{renamed} renamed"));
+            sub.push(i18n::tr1("{} renamed", renamed));
         }
         if skipped > 0 {
-            sub.push(format!("{skipped} skipped"));
+            sub.push(i18n::tr1("{} skipped", skipped));
         }
         if failed > 0 {
-            sub.push(format!("{failed} failed"));
+            sub.push(i18n::tr1("{} failed", failed));
         }
         if undone > 0 {
-            sub.push(format!("{undone} undone"));
+            sub.push(i18n::tr1("{} undone", undone));
         }
         cx.app
             .global::<crate::TagReview>()
@@ -580,24 +624,24 @@ impl AutoTagger {
     /// Restore one file of the last apply (name first, then tags and cover).
     fn undo_one(&mut self, i: usize) -> Result<(), String> {
         let Some((dir, _)) = &self.session else {
-            return Err("Nothing to undo".into());
+            return Err(i18n::tr("Nothing to undo").into());
         };
         let Some(r) = self.results.get_mut(i) else {
-            return Err("No such file".into());
+            return Err(i18n::tr("No such file").into());
         };
         if !r.written || r.status == "undone" {
             return Ok(());
         }
         if r.path != r.orig {
             if r.orig.exists() {
-                return Err(format!("{} exists again", r.orig.display()));
+                return Err(i18n::tr1("{} exists again", r.orig.display()));
             }
             std::fs::rename(&r.path, &r.orig).map_err(|e| e.to_string())?;
             r.path = r.orig.clone();
         }
         restore(dir, &r.orig)?;
         r.status = "undone";
-        r.detail = "Previous tags, cover and name restored".into();
+        r.detail = i18n::tr("Previous tags, cover and name restored").into();
         Ok(())
     }
 
@@ -620,9 +664,9 @@ impl AutoTagger {
             }
         }
         let s = if errs.is_empty() {
-            "Previous tags, covers and file names restored".to_string()
+            i18n::tr("Previous tags, covers and file names restored").to_string()
         } else {
-            format!("Undo failed: {}", errs.join("; "))
+            i18n::tr1("Undo failed: {}", errs.join("; "))
         };
         self.render_summary(cx);
         cx.app
@@ -650,33 +694,44 @@ impl AutoTagger {
         self.cancel = Arc::new(AtomicBool::new(false));
         let a = cx.app;
         a.global::<crate::Overlays>().set_settings_open(false);
-        a.global::<crate::MusicDialogState>().set_owner(ID.into());
-        a.global::<crate::MusicDialogState>()
-            .set_caps(crate::MdCaps::default());
-        a.global::<crate::MusicDialogState>()
-            .set_title("Auto-tagger".into());
-        a.global::<crate::MusicDialogState>()
-            .set_placeholder("File or folder to tag".into());
-        a.global::<crate::MusicDialogState>()
-            .set_search_label("Identify".into());
-        a.global::<crate::MusicDialogState>()
-            .set_primary("Review changes…".into());
-        a.global::<crate::MusicDialogState>()
-            .set_secondary("Review all files…".into());
-        a.global::<crate::MusicDialogState>()
-            .set_sources(ModelRc::new(VecModel::from(
-                Vec::<slint::SharedString>::new(),
-            )));
-        a.global::<crate::MusicDialogState>()
-            .set_query(path.as_str().into());
-        a.global::<crate::MusicDialogState>().set_detail("".into());
+        let st = a.global::<crate::MusicDialogState>();
+        st.set_owner(ID.into());
+        st.set_caps(crate::MdCaps::default());
+        st.set_title(i18n::tr("Auto-tagger").into());
+        st.set_placeholder(i18n::tr("File or folder to tag").into());
+        st.set_search_label(i18n::tr("Identify").into());
+        st.set_primary(i18n::tr("Review changes…").into());
+        st.set_secondary(i18n::tr("Review all files…").into());
+        st.set_secondary_enabled(false);
+        st.set_actions(ModelRc::new(VecModel::from(
+            Vec::<slint::SharedString>::new(),
+        )));
+        st.set_action_ids(ModelRc::new(VecModel::from(
+            Vec::<slint::SharedString>::new(),
+        )));
+        st.set_copy_action_id("".into());
+        st.set_sources(ModelRc::new(VecModel::from(
+            Vec::<slint::SharedString>::new(),
+        )));
+        st.set_source_labels(ModelRc::new(VecModel::from(
+            Vec::<slint::SharedString>::new(),
+        )));
+        st.set_chips(ModelRc::new(VecModel::from(
+            Vec::<slint::SharedString>::new(),
+        )));
+        st.set_chip_labels(ModelRc::new(VecModel::from(
+            Vec::<slint::SharedString>::new(),
+        )));
+        st.set_filters(ModelRc::new(VecModel::from(Vec::<crate::MdFilter>::new())));
+        st.set_query(path.as_str().into());
+        st.set_detail("".into());
         crate::streams::open_dialog(a);
         self.batch = false;
         self.rows.clear();
         self.show_rows(cx, None);
         Self::ui(
             cx,
-            "AcoustID match from the plugin: looking up MusicBrainz…",
+            i18n::tr("AcoustID match from the plugin: looking up MusicBrainz…"),
             true,
         );
         let (tx, rx) = channel();
@@ -684,9 +739,12 @@ impl AutoTagger {
         std::thread::spawn(move || {
             let m = match external_rows(&target, &ids, &pattern) {
                 Ok(rows) if rows.is_empty() => {
-                    Msg::Done("AcoustID: no match for the fingerprint".into())
+                    Msg::Done(i18n::tr("AcoustID: no match for the fingerprint").into())
                 }
-                Ok(rows) => Msg::Rows(rows, "Fingerprinted by the AcoustID plugin".into()),
+                Ok(rows) => Msg::Rows(
+                    rows,
+                    i18n::tr("Fingerprinted by the AcoustID plugin").into(),
+                ),
                 Err(e) => Msg::Done(e),
             };
             let _ = tx.send(m);
@@ -761,7 +819,7 @@ impl AutoTagger {
         );
         if key.trim().is_empty() {
             if !std::mem::replace(&mut self.auto.warned, true) {
-                cx.toast("Auto-tagger: identifying untagged songs needs an AcoustID key (Extensions → Auto-tagger)");
+                cx.toast(i18n::tr("Auto-tagger: identifying untagged songs needs an AcoustID key (Extensions → Auto-tagger)"));
             }
             return;
         }
@@ -779,8 +837,11 @@ impl AutoTagger {
     fn auto_show(&mut self, cx: &Ctx, path: &str, m: Match) {
         crate::plugins::host::media_meta(ID, now_playing_meta(path, &m));
         Self::set_title(cx, &m);
-        let msg = format!("Identified: {} ({}%)", display_title(&m), m.score);
-        toast_with_action(cx.app, &msg, "Review tags", REVIEW_ACTION, 10.0);
+        let msg = i18n::tr_fmt(
+            "Identified: {title} ({score}%)",
+            &[("title", &display_title(&m)), ("score", &m.score)],
+        );
+        toast_with_action(cx.app, &msg, i18n::tr("Review tags"), REVIEW_ACTION, 10.0);
         if self.auto.shown.len() >= cache::CACHE_MAX {
             self.auto.shown.clear();
         }
@@ -837,15 +898,15 @@ impl AutoTagger {
             .set_detail("".into());
         self.batch = target.is_dir();
         if self.batch {
-            Self::ui(cx, "Scanning folder…", true);
+            Self::ui(cx, i18n::tr("Scanning folder…"), true);
             std::thread::spawn(move || batch(&target, &key, &pattern, &cancel, &tx));
         } else if target.is_file() {
             Self::ui(
                 cx,
                 if key.trim().is_empty() {
-                    "Searching MusicBrainz…"
+                    i18n::tr("Searching MusicBrainz…")
                 } else {
-                    "Fingerprinting and looking up AcoustID…"
+                    i18n::tr("Fingerprinting and looking up AcoustID…")
                 },
                 true,
             );
@@ -870,7 +931,7 @@ impl AutoTagger {
                 let _ = tx.send(m);
             });
         } else {
-            Self::ui(cx, "Choose an audio file or a folder", false);
+            Self::ui(cx, i18n::tr("Choose an audio file or a folder"), false);
             self.rx = None;
         }
     }

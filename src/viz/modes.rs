@@ -47,7 +47,12 @@ pub enum SpectrumStyle {
 }
 
 impl SpectrumStyle {
-    pub const NAMES: [&'static str; 4] = ["Bars", "LED", "Mountain", "Dots"];
+    pub const NAMES: [&'static str; 4] = [
+        crate::i18n::tr_mark("Bars"),
+        crate::i18n::tr_mark("LED"),
+        crate::i18n::tr_mark("Mountain"),
+        crate::i18n::tr_mark("Dots"),
+    ];
     pub fn name(self) -> &'static str {
         Self::NAMES[self as usize]
     }
@@ -71,7 +76,8 @@ pub enum RadialStyle {
 }
 
 impl RadialStyle {
-    pub const NAMES: [&'static str; 2] = ["Rays", "Cover"];
+    pub const NAMES: [&'static str; 2] =
+        [crate::i18n::tr_mark("Rays"), crate::i18n::tr_mark("Cover")];
     pub fn name(self) -> &'static str {
         Self::NAMES[self as usize]
     }
@@ -322,7 +328,7 @@ struct Spectrometer {
 }
 impl Visual for Spectrometer {
     fn name(&self) -> &'static str {
-        "Spectrometer"
+        crate::i18n::tr_mark("Spectrometer")
     }
     fn draw(&mut self, c: &mut Canvas, f: &Features, p: &Palette, o: &Opts) {
         self.acc += o.scroll * c.k;
@@ -372,7 +378,7 @@ impl Visual for Spectrometer {
 struct Scope;
 impl Visual for Scope {
     fn name(&self) -> &'static str {
-        "Scope"
+        crate::i18n::tr_mark("Scope")
     }
     fn draw(&mut self, c: &mut Canvas, f: &Features, p: &Palette, _o: &Opts) {
         c.fade(p.bg, 0.5);
@@ -424,7 +430,7 @@ struct Spectrum {
 }
 impl Visual for Spectrum {
     fn name(&self) -> &'static str {
-        "Spectrum"
+        crate::i18n::tr_mark("Spectrum")
     }
     fn draw(&mut self, c: &mut Canvas, f: &Features, p: &Palette, o: &Opts) {
         match o.spectrum {
@@ -497,7 +503,7 @@ struct Envelope {
 }
 impl Visual for Envelope {
     fn name(&self) -> &'static str {
-        "Envelope"
+        crate::i18n::tr_mark("Envelope")
     }
     fn draw(&mut self, c: &mut Canvas, f: &Features, p: &Palette, _o: &Opts) {
         c.clear(p.bg);
@@ -572,7 +578,7 @@ fn radial_core(f: &Features) -> f32 {
 struct Radial;
 impl Visual for Radial {
     fn name(&self) -> &'static str {
-        "Radial"
+        crate::i18n::tr_mark("Radial")
     }
     fn shows_cover(&self) -> bool {
         true
@@ -664,7 +670,7 @@ impl Particles {
 }
 impl Visual for Particles {
     fn name(&self) -> &'static str {
-        "Particles"
+        crate::i18n::tr_mark("Particles")
     }
     fn draw(&mut self, c: &mut Canvas, f: &Features, p: &Palette, _o: &Opts) {
         c.fade(p.bg, 0.22);
@@ -728,7 +734,7 @@ impl Visual for Particles {
 struct Pitch;
 impl Visual for Pitch {
     fn name(&self) -> &'static str {
-        "Pitch"
+        crate::i18n::tr_mark("Pitch")
     }
     fn draw(&mut self, c: &mut Canvas, f: &Features, p: &Palette, _o: &Opts) {
         let tint = pitch_color(p, f.pitch, 1.0);
@@ -953,7 +959,7 @@ struct Vu {
 }
 impl Visual for Vu {
     fn name(&self) -> &'static str {
-        "VU Meter"
+        crate::i18n::tr_mark("VU Meter")
     }
     fn draw(&mut self, c: &mut Canvas, f: &Features, p: &Palette, _o: &Opts) {
         c.clear(p.bg);

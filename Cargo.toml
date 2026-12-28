@@ -1,6 +1,6 @@
 [package]
 name = "vivi"
-version = "0.16.6"
+version = "0.16.10"
 edition = "2021"
 description = "Fast, lightweight media player inspired by Juxtopposed's VLC redesign"
 license = "MIT"
@@ -31,6 +31,10 @@ qrcode = { version = "0.14", default-features = false }
 # WebP: YouTube and other sites serve thumbnails / covers as WebP (image-webp is already
 # linked through resvg).
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+# OS locale detection and PO parsing (both are already in Cargo.lock via Slint;
+# rspolib in [dependencies] supports #[cfg(test)] for src/i18n_po.rs and src/bin/vivi-i18n/).
+sys-locale = "0.3"
+rspolib = "0.1"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # setpriority for the Auto-tagger's background fingerprint (already in the tree via mpv/zbus deps).
@@ -39,6 +43,8 @@ zbus = { version = "5", default-features = false, features = ["blocking-api", "a
 
 [build-dependencies]
 slint-build = "1.8"
+# Already in Cargo.lock via Slint; compiles locales/*/LC_MESSAGES/vivi.po into static tables.
+rspolib = "0.1"
 
 [target.'cfg(windows)'.build-dependencies]
 embed-resource = "3"

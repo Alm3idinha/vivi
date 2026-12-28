@@ -66,7 +66,7 @@ export component VolumeBar inherits Rectangle {
     }
     TouchArea {
         mouse-cursor: pointer;
-        accessible-role: slider; accessible-label: "Volume"; accessible-value: round(root.value) + "%";
+        accessible-role: slider; accessible-label: @tr("Volume"); accessible-value: round(root.value) + "%";
         accessible-value-minimum: 0; accessible-value-maximum: root.maximum; accessible-value-step: 5;
         accessible-action-increment => { root.changed(min(root.maximum, root.value + 5)); }
         accessible-action-decrement => { root.changed(max(0, root.value - 5)); }
@@ -96,7 +96,7 @@ export component VolumeTouch inherits TouchArea {
     property <float> start;
     property <bool> dragged;
     mouse-cursor: root.relative ? ew-resize : pointer;
-    accessible-role: slider; accessible-label: "Volume"; accessible-value: round(root.value) + "%";
+    accessible-role: slider; accessible-label: @tr("Volume"); accessible-value: round(root.value) + "%";
     accessible-value-minimum: 0; accessible-value-maximum: root.maximum; accessible-value-step: 5;
     accessible-action-increment => { root.changed(min(root.maximum, root.value + 5)); }
     accessible-action-decrement => { root.changed(max(0, root.value - 5)); }

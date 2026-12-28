@@ -31,11 +31,16 @@ export global MusicDialogState {
     in-out property <string> primary;
     in-out property <string> secondary;
     in-out property <[string]> sources;
+    in-out property <[string]> source-labels;
     in-out property <string> source;
     in-out property <string> query;
     in-out property <[string]> chips;
+    in-out property <[string]> chip-labels;
     in-out property <string> chip;
     in-out property <[string]> actions;
+    in-out property <[string]> action-ids;
+    in-out property <string> copy-action-id;
+    in-out property <bool> secondary-enabled: true;
     in-out property <[FmRow]> tracks;
     in-out property <[MdFilter]> filters;
     in-out property <string> copy;

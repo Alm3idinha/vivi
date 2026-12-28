@@ -27,6 +27,7 @@
 use super::lrclib::{self, cached_miss, non_empty, rank, read_cache, write_cache};
 pub use super::lrclib::{Fetched, LrclibItem, Track};
 use super::{contrib, Ctx, Manifest, Plugin, SettingSpec};
+use crate::i18n;
 use slint::ComponentHandle;
 use slint::{ModelRc, SharedString, VecModel};
 use std::collections::HashMap;
@@ -378,27 +379,41 @@ impl Lyrics {
             None => crate::LyricsState::Missing,
         };
         cx.app.global::<crate::Lyrics>().set_state(state);
-        let src = match &self.current {
-            Some(c) => format!(
-                "{} · {}",
-                c.source.label(),
-                if !c.synced() {
-                    "plain"
+        let (src, src_en) = match &self.current {
+            Some(c) => {
+                let (kind, kind_en) = if !c.synced() {
+                    (i18n::tr("plain"), "plain")
                 } else if self.lrc.as_ref().is_some_and(|l| l.has_words()) {
-                    "word-synced"
+                    (i18n::tr("word-synced"), "word-synced")
                 } else {
-                    "synced"
-                }
-            ),
+                    (i18n::tr("synced"), "synced")
+                };
+                (
+                    i18n::tr_fmt(
+                        "{source} · {kind}",
+                        &[("source", &c.source.display_label()), ("kind", &kind)],
+                    ),
+                    format!("{} · {kind_en}", c.source.label()),
+                )
+            }
             None if self.task.is_running()
                 || self.radio.as_ref().is_some_and(|r| r.task.is_running()) =>
             {
-                "Searching LRCLIB…".into()
+                (
+                    i18n::tr("Searching LRCLIB…").into(),
+                    "Searching LRCLIB…".into(),
+                )
             }
-            None if self.instrumental => "Instrumental · LRCLIB".into(),
-            None => "No lyrics found".into(),
+            None if self.instrumental => (
+                i18n::tr("Instrumental · LRCLIB").into(),
+                "Instrumental · LRCLIB".into(),
+            ),
+            None => (i18n::tr("No lyrics found").into(), "No lyrics found".into()),
         };
         cx.app.global::<crate::Lyrics>().set_source(src.into());
+        cx.app
+            .global::<crate::Lyrics>()
+            .set_source_en(src_en.into());
         cx.app.global::<crate::Lyrics>().set_manual(
             self.current
                 .as_ref()
@@ -483,7 +498,7 @@ impl Lyrics {
         cx.app.global::<crate::Overlays>().set_karaoke_open(karaoke);
         karaoke_changed(cx.app);
         if toast {
-            cx.toast(&format!("Lyrics: {mode}"));
+            cx.toast(&i18n::tr1("Lyrics: {}", i18n::tr_dyn(mode)));
         }
     }
 
@@ -651,16 +666,18 @@ impl Lyrics {
 
     fn set_offset(&mut self, cx: &Ctx, o: f64) {
         if self.lrc.is_none() {
-            cx.toast("No lyrics to shift for this track");
+            cx.toast(i18n::tr("No lyrics to shift for this track"));
             return;
         }
         if self.radio.is_none() && self.plain() {
-            cx.toast("Plain lyrics have no timing to shift");
+            cx.toast(i18n::tr("Plain lyrics have no timing to shift"));
             return;
         }
         if self.radio.is_some() && !self.anchor.synced() {
             if self.live {
-                cx.toast("Click the line being sung to sync the lyrics first");
+                cx.toast(i18n::tr(
+                    "Click the line being sung to sync the lyrics first",
+                ));
             }
             return;
         }
@@ -672,7 +689,7 @@ impl Lyrics {
         self.update_info(cx);
         self.index = None; // re-sync on the next tick
         self.word_line = None;
-        cx.toast(&format!("Lyrics offset {}", offset_label(self.offset)));
+        cx.toast(&i18n::tr1("Lyrics offset {}", offset_label(self.offset)));
     }
 
     /// Text to save: the shown lyrics with the user offset baked in.
@@ -683,7 +700,7 @@ impl Lyrics {
 
     fn save_lrc(&mut self, cx: &Ctx, auto: bool) {
         let (Some(p), Some(text)) = (cx.local_path(), self.save_text()) else {
-            cx.toast("No lyrics to save");
+            cx.toast(i18n::tr("No lyrics to save"));
             return;
         };
         let out = p.with_extension("lrc");
@@ -697,15 +714,15 @@ impl Lyrics {
             Ok(()) => {
                 let name = out.file_name().unwrap_or_default().to_string_lossy();
                 self.baked(cx);
-                cx.toast(&format!("Saved {name}"));
+                cx.toast(&i18n::tr1("Saved {}", name));
             }
-            Err(e) => cx.toast(&format!("Could not save lyrics: {e}")),
+            Err(e) => cx.toast(&i18n::tr1("Could not save lyrics: {}", e)),
         }
     }
 
     fn embed(&mut self, cx: &Ctx, _auto: bool) {
         let (Some(p), Some(text)) = (cx.local_path(), self.save_text()) else {
-            cx.toast("No lyrics to embed");
+            cx.toast(i18n::tr("No lyrics to embed"));
             return;
         };
         let _ = super::auto_tagger::backup(&super::auto_tagger::backup_dir(), &p);
@@ -716,9 +733,9 @@ impl Lyrics {
         match super::auto_tagger::write_tags(&p, &tags, None) {
             Ok(()) => {
                 self.baked(cx);
-                cx.toast("Lyrics embedded in the file's tags");
+                cx.toast(i18n::tr("Lyrics embedded in the file's tags"));
             }
-            Err(e) => cx.toast(&format!("Could not embed lyrics: {e}")),
+            Err(e) => cx.toast(&i18n::tr1("Could not embed lyrics: {}", e)),
         }
     }
 
@@ -772,7 +789,7 @@ impl Lyrics {
         } else {
             cx.app
                 .global::<crate::Lyrics>()
-                .set_search_status("Enter an artist and a title.".into());
+                .set_search_status(i18n::tr("Enter an artist and a title.").into());
         }
     }
 
@@ -792,7 +809,7 @@ impl Lyrics {
         if title.is_empty() {
             cx.app
                 .global::<crate::Lyrics>()
-                .set_search_status("Enter a title.".into());
+                .set_search_status(i18n::tr("Enter a title.").into());
             return;
         }
         cx.app.global::<crate::Lyrics>().set_search_busy(true);
@@ -802,7 +819,7 @@ impl Lyrics {
             .set_search_preview("".into());
         cx.app
             .global::<crate::Lyrics>()
-            .set_search_status("Searching LRCLIB…".into());
+            .set_search_status(i18n::tr("Searching LRCLIB…").into());
         self.search.task = crate::util::Task::spawn(move || lrclib::search(&artist, &title));
     }
 
@@ -858,9 +875,13 @@ impl Lyrics {
                 self.search.results = items;
                 cx.app.global::<crate::Lyrics>().set_search_status(
                     match n {
-                        0 => "No lyrics found. Try another spelling, or only the title.".into(),
-                        1 => "1 result".into(),
-                        n => format!("{n} results · synced first, then closest duration"),
+                        0 => i18n::tr("No lyrics found. Try another spelling, or only the title.")
+                            .into(),
+                        n => i18n::tr_n(
+                            "{n} result",
+                            "{n} results · synced first, then closest duration",
+                            n as u64,
+                        ),
                     }
                     .into(),
                 );
@@ -869,7 +890,7 @@ impl Lyrics {
                 self.search.results.clear();
                 cx.app
                     .global::<crate::Lyrics>()
-                    .set_search_status(format!("Search failed: {e}").into());
+                    .set_search_status(i18n::tr1("Search failed: {}", e).into());
             }
         }
         self.search_results(cx);
@@ -937,7 +958,7 @@ impl Lyrics {
                 self.update_info(cx);
             }
         }
-        cx.toast("Lyrics saved for this track");
+        cx.toast(i18n::tr("Lyrics saved for this track"));
     }
 
     // ---------- karaoke words ----------

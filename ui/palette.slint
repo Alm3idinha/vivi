@@ -34,7 +34,7 @@ export component PaletteDialog inherits Rectangle {
     background: Theme.scrim;
     TouchArea {
         accessible-role: button;
-        accessible-label: "Close command palette";
+        accessible-label: @tr("Close command palette");
         clicked => { root.close(); }
     }
     card := Rectangle {
@@ -65,7 +65,7 @@ export component PaletteDialog inherits Rectangle {
                     VerticalLayout { alignment: center; TriIcon { width: 18px; height: 18px; name: "search"; tint: Theme.fg-a3; } }
                     field := TextField {
                         height: 40px; horizontal-stretch: 1; background: transparent;
-                        text <=> Palette.query; placeholder: "Type a command or plugin action"; label: "Command palette";
+                        text <=> Palette.query; placeholder: @tr("Type a command or plugin action"); label: @tr("Command palette");
                         edited(t) => { Palette.selected = 0; Palette.search(t); }
                         init => { self.focus-input(); }
                     }
@@ -73,8 +73,8 @@ export component PaletteDialog inherits Rectangle {
                 Rectangle { height: 1px; background: Theme.bg-a1; }
                 if Palette.items.length == 0: VerticalLayout {
                     padding-left: 12px; padding-right: 12px; padding-top: 10px; padding-bottom: 10px; spacing: 2px;
-                    Text { text: "No matching commands."; color: Theme.fg-a3; font-size: Metrics.font-md; }
-                    Text { text: "Try a different search."; color: Theme.fg-a3; font-size: Metrics.font-sm; }
+                    Text { text: @tr("No matching commands."); color: Theme.fg-a3; font-size: Metrics.font-md; }
+                    Text { text: @tr("Try a different search."); color: Theme.fg-a3; font-size: Metrics.font-sm; }
                 }
                 for it[i] in Palette.items: VerticalLayout {
                     if i >= root.first && i < root.first + root.rows: PaletteRow {
@@ -83,7 +83,7 @@ export component PaletteDialog inherits Rectangle {
                     }
                 }
                 Text {
-                    height: 22px; x: 12px; text: "↑ ↓ select  ·  Enter run  ·  Esc close  ·  " + Palette.items.length + " commands";
+                    height: 22px; x: 12px; text: @tr("↑ ↓ select  ·  Enter run  ·  Esc close  ·  {n} command" | "↑ ↓ select  ·  Enter run  ·  Esc close  ·  {n} commands" % Palette.items.length);
                     color: Theme.fg-a3; font-size: Metrics.font-xs; vertical-alignment: center;
                 }
             }

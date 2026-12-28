@@ -15,6 +15,7 @@
 
 use super::web;
 use super::{contrib, Ctx, Manifest, Plugin, SettingSpec};
+use crate::i18n;
 use crate::streams::store as hub_store;
 use crate::Item;
 use serde::{Deserialize, Serialize};
@@ -34,19 +35,19 @@ pub use logos::*;
 
 pub const ID: &str = "network-streams";
 pub const SOURCES: [&str; 13] = [
-    "Radio: search",
-    "Radio: top voted",
-    "Radio: by country",
-    "Radio: by genre",
-    "M3U / IPTV playlist",
-    "TV: by country",
-    "TV: by category",
-    "Music: genres",
-    "Music: SomaFM",
-    "Favorites",
-    "Recent",
-    "My playlists",
-    "Search all (TV + radio)",
+    i18n::tr_mark("Radio: search"),
+    i18n::tr_mark("Radio: top voted"),
+    i18n::tr_mark("Radio: by country"),
+    i18n::tr_mark("Radio: by genre"),
+    i18n::tr_mark("M3U / IPTV playlist"),
+    i18n::tr_mark("TV: by country"),
+    i18n::tr_mark("TV: by category"),
+    i18n::tr_mark("Music: genres"),
+    i18n::tr_mark("Music: SomaFM"),
+    i18n::tr_mark("Favorites"),
+    i18n::tr_mark("Recent"),
+    i18n::tr_mark("My playlists"),
+    i18n::tr_mark("Search all (TV + radio)"),
 ];
 const M3U: usize = 4;
 const TV_COUNTRY: usize = 5;
@@ -59,18 +60,18 @@ const MY_PL: usize = 11;
 const ALL: usize = 12;
 /// iptv-org categories offered as chips (label, category id).
 const CATEGORY_CHIPS: [(&str, &str); 12] = [
-    ("News", "news"),
-    ("Sports", "sports"),
-    ("Movies", "movies"),
-    ("Kids", "kids"),
-    ("Music", "music"),
-    ("Entertainment", "entertainment"),
-    ("Documentary", "documentary"),
-    ("Series", "series"),
-    ("Comedy", "comedy"),
-    ("Animation", "animation"),
-    ("Education", "education"),
-    ("Culture", "culture"),
+    (i18n::tr_mark("News"), "news"),
+    (i18n::tr_mark("Sports"), "sports"),
+    (i18n::tr_mark("Movies"), "movies"),
+    (i18n::tr_mark("Kids"), "kids"),
+    (i18n::tr_mark("Music"), "music"),
+    (i18n::tr_mark("Entertainment"), "entertainment"),
+    (i18n::tr_mark("Documentary"), "documentary"),
+    (i18n::tr_mark("Series"), "series"),
+    (i18n::tr_mark("Comedy"), "comedy"),
+    (i18n::tr_mark("Animation"), "animation"),
+    (i18n::tr_mark("Education"), "education"),
+    (i18n::tr_mark("Culture"), "culture"),
 ];
 const MAX_CHIPS: usize = 12;
 /// Key prefix of "My playlists" picker entries.
@@ -92,7 +93,99 @@ const FALLBACK_SERVERS: [&str; 4] = [
     "https://fi1.api.radio-browser.info",
 ];
 /// Source dropdown of the hub's TV tab.
-const HUB_TV_SOURCES: [&str; 3] = ["TV channels", "M3U / IPTV playlist", "My playlists"];
+const HUB_TV_SOURCES: [&str; 3] = [
+    i18n::tr_mark("TV channels"),
+    i18n::tr_mark("M3U / IPTV playlist"),
+    i18n::tr_mark("My playlists"),
+];
+
+enum Note {
+    Playlist(String),
+    TvSearch(String),
+    Refreshed,
+    Countries,
+}
+
+impl Note {
+    fn format(self, n: usize) -> String {
+        match self {
+            Note::Playlist(name) => i18n::tr_fmt(
+                "{name}: {count}. Type to filter, Go to go back.",
+                &[
+                    ("name", &name),
+                    ("count", &i18n::tr_n("{n} stream", "{n} streams", n as u64)),
+                ],
+            ),
+            Note::TvSearch(q) => i18n::tr1(
+                "TV channels named “{}” from iptv-org. Paste a URL or use Choose file… to import a playlist.",
+                q,
+            ),
+            Note::Refreshed => i18n::tr1(
+                "Refreshed. {}.",
+                i18n::tr_n("{n} playlist", "{n} playlists", n as u64),
+            ),
+            Note::Countries => i18n::tr1(
+                "{}. Pick one, or use the filters.",
+                i18n::tr_n("{n} country", "{n} countries", n as u64),
+            ),
+        }
+    }
+}
+
+pub(crate) fn source_labels(src: &[&str]) -> Vec<SharedString> {
+    src.iter()
+        .map(|s| i18n::tr_dyn(s).into_owned().into())
+        .collect()
+}
+
+pub(crate) fn chip_data(
+    groups: &[String],
+    category_chips: bool,
+) -> (Vec<SharedString>, Vec<SharedString>) {
+    if groups.len() >= 2 {
+        let mut ids = vec![SharedString::from("All")];
+        let mut labels = vec![SharedString::from(i18n::tr("All"))];
+        for g in groups {
+            ids.push(g.as_str().into());
+            labels.push(g.as_str().into());
+        }
+        (ids, labels)
+    } else if category_chips {
+        let ids = CATEGORY_CHIPS.iter().map(|c| c.0.into()).collect();
+        let labels = CATEGORY_CHIPS
+            .iter()
+            .map(|c| i18n::tr_dyn(c.0).into_owned().into())
+            .collect();
+        (ids, labels)
+    } else {
+        (Vec::new(), Vec::new())
+    }
+}
+
+pub(crate) fn stream_actions(
+    has_sel: bool,
+    picker: bool,
+    is_my_pl: bool,
+    can_save_pl: bool,
+) -> (Vec<SharedString>, Vec<SharedString>) {
+    let mut labels: Vec<SharedString> = Vec::new();
+    let mut ids: Vec<SharedString> = Vec::new();
+    let mut push = |id: &str, label: &str| {
+        ids.push(id.into());
+        labels.push(label.into());
+    };
+    if has_sel && !picker {
+        push("Add to queue", i18n::tr("Add to queue"));
+        push("Mini player", i18n::tr("Mini player"));
+    }
+    if is_my_pl && picker {
+        push("Refresh", i18n::tr("Refresh"));
+    }
+    if can_save_pl {
+        push("Add to My playlists", i18n::tr("Add to My playlists"));
+    }
+    (labels, ids)
+}
 
 /// The stream record is core since the Streams hub (#86): favorites and Recent hold
 /// streams from every source.
@@ -122,19 +215,20 @@ impl Stream {
     fn detail(&self) -> String {
         let mut s = format!("{}\n\n{}\n", display_name(&self.name), self.url);
         for (k, v) in [
-            ("Country", &self.country),
-            ("Codec", &self.codec),
-            ("Tags / group", &self.group),
-            ("Homepage", &self.homepage),
-            ("Logo", &self.logo),
-            ("From", &self.source),
+            (i18n::tr("Country"), &self.country),
+            (i18n::tr("Codec"), &self.codec),
+            (i18n::tr("Tags / group"), &self.group),
+            (i18n::tr("Homepage"), &self.homepage),
+            (i18n::tr("Logo"), &self.logo),
+            (i18n::tr("From"), &self.source),
         ] {
             if !v.is_empty() {
                 s += &format!("\n{k}: {v}");
             }
         }
         if self.bitrate > 0 {
-            s += &format!("\nBitrate: {} kbps", self.bitrate);
+            s += "\n";
+            s += &i18n::tr1("Bitrate: {} kbps", self.bitrate);
         }
         s
     }
@@ -176,7 +270,7 @@ pub struct NetworkStreams {
     mode: usize,
     task: crate::util::Task<Result<Vec<Stream>, String>>,
     /// Status shown when the results arrive instead of the count (fallback searches).
-    note: Option<String>,
+    note: Option<Note>,
     /// Source shown in the dropdown last tick (placeholder/button follow it).
     last_source: String,
     poll: u32,
@@ -215,17 +309,26 @@ pub struct NetworkStreams {
     t_country: usize,
     t_category: usize,
     guide_off: bool,
+    /// Whether the secondary button currently opens the local M3U file picker.
+    choose_file: bool,
     /// Group chip to apply when the playlist that is loading arrives (TV country +
     /// category).
     chip_after: Option<String>,
 }
 
 impl NetworkStreams {
-    fn ui(cx: &Ctx, status: &str, busy: bool) {
-        cx.app
-            .global::<crate::MusicDialogState>()
-            .set_status(status.into());
-        cx.app.global::<crate::MusicDialogState>().set_busy(busy);
+    fn sync_secondary(&self, cx: &Ctx) {
+        let st = cx.app.global::<crate::MusicDialogState>();
+        let busy = st.get_busy();
+        let enabled =
+            !busy && (self.choose_file || (self.selected.is_some() && !self.list.is_empty()));
+        st.set_secondary_enabled(enabled);
+    }
+    fn ui(&self, cx: &Ctx, status: &str, busy: bool) {
+        let st = cx.app.global::<crate::MusicDialogState>();
+        st.set_status(status.into());
+        st.set_busy(busy);
+        self.sync_secondary(cx);
     }
     fn reload_favs(&mut self) {
         self.favs = hub_store::favorites().into_iter().map(|s| s.url).collect();
@@ -285,22 +388,14 @@ impl NetworkStreams {
         } else {
             top_groups(&self.all, MAX_CHIPS)
         };
-        let chips: Vec<SharedString> = if groups.len() >= 2 {
-            self.category_chips = false;
-            std::iter::once("All".to_string())
-                .chain(groups)
-                .map(Into::into)
-                .collect()
-        } else if self.mode == TV_CATEGORY {
-            self.category_chips = true;
-            CATEGORY_CHIPS.iter().map(|c| c.0.into()).collect()
-        } else {
-            self.category_chips = false;
-            Vec::new()
-        };
+        self.category_chips = groups.len() < 2 && self.mode == TV_CATEGORY;
+        let (chips, labels) = chip_data(&groups, self.category_chips);
         cx.app
             .global::<crate::MusicDialogState>()
             .set_chips(ModelRc::new(VecModel::from(chips)));
+        cx.app
+            .global::<crate::MusicDialogState>()
+            .set_chip_labels(ModelRc::new(VecModel::from(labels)));
         cx.app.global::<crate::MusicDialogState>().set_chip(
             if self.chip.is_empty() && !self.category_chips {
                 "All".into()
@@ -374,33 +469,29 @@ impl NetworkStreams {
             .set_results(ModelRc::new(VecModel::from(items)));
     }
     /// Secondary button and the extra actions for the current selection.
-    fn buttons(&self, cx: &Ctx) {
+    fn buttons(&mut self, cx: &Ctx) {
         let sel = self.selected.and_then(|i| self.list.get(i));
         let picker = sel.is_some_and(|s| s.source == PICK);
+        self.choose_file = matches!((self.mode, sel), (M3U, None));
         let t = match (self.mode, sel) {
-            (SAVED | RECENT, _) => "Remove",
-            (MY_PL, Some(_)) if picker => "Remove",
-            (M3U, None) => "Choose file…",
-            (_, Some(s)) if !picker && self.favs.contains(&s.url) => "Unfavorite",
-            _ => "Favorite",
+            (SAVED | RECENT, _) => i18n::tr("Remove"),
+            (MY_PL, Some(_)) if picker => i18n::tr("Remove"),
+            (M3U, None) => i18n::tr("Choose file…"),
+            (_, Some(s)) if !picker && self.favs.contains(&s.url) => i18n::tr("Unfavorite"),
+            _ => i18n::tr("Favorite"),
         };
-        cx.app
-            .global::<crate::MusicDialogState>()
-            .set_secondary(t.into());
-        let mut acts: Vec<SharedString> = Vec::new();
-        if sel.is_some() && !picker {
-            acts.push("Add to queue".into());
-            acts.push("Mini player".into());
-        }
-        if self.mode == MY_PL && picker {
-            acts.push("Refresh".into());
-        }
-        if self.mode == M3U && !self.loaded_src.is_empty() && !self.all.is_empty() {
-            acts.push("Add to My playlists".into());
-        }
-        cx.app
-            .global::<crate::MusicDialogState>()
-            .set_actions(ModelRc::new(VecModel::from(acts)));
+        let st = cx.app.global::<crate::MusicDialogState>();
+        st.set_secondary(t.into());
+        let (acts, act_ids) = stream_actions(
+            sel.is_some(),
+            picker,
+            self.mode == MY_PL,
+            self.mode == M3U && !self.loaded_src.is_empty() && !self.all.is_empty(),
+        );
+        st.set_actions(ModelRc::new(VecModel::from(acts)));
+        st.set_action_ids(ModelRc::new(VecModel::from(act_ids)));
+        st.set_copy_action_id("".into());
+        self.sync_secondary(cx);
     }
     /// Source mode of the dropdown (the hub tabs have their own short lists).
     fn cur_mode(&self, cx: &Ctx) -> usize {
@@ -450,16 +541,21 @@ impl NetworkStreams {
         cx.app
             .global::<crate::MusicDialogState>()
             .set_detail("".into());
-        let what = if mode == SAVED { "favorite" } else { "recent" };
-        Self::ui(
-            cx,
-            &if self.list.is_empty() {
-                format!("No {what} streams yet")
-            } else {
-                format!("{} {what} streams", self.list.len())
-            },
-            false,
-        );
+        let msg = match (mode == SAVED, self.list.is_empty()) {
+            (true, true) => i18n::tr("No favorite streams yet").to_string(),
+            (false, true) => i18n::tr("No recent streams yet").to_string(),
+            (true, false) => i18n::tr_n(
+                "{n} favorite stream",
+                "{n} favorite streams",
+                self.list.len() as u64,
+            ),
+            (false, false) => i18n::tr_n(
+                "{n} recent stream",
+                "{n} recent streams",
+                self.list.len() as u64,
+            ),
+        };
+        self.ui(cx, &msg, false);
     }
     /// Run `job` in the background; its result fills the list in `tick`.
     fn spawn(&mut self, job: impl FnOnce() -> Result<Vec<Stream>, String> + Send + 'static) {
@@ -517,8 +613,8 @@ impl NetworkStreams {
         });
         if how == 1 {
             cx.player.enqueue(&s.url);
-            cx.toast(&format!("Added {} to the queue", display_name(&s.name)));
-            Self::ui(cx, &format!("Queued {}", s.name), false);
+            cx.toast(&i18n::tr1("Added {} to the queue", display_name(&s.name)));
+            self.ui(cx, &i18n::tr1("Queued {}", &s.name), false);
             return;
         }
         // Recent first, so the now-playing card knows the station when it loads.
@@ -528,8 +624,8 @@ impl NetworkStreams {
         if s.source == "radio-browser.info" {
             radio_click(&s.stationuuid);
         }
-        cx.toast(&format!("Playing {}", s.name));
-        Self::ui(cx, &format!("Playing {}", s.name), false);
+        cx.toast(&i18n::tr1("Playing {}", &s.name));
+        self.ui(cx, &i18n::tr1("Playing {}", &s.name), false);
         if how == 2 {
             cx.app.global::<crate::Overlays>().set_md_open(false);
             if !cx.app.get_mini() {
@@ -543,10 +639,8 @@ impl NetworkStreams {
             .global::<crate::MusicDialogState>()
             .set_query("".into());
         self.filtered_by.clear();
-        Self::ui(cx, &format!("Loading {name}…"), true);
-        self.note = Some(format!(
-            "{name}: {{n}} streams. Type to filter, Go to go back."
-        ));
+        self.ui(cx, &i18n::tr1("Loading {}…", name), true);
+        self.note = Some(Note::Playlist(name.to_string()));
         let ttl = Self::ttl(cx);
         self.spawn(move || {
             if let Some(src) = key.strip_prefix(PL) {
@@ -601,13 +695,16 @@ pub fn drawer_text(
     if stream {
         s += info;
     } else {
-        s += "No network stream is playing. Pick a radio station or TV channel in Library → Streams.";
+        s += i18n::tr("No network stream is playing. Pick a radio station or TV channel in Library → Streams.");
     }
-    let n = |k: usize, one: &str| format!("{k} {one}{}", if k == 1 { "" } else { "s" });
+    let favs = i18n::tr_n("{n} favorite", "{n} favorites", favorites as u64);
+    let recents = i18n::tr_n("{n} recent stream", "{n} recent streams", recent as u64);
     s += &format!(
-        "\n\n{} · {}",
-        n(favorites, "favorite"),
-        n(recent, "recent stream")
+        "\n\n{}",
+        i18n::tr_fmt(
+            "{favs} · {recents}",
+            &[("favs", &favs), ("recents", &recents)]
+        )
     );
     s
 }

@@ -29,27 +29,27 @@
   <url type="vcs-browser">https://github.com/Loafer19/vivi</url>
   <screenshots>
     <screenshot type="default">
-      <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Loafer19/vivi/v0.16.6/docs/screenshots/library-home.png</image>
+      <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Loafer19/vivi/v0.16.10/docs/screenshots/library-home.png</image>
       <caption>Home with Continue Watching and widgets</caption>
     </screenshot>
     <screenshot>
-      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/Loafer19/vivi/v0.16.6/docs/screenshots/player.png</image>
+      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/Loafer19/vivi/v0.16.10/docs/screenshots/player.png</image>
       <caption>Video playback with the controls</caption>
     </screenshot>
     <screenshot>
-      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/Loafer19/vivi/v0.16.6/docs/screenshots/library-music.png</image>
+      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/Loafer19/vivi/v0.16.10/docs/screenshots/library-music.png</image>
       <caption>Music library by albums</caption>
     </screenshot>
     <screenshot>
-      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/Loafer19/vivi/v0.16.6/docs/screenshots/equalizer-presets.png</image>
+      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/Loafer19/vivi/v0.16.10/docs/screenshots/equalizer-presets.png</image>
       <caption>Audio equalizer and presets</caption>
     </screenshot>
     <screenshot>
-      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/Loafer19/vivi/v0.16.6/docs/screenshots/panel-subtitles.png</image>
+      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/Loafer19/vivi/v0.16.10/docs/screenshots/panel-subtitles.png</image>
       <caption>Subtitle settings</caption>
     </screenshot>
     <screenshot>
-      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/Loafer19/vivi/v0.16.6/docs/screenshots/extensions.png</image>
+      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/Loafer19/vivi/v0.16.10/docs/screenshots/extensions.png</image>
       <caption>Downloadable plugins</caption>
     </screenshot>
   </screenshots>
@@ -73,6 +73,30 @@
     <binary>vivi</binary>
   </provides>
   <releases>
+    <release version="0.16.10" date="2026-12-23">
+      <url type="details">https://github.com/Loafer19/vivi/releases/tag/v0.16.10</url>
+      <description>
+        <p>Fixes Vivi staying open on Windows after its window is closed, sends files opened from Explorer to the running Vivi window on Windows, updates the Flatpak to runtime 26.08 and mpv 0.41.0, and fixes a subtitle margin error at startup.</p>
+      </description>
+    </release>
+    <release version="0.16.9" date="2026-12-20">
+      <url type="details">https://github.com/Loafer19/vivi/releases/tag/v0.16.9</url>
+      <description>
+        <p>Fixes the purple screen on Windows (a regression in 0.16.8), shows the AppImage's name and icon in the Ubuntu dock, adds keyboard shortcuts for playback speed, and updates serde_json to fix three security advisories.</p>
+      </description>
+    </release>
+    <release version="0.16.8" date="2026-12-14">
+      <url type="details">https://github.com/Loafer19/vivi/releases/tag/v0.16.8</url>
+      <description>
+        <p>A pure-black OLED theme, a polished first-run onboarding with System, Light, Dark and OLED theme cards, no console window flashes on Windows, and the Auto-tagger's Open folder works on Windows and macOS.</p>
+      </description>
+    </release>
+    <release version="0.16.7" date="2026-12-02">
+      <url type="details">https://github.com/Loafer19/vivi/releases/tag/v0.16.7</url>
+      <description>
+        <p>Library-wide search from Home (Ctrl+F) with smarter matching (ranking, typos, diacritics, UA/EN keyboard layout and transliteration), an artist / album line under the player title, brighter titles, new defaults for clean installs, a fix for no audio on Windows, and the AppImage's AppStream metadata is found.</p>
+      </description>
+    </release>
     <release version="0.16.6" date="2026-11-22">
       <url type="details">https://github.com/Loafer19/vivi/releases/tag/v0.16.6</url>
       <description>
@@ -97,6 +121,12 @@
         <p>Everything from the unpublished v0.16.2 tag, plus SQLite compiled into the binary so the AppImage builds on Ubuntu 22.04.</p>
       </description>
     </release>
+    <release version="0.16.2" date="2026-11-10">
+      <url type="details">https://github.com/Loafer19/vivi/releases/tag/v0.16.2</url>
+      <description>
+        <p>Lower idle CPU and RAM, accessibility and empty states, a player-menu fix, a SQLite security update, and System default theme for new installs.</p>
+      </description>
+    </release>
     <release version="0.16.1" date="2026-11-07">
       <url type="details">https://github.com/Loafer19/vivi/releases/tag/v0.16.1</url>
     </release>
@@ -111,6 +141,9 @@
     </release>
     <release version="0.13.1" date="2026-10-20">
       <url type="details">https://github.com/Loafer19/vivi/releases/tag/v0.13.1</url>
+    </release>
+    <release version="0.13.0" date="2026-10-20">
+      <url type="details">https://github.com/Loafer19/vivi/releases/tag/v0.13.0</url>
     </release>
     <release version="0.12.0" date="2026-10-18">
       <url type="details">https://github.com/Loafer19/vivi/releases/tag/v0.12.0</url>

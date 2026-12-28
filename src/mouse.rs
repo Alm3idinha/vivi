@@ -4,6 +4,7 @@
 //! [`wheel`]) and unit-tested.
 
 use crate::config::Controls;
+use crate::i18n::tr_mark;
 use crate::*;
 use slint::ComponentHandle;
 use std::cell::RefCell;
@@ -12,37 +13,41 @@ use std::sync::atomic::Ordering;
 
 /// Button actions as (stored id, label).
 pub const ACTIONS: [(&str, &str); 10] = [
-    ("play-pause", "Play / pause"),
-    ("mute", "Mute"),
-    ("fullscreen", "Fullscreen"),
-    ("next", "Next in queue"),
-    ("previous", "Previous in queue"),
-    ("skip-forward", "Short skip forward"),
-    ("skip-back", "Short skip backward"),
-    ("long-skip-forward", "Long skip forward"),
-    ("long-skip-back", "Long skip backward"),
-    ("none", "Nothing"),
+    ("play-pause", tr_mark("Play / pause")),
+    ("mute", tr_mark("Mute")),
+    ("fullscreen", tr_mark("Fullscreen")),
+    ("next", tr_mark("Next in queue")),
+    ("previous", tr_mark("Previous in queue")),
+    ("skip-forward", tr_mark("Short skip forward")),
+    ("skip-back", tr_mark("Short skip backward")),
+    ("long-skip-forward", tr_mark("Long skip forward")),
+    ("long-skip-back", tr_mark("Long skip backward")),
+    ("none", tr_mark("Nothing")),
 ];
 
 /// Scroll wheel modes as (stored id, label).
 pub const WHEEL: [(&str, &str); 4] = [
-    ("volume", "Volume"),
-    ("speed", "Speed"),
-    ("seek", "Seek"),
-    ("none", "Nothing"),
+    ("volume", tr_mark("Volume")),
+    ("speed", tr_mark("Speed")),
+    ("seek", tr_mark("Seek")),
+    ("none", tr_mark("Nothing")),
 ];
 
 /// Buttons reported by the window, with their setting id and row title.
 pub const BUTTONS: [(&str, &str, &str); 5] = [
-    ("click", "controls.mouse_click", "Left click"),
+    ("click", "controls.mouse_click", tr_mark("Left click")),
     (
         "double-click",
         "controls.mouse_double_click",
-        "Left double-click",
+        tr_mark("Left double-click"),
     ),
-    ("middle", "controls.mouse_middle", "Middle click"),
-    ("back", "controls.mouse_back", "Back button (4)"),
-    ("forward", "controls.mouse_forward", "Forward button (5)"),
+    ("middle", "controls.mouse_middle", tr_mark("Middle click")),
+    ("back", "controls.mouse_back", tr_mark("Back button (4)")),
+    (
+        "forward",
+        "controls.mouse_forward",
+        tr_mark("Forward button (5)"),
+    ),
 ];
 
 /// The id of a stored id or a label (any case), if it is one of `table`.
@@ -55,6 +60,7 @@ pub fn id_of(table: &[(&'static str, &'static str)], v: &str) -> Option<&'static
 }
 
 /// The label of an id (the last entry, "Nothing", when unknown).
+#[cfg(test)]
 pub fn label_of(table: &[(&'static str, &'static str)], id: &str) -> &'static str {
     let found = id_of(table, id).unwrap_or("none");
     table
@@ -135,6 +141,11 @@ pub fn configure(c: &Controls) {
     CONTROLS.with(|s| *s.borrow_mut() = c.clone());
 }
 
+/// Configured playback speed step (`controls.speed_step`).
+pub fn speed_step() -> f64 {
+    CONTROLS.with(|s| s.borrow().speed_step)
+}
+
 fn steps() -> (f64, f64, f64) {
     let n = |a: &std::sync::atomic::AtomicU32| a.load(Ordering::Relaxed) as f64;
     (
@@ -161,6 +172,7 @@ fn run(a: &AppWindow, p: &Player, d: Do) -> bool {
         Do::Speed(step) => {
             let cur = p.get("speed").and_then(|s| s.parse().ok()).unwrap_or(1.0);
             p.set("speed", &speed_after(cur, step).to_string());
+            crate::status::refresh();
         }
     }
     true

@@ -56,7 +56,7 @@ export component StreamTile inherits Rectangle {
     border-radius: Metrics.radius-lg;
     background: card.playing ? Theme.accent.with-alpha(0.14) : ta.has-hover ? Theme.bg-a1 : Theme.bg-a3;
     border-width: 1px; border-color: card.playing ? Theme.accent.with-alpha(0.6) : transparent;
-    ta := TouchArea { accessible-role: button; accessible-label: "Play " + root.card.title; accessible-description: root.card.sub; accessible-checked: root.card.playing; mouse-cursor: pointer; clicked => { root.play(); } }
+    ta := TouchArea { accessible-role: button; accessible-label: @tr("Play {}", root.card.title); accessible-description: root.card.sub; accessible-checked: root.card.playing; mouse-cursor: pointer; clicked => { root.play(); } }
     Rectangle {
         x: 8px; y: 8px; width: parent.width - 16px; height: root.logo-h;
         border-radius: Metrics.radius-md; background: Theme.bg-b1; clip: true;
@@ -77,12 +77,12 @@ export component StreamTile inherits Rectangle {
     HubButton {
         x: parent.width - self.width - 10px; y: 10px; size: 28px;
         icon: root.card.fav ? "favorite-active" : "favorite"; on: root.card.fav;
-        label: root.card.fav ? "Remove from favorites" : "Add to favorites";
+        label: root.card.fav ? @tr("Remove from favorites") : @tr("Add to favorites");
         clicked => { root.fav(); }
     }
     if root.removable: HubButton {
         x: parent.width - self.width - 40px; y: 10px; size: 28px;
-        icon: "close"; label: "Remove from Recent";
+        icon: "close"; label: @tr("Remove from Recent");
         clicked => { root.remove(); }
     }
     Text {
@@ -90,7 +90,7 @@ export component StreamTile inherits Rectangle {
         text: root.card.title; color: Theme.fg-1; font-size: Metrics.font-sm; font-weight: 600; overflow: elide;
     }
     Text {
-        x: 10px; y: root.logo-h + 32px; width: parent.width - 20px;
+        x: 10px; y: root.logo-h + 35px; width: parent.width - 20px;
         text: root.card.sub; color: Theme.fg-a3; font-size: Metrics.font-micro; overflow: elide;
     }
 }
@@ -106,7 +106,7 @@ export component StreamGrid inherits Rectangle {
     property <length> inner: self.width - 14px;
     property <int> cols: max(1, floor((self.inner + self.gap) / (168px + self.gap)));
     property <length> tile-w: (self.inner - (self.cols - 1) * self.gap) / self.cols;
-    property <length> tile-h: self.tile-w * 0.62 + 56px;
+    property <length> tile-h: self.tile-w * 0.62 + 60px;
     if root.cards.length == 0: EmptyState {
         width: parent.width;
         icon: root.empty-icon; title: root.empty-title; sentence: root.empty-text;
@@ -129,11 +129,11 @@ export component NowActions inherits HorizontalLayout {
     in property <length> size: 32px;
     spacing: 4px; alignment: end;
     HubButton { size: root.size; icon: NowPlaying.fav ? "favorite-active" : "favorite"; on: NowPlaying.fav; enabled: NowPlaying.url != "";
-        label: NowPlaying.fav ? "Remove from favorites" : "Add to favorites"; clicked => { NowPlaying.action("fav"); } }
-    if NowPlaying.has-lyrics: HubButton { size: root.size; icon: "subtitle"; label: "Lyrics"; clicked => { NowPlaying.action("lyrics"); } }
+        label: NowPlaying.fav ? @tr("Remove from favorites") : @tr("Add to favorites"); clicked => { NowPlaying.action("fav"); } }
+    if NowPlaying.has-lyrics: HubButton { size: root.size; icon: "subtitle"; label: @tr("Lyrics"); clicked => { NowPlaying.action("lyrics"); } }
     if NowPlaying.can-record: HubButton { size: root.size; icon: NowPlaying.recording ? "record-active" : "record"; on: NowPlaying.recording;
-        label: NowPlaying.recording ? "Stop recording" : "Record"; clicked => { NowPlaying.action("record"); } }
-    if NowPlaying.can-download: HubButton { size: root.size; icon: "download"; label: "Download for offline"; clicked => { NowPlaying.action("download"); } }
+        label: NowPlaying.recording ? @tr("Stop recording") : @tr("Record"); clicked => { NowPlaying.action("record"); } }
+    if NowPlaying.can-download: HubButton { size: root.size; icon: "download"; label: @tr("Download for offline"); clicked => { NowPlaying.action("download"); } }
 }
 
 // The shared now-playing card at the bottom of the hub and the service pages.
@@ -207,17 +207,17 @@ component UrlBar inherits Rectangle {
             TriIcon { x: 10px; y: (parent.height - self.height) / 2; width: 18px; height: 18px; name: "link"; tint: Theme.fg-a3; }
             tf := TextField {
                 x: 32px; width: parent.width - 34px; height: parent.height; background: transparent;
-                label: "Stream URL or search";
+                label: @tr("Stream URL or search");
                 // Shorter in the docked library, where the long one is cut off.
-                placeholder: root.width < 520px ? "Paste a URL or search" : "Paste a stream or video URL, or type to search";
+                placeholder: root.width < 520px ? @tr("Paste a URL or search") : @tr("Paste a stream or video URL, or type to search");
                 text <=> Streams.url;
                 edited(t) => { Streams.edited(t); }
                 accepted(t) => { Streams.submit(t); }
             }
         }
-        HubButton { y: 4px; icon: "recent"; label: "URL history"; enabled: Streams.history.length > 0; clicked => { hist.show(); } }
-        PrimaryButton { text: "Open"; enabled: Streams.url != ""; clicked => { Streams.submit(Streams.url); } }
-        HubButton { y: 4px; icon: "more"; label: "More options (several URLs, playlist name)"; clicked => { Streams.more-options(); } }
+        HubButton { y: 4px; icon: "recent"; label: @tr("URL history"); enabled: Streams.history.length > 0; clicked => { hist.show(); } }
+        PrimaryButton { text: @tr("Open"); enabled: Streams.url != ""; clicked => { Streams.submit(Streams.url); } }
+        HubButton { y: 4px; icon: "more"; label: @tr("More options (several URLs, playlist name)"); clicked => { Streams.more-options(); } }
     }
     hist := PopupWindow {
         x: 0; y: root.height + 4px; width: min(root.width, 640px);
@@ -242,8 +242,8 @@ component UrlBar inherits Rectangle {
                 }
                 Rectangle {
                     height: 40px;
-                    Text { x: 12px; text: "Clear history"; color: cta.has-hover ? Theme.fg-1 : Theme.fg-a3; font-size: Metrics.font-sm; vertical-alignment: center; }
-                    cta := TouchArea { accessible-role: button; accessible-label: "Clear URL history"; mouse-cursor: pointer; clicked => { Streams.clear-history(); } }
+                    Text { x: 12px; text: @tr("Clear history"); color: cta.has-hover ? Theme.fg-1 : Theme.fg-a3; font-size: Metrics.font-sm; vertical-alignment: center; }
+                    cta := TouchArea { accessible-role: button; accessible-label: @tr("Clear URL history"); mouse-cursor: pointer; clicked => { Streams.clear-history(); } }
                 }
             }
         }
@@ -261,15 +261,15 @@ export component StreamsHub inherits VerticalLayout {
     UrlBar { }
     HorizontalLayout {
         spacing: 8px; alignment: start;
-        Tab { compact: root.narrow; text: "Recent"; icon: "recent"; active-icon: "recent-active"; active: Streams.tab == "recent"; clicked => { Streams.select-tab("recent"); } }
-        Tab { compact: root.narrow; text: "Favorites"; icon: "favorite"; active-icon: "favorite-active"; active: Streams.tab == "favorites"; clicked => { Streams.select-tab("favorites"); } }
-        if Streams.directory: Tab { compact: root.narrow; text: "Radio"; icon: "streaming"; active-icon: "streaming-active"; active: Streams.tab == "radio"; clicked => { Streams.select-tab("radio"); } }
-        if Streams.directory: Tab { compact: root.narrow; text: "TV"; icon: "tv"; active-icon: "tv-active"; active: Streams.tab == "tv"; clicked => { Streams.select-tab("tv"); } }
-        Tab { compact: root.narrow; text: "Music"; icon: "songs"; active-icon: "songs-active"; active: Streams.tab == "music"; clicked => { Streams.select-tab("music"); } }
+        Tab { compact: root.narrow; text: @tr("Recent"); icon: "recent"; active-icon: "recent-active"; active: Streams.tab == "recent"; clicked => { Streams.select-tab("recent"); } }
+        Tab { compact: root.narrow; text: @tr("Favorites"); icon: "favorite"; active-icon: "favorite-active"; active: Streams.tab == "favorites"; clicked => { Streams.select-tab("favorites"); } }
+        if Streams.directory: Tab { compact: root.narrow; text: @tr("Radio"); icon: "streaming"; active-icon: "streaming-active"; active: Streams.tab == "radio"; clicked => { Streams.select-tab("radio"); } }
+        if Streams.directory: Tab { compact: root.narrow; text: @tr("TV"); icon: "tv"; active-icon: "tv-active"; active: Streams.tab == "tv"; clicked => { Streams.select-tab("tv"); } }
+        Tab { compact: root.narrow; text: @tr("Music"); icon: "songs"; active-icon: "songs-active"; active: Streams.tab == "music"; clicked => { Streams.select-tab("music"); } }
         Rectangle { horizontal-stretch: 1; }
         if Streams.tab == "recent" && Streams.recent.length > 0: VerticalLayout { alignment: center;
-            Text { text: "Clear"; color: cl.has-hover ? Theme.fg-1 : Theme.fg-a3; font-size: Metrics.font-base;
-                cl := TouchArea { accessible-role: button; accessible-label: "Clear recent streams"; mouse-cursor: pointer; clicked => { Streams.clear-recent(); } } } }
+            Text { text: @tr("Clear"); color: cl.has-hover ? Theme.fg-1 : Theme.fg-a3; font-size: Metrics.font-base;
+                cl := TouchArea { accessible-role: button; accessible-label: @tr("Clear recent streams"); mouse-cursor: pointer; clicked => { Streams.clear-recent(); } } } }
     }
     // Music: the service switcher (each service keeps its own chips, filters, actions).
     if Streams.tab == "music" && Streams.services.length > 0: HorizontalLayout {
@@ -278,13 +278,13 @@ export component StreamsHub inherits VerticalLayout {
     }
     if Streams.tab == "recent": StreamGrid {
         vertical-stretch: 1; cards: Streams.recent; removable: true;
-        empty-icon: "streaming"; empty-title: "No recent streams";
-        empty-text: "Streams you play show here: radio, TV, links you paste and music services.";
+        empty-icon: "streaming"; empty-title: @tr("No recent streams");
+        empty-text: @tr("Streams you play show here: radio, TV, links you paste and music services.");
     }
     if Streams.tab == "favorites": StreamGrid {
         vertical-stretch: 1; cards: Streams.favorites;
-        empty-icon: "favorite"; empty-title: "No favorites yet";
-        empty-text: "Star a stream (★ on its card or in the now-playing card) to keep it here.";
+        empty-icon: "favorite"; empty-title: @tr("No favorites yet");
+        empty-text: @tr("Star a stream (★ on its card or in the now-playing card) to keep it here.");
     }
     if Streams.tab != "recent" && Streams.tab != "favorites" && Streams.page-owner != "" && MusicDialogState.page: Rectangle {
         // Sized from outside: the dialog body's rows follow its width.
@@ -297,14 +297,14 @@ export component StreamsHub inherits VerticalLayout {
     if Streams.tab != "recent" && Streams.tab != "favorites" && (Streams.page-owner == "" || !MusicDialogState.page): Rectangle {
         vertical-stretch: 1;
         if Streams.tab == "music" && Streams.services.length == 0: EmptyState {
-            width: parent.width; icon: "music"; title: "No music services";
-            sentence: "Turn on Free Music or install YouTube Music in Extensions (Ctrl+E).";
-            primary-text: "Open Extensions";
+            width: parent.width; icon: "music"; title: @tr("No music services");
+            sentence: @tr("Turn on Free Music or install YouTube Music in Extensions (Ctrl+E).");
+            primary-text: @tr("Open Extensions");
             primary => { root.open-extensions(); }
         }
         if !(Streams.tab == "music" && Streams.services.length == 0): Text {
             y: 24px; width: parent.width; horizontal-alignment: center; wrap: word-wrap; color: Theme.fg-a3; font-size: Metrics.font-base;
-            text: "Loading…";
+            text: @tr("Loading…");
         }
     }
     if NowPlaying.show || NowPlaying.bar: NowBar { }
@@ -324,7 +324,7 @@ export component ServicePage inherits VerticalLayout {
     }
     if !MusicDialogState.page || Streams.page-owner == "": Rectangle {
         vertical-stretch: 1;
-        Text { y: 24px; width: parent.width; horizontal-alignment: center; color: Theme.fg-a3; font-size: Metrics.font-base; text: "Loading " + Streams.page-title + "…"; }
+        Text { y: 24px; width: parent.width; horizontal-alignment: center; color: Theme.fg-a3; font-size: Metrics.font-base; text: @tr("Loading {}…", Streams.page-title); }
     }
     if NowPlaying.show || NowPlaying.bar: NowBar { }
 }
@@ -338,14 +338,14 @@ export component StreamsRow inherits VerticalLayout {
     property <int> fit: max(1, floor((self.width + 12px) / (168px + 12px)));
     if root.heading: HorizontalLayout {
         height: 24px; spacing: 4px;
-        Text { text: "Streams"; color: tta.has-hover ? Theme.fg-1 : Theme.fg-a1; font-size: Metrics.font-lg; vertical-alignment: center; horizontal-stretch: 1;
-            tta := TouchArea { accessible-role: button; accessible-label: "Streams"; mouse-cursor: pointer; clicked => { root.open-hub(); } } }
+        Text { text: @tr("Streams"); color: tta.has-hover ? Theme.fg-1 : Theme.fg-a1; font-size: Metrics.font-lg; vertical-alignment: center; horizontal-stretch: 1;
+            tta := TouchArea { accessible-role: button; accessible-label: @tr("Streams"); mouse-cursor: pointer; clicked => { root.open-hub(); } } }
         Icon { source: @image-url("../assets/icons/chevron-right.svg"); tint: cta.has-hover ? Theme.fg-1 : Theme.fg-a1;
-            cta := TouchArea { accessible-role: button; accessible-label: "Show all streams"; mouse-cursor: pointer; clicked => { root.open-hub(); } } }
+            cta := TouchArea { accessible-role: button; accessible-label: @tr("Show all streams"); mouse-cursor: pointer; clicked => { root.open-hub(); } } }
     }
     Rectangle {
         property <length> tile-w: (self.width - (root.fit - 1) * 12px) / root.fit;
-        height: self.tile-w * 0.62 + 56px;
+        height: self.tile-w * 0.62 + 60px;
         for c[i] in Streams.home: StreamTile {
             visible: i < root.fit;
             x: i * (parent.tile-w + 12px); width: parent.tile-w; height: parent.height;

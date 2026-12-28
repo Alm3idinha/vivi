@@ -49,7 +49,7 @@ impl Player {
     /// event thread. `wakeup` is called after each event is queued (e.g. to poke the UI).
     pub fn new(
         wakeup: impl Fn() + Send + 'static,
-    ) -> Result<(Self, Receiver<PlayerEvent>), libmpv2::Error> {
+    ) -> Result<(Self, Receiver<PlayerEvent>, thread::JoinHandle<()>), libmpv2::Error> {
         let mpv = Mpv::with_initializer(|init| {
             init.set_property("vo", "libmpv")?;
             init.set_property("hwdec", "auto-safe")?;
@@ -62,6 +62,8 @@ impl Player {
             init.set_property("keep-open", "yes")?;
             init.set_property("idle", "yes")?;
             init.set_property("input-default-bindings", "no")?;
+            init.set_property("osd-level", 0i64)?;
+            init.set_property("osd-bar", "no")?;
             init.set_property("volume-max", 150i64)?;
             // mpv's built-in OSD scripts (stats, console, select, positioning, commands)
             // are not reachable in vivi (no default bindings, its own UI); each is a Lua
@@ -130,7 +132,10 @@ impl Player {
         }
 
         let keep_alive = mpv.clone();
-        thread::Builder::new()
+        // Joined on shutdown so this clone is dropped before the last one. The last
+        // `Arc` drop runs `mpv_terminate_destroy` and must happen on the main thread,
+        // while libmpv's threads are still alive (#134).
+        let events_thread = thread::Builder::new()
             .name("mpv-events".into())
             .spawn(move || {
                 let _mpv = keep_alive;
@@ -194,7 +199,7 @@ impl Player {
             })
             .expect("spawn mpv event thread");
 
-        Ok((Self { mpv }, rx))
+        Ok((Self { mpv }, rx, events_thread))
     }
 
     /// Save the resume position of the current file (no-op when idle).

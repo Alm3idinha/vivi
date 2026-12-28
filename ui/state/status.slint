@@ -21,7 +21,7 @@ export global Status {
     // ---- Sleep timer ----
     // Choice in the side panel (index into `sleep-options`, see src/sleep.rs MODES).
     in-out property <int> sleep-choice: 0;
-    out property <[string]> sleep-options: ["Off", "15 min", "30 min", "60 min", "Custom", "End of file", "End of chapter", "After N items"];
+    out property <[string]> sleep-options: [@tr("Off"), @tr("15 min"), @tr("30 min"), @tr("60 min"), @tr("Custom"), @tr("End of file"), @tr("End of chapter"), @tr("After N items")];
     // "Pausing in 23:41", "Pausing at end of chapter", "" when off.
     in-out property <string> sleep-state: "";
     // Custom minutes and item count for the Custom / After N items choices.
@@ -29,7 +29,7 @@ export global Status {
     in-out property <int> sleep-items: 3;
     // Fade-out before pausing, seconds (playback.sleep_fade; 0 = none).
     in-out property <int> sleep-fade: 30;
-    out property <[string]> fade-options: ["No fade", "15 s", "30 s", "45 s", "60 s"];
+    out property <[string]> fade-options: [@tr("No fade"), @tr("{} s", 15), @tr("{} s", 30), @tr("{} s", 45), @tr("{} s", 60)];
     // Start a timer: "off", "min:<n>", "eof", "chapter", "items:<n>".
     callback sleep-set(string);
     callback sleep-fade-set(int);

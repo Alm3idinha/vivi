@@ -2,7 +2,7 @@
 
 **A fast, beautiful media player in Rust.** Slint UI on top of libmpv: instant startup, under 100 MB, simple by default, deep when you want it.
 
-[viviplayer.app](https://viviplayer.app) · [Plugins](https://plugins.viviplayer.app) · [Write a plugin](https://plugins.viviplayer.app/dev/) · [MCP](docs/mcp.md) · [Full feature reference](docs/features.md)
+[viviplayer.app](https://viviplayer.app/?utm_source=github&utm_medium=readme) · [Plugins](https://plugins.viviplayer.app/?utm_source=github&utm_medium=readme) · [Write a plugin](https://plugins.viviplayer.app/dev/?utm_source=github&utm_medium=readme) · [MCP](docs/mcp.md) · [Full feature reference](docs/features.md)
 
 ![Vivi](docs/screenshots/player.png)
 
@@ -10,7 +10,7 @@
 - **Plays anything** mpv plays, with hardware decoding, on Wayland, X11, Windows and macOS
 - **Library**: home screen, video folders, music by album/artist/genre, playlists, resume, search
 - **Side panel**: queue, bookmarks, chapters, plus quick playback/video/audio/subtitle settings
-- **Equalizer & effects**, seek-bar previews (Chapter Thumbnails extension), miniplayer, music visualizer, MPRIS, light/dark themes
+- **Equalizer & effects**, seek-bar previews (Chapter Thumbnails extension), miniplayer, music visualizer, MPRIS, system, light, dark and OLED themes
 - **Lyrics karaoke**: full-screen synced lyrics in Stage, Classic (two-line) or Neon styles, with blurred cover art or dimmed visualizer backgrounds, per-session semitone pitch shift, word highlight, click a line to jump there, Find Lyrics, save as `.lrc` or embed; music-service songs and radio streams too
 - **Subtitles**: OpenSubtitles hash-first search, language chips, preview, one-click load, per-file offset, auto-sync
 - **Auto-tagger**: AcoustID + MusicBrainz and more, confidence-ranked, per-field alternatives, undo; can name untagged songs as they play (nothing is written until you review)

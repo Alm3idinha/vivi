@@ -28,6 +28,7 @@ use std::time::{Duration, Instant};
 
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
+use crate::i18n;
 use crate::player::Player;
 use crate::plugins::{self, contrib, network_streams as ns};
 use crate::AppWindow;
@@ -115,6 +116,11 @@ thread_local! {
     static TICK: Cell<Option<crate::ticker::Task>> = const { Cell::new(None) };
 }
 
+/// Drop the Streams hub's player. The hub tick only borrows it (#134).
+pub fn release() {
+    with(|h| h.player = None);
+}
+
 fn with<R>(f: impl FnOnce(&mut Hub) -> R) -> R {
     HUB.with(|h| f(&mut h.borrow_mut()))
 }
@@ -132,6 +138,13 @@ pub fn refresh_later() {
             h.dirty = true;
         }
     });
+}
+
+pub fn refresh_locale() {
+    let app = with(|h| h.app.upgrade());
+    if let Some(a) = app {
+        refresh(&a);
+    }
 }
 
 /// Ask the plugin registry again (outside plugin commands: from the tick or `later`).
@@ -194,7 +207,7 @@ fn is_page_service(id: &str) -> bool {
 /// Title of a service page.
 pub fn service_name(id: &str) -> String {
     if id == DIRECTORY {
-        return "Radio & TV".into();
+        return i18n::tr("Radio & TV").into();
     }
     with(|h| {
         h.sources
@@ -203,9 +216,9 @@ pub fn service_name(id: &str) -> String {
             .find(|c| c.id == id)
             .map(|c| {
                 if c.name.is_empty() {
-                    c.label.clone()
+                    c.display_label().into_owned()
                 } else {
-                    c.name.clone()
+                    c.display_name().into_owned()
                 }
             })
     })
@@ -538,10 +551,10 @@ fn logo_of(h: &mut Hub, logo: &str) -> Option<slint::Image> {
 fn card(h: &mut Hub, s: &Stream, favs: &HashSet<String>, playing: &str) -> crate::StreamCard {
     let kind = store::kind_of(s);
     let (badge, icon) = match kind {
-        "radio" => ("Radio", "streaming"),
-        "tv" => ("TV", "tv"),
-        "music" => ("Music", "music"),
-        "web" => ("Web", "youtube"),
+        "radio" => (i18n::tr("Radio"), "streaming"),
+        "tv" => (i18n::tr("TV"), "tv"),
+        "music" => (i18n::tr("Music"), "music"),
+        "web" => (i18n::tr("Web"), "youtube"),
         _ => ("", "link"),
     };
     let title = ns::display_name(&s.name);
@@ -633,9 +646,9 @@ fn refresh(a: &AppWindow) {
         .into_iter()
         .map(|c| crate::StreamService {
             name: if c.name.is_empty() {
-                c.label.into()
+                c.display_label().as_ref().into()
             } else {
-                c.name.into()
+                c.display_name().as_ref().into()
             },
             icon: c.icon.into(),
             id: c.id.into(),
@@ -691,6 +704,7 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>) {
         h.app = app.as_weak();
         h.player = Some(player.clone());
     });
+    crate::i18n::register_refresh_hook(refresh_locale);
     let st = app.global::<crate::Streams>();
     let w = app.as_weak();
     st.on_open_page(move |s| {

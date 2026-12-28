@@ -22,6 +22,7 @@ mod canvas;
 mod modes;
 mod tap;
 
+use crate::i18n;
 use crate::player::Player;
 use crate::plugins::{contrib, SettingSpec};
 use crate::{AppWindow, Theme};
@@ -35,11 +36,27 @@ use std::time::{Duration, Instant};
 
 const FRAME: Duration = Duration::from_millis(33); // ~30 fps
 /// Options of the *Colors* setting.
-const COLORS: [&str; 3] = ["Theme accent", "Album art", "Frequency"];
+const COLORS: [&str; 3] = [
+    i18n::tr_mark("Theme accent"),
+    i18n::tr_mark("Album art"),
+    i18n::tr_mark("Frequency"),
+];
 /// Options of *Sensitivity*, *Bar density* and *Waterfall speed* (the middle one is the default).
-const SENSITIVITY: [&str; 3] = ["Low", "Normal", "High"];
-const DENSITY: [&str; 3] = ["Fewer", "Normal", "More"];
-const SPEED: [&str; 3] = ["Slow", "Normal", "Fast"];
+const SENSITIVITY: [&str; 3] = [
+    i18n::tr_mark("Low"),
+    i18n::tr_mark("Normal"),
+    i18n::tr_mark("High"),
+];
+const DENSITY: [&str; 3] = [
+    i18n::tr_mark("Fewer"),
+    i18n::tr_mark("Normal"),
+    i18n::tr_mark("More"),
+];
+const SPEED: [&str; 3] = [
+    i18n::tr_mark("Slow"),
+    i18n::tr_mark("Normal"),
+    i18n::tr_mark("Fast"),
+];
 
 /// The plugin settings the frame task reads.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -140,6 +157,13 @@ thread_local! {
     static KARAOKE: Cell<(bool, usize)> = const { Cell::new((false, 0)) };
 }
 
+/// Drop the visualizer's player. The frame task only borrows it (#134).
+pub fn release() {
+    CTX.with(|c| {
+        c.borrow_mut().take();
+    });
+}
+
 type Ctx = (slint::Weak<AppWindow>, Rc<Player>, Rc<RefCell<Viz>>);
 
 /// The visualizer as a plugin: enabling/disabling shows or hides it; modes are picked
@@ -154,43 +178,43 @@ impl crate::plugins::Plugin for VizPlugin {
     fn manifest(&self) -> crate::plugins::Manifest {
         crate::plugins::Manifest::builtin(
             "visualizer",
-            "Music Visualizer",
-            "Eight visualizer modes for music and radio (anything without video), drawn from what mpv plays, so the equalizer shows: Spectrometer, Scope, Spectrum (Bars, LED, Mountain, Dots), Envelope, Radial (Rays, Cover), Particles, Pitch and VU Meter. Pick a mode with the dropdown or V (Shift+V goes back); Spectrum and Radial have a style picker. Colors follow the theme accent, the song's album art or the frequency.",
+            i18n::tr_mark("Music Visualizer"),
+            i18n::tr_mark("Eight visualizer modes for music and radio (anything without video), drawn from what mpv plays, so the equalizer shows: Spectrometer, Scope, Spectrum (Bars, LED, Mountain, Dots), Envelope, Radial (Rays, Cover), Particles, Pitch and VU Meter. Pick a mode with the dropdown or V (Shift+V goes back); Spectrum and Radial have a style picker. Colors follow the theme accent, the song's album art or the frequency."),
             "visualizer",
         )
-        .contribute(contrib::PALETTE_COMMAND, "Next visualizer mode", "next")
-        .contribute(contrib::PALETTE_COMMAND, "Previous visualizer mode", "prev")
+        .contribute(contrib::PALETTE_COMMAND, i18n::tr_mark("Next visualizer mode"), "next")
+        .contribute(contrib::PALETTE_COMMAND, i18n::tr_mark("Previous visualizer mode"), "prev")
         .setting(SettingSpec::choice(
             "colors",
-            "Colors",
-            "Album art: the visuals take up to five main colors of the playing song's cover (a gradient from bass to treble), made readable on the theme; a cover with one clear color gives that color, and covers without one (black and white, grey) keep the theme accent. Frequency: a hue per frequency, warm bass to cool treble.",
+            i18n::tr_mark("Colors"),
+            i18n::tr_mark("Album art: the visuals take up to five main colors of the playing song's cover (a gradient from bass to treble), made readable on the theme; a cover with one clear color gives that color, and covers without one (black and white, grey) keep the theme accent. Frequency: a hue per frequency, warm bass to cool treble."),
             &COLORS,
         ))
         .setting(SettingSpec::choice_default(
             "sensitivity",
-            "Sensitivity",
-            "How strongly the visuals react to the level: Low for loud masters, High for quiet recordings.",
+            i18n::tr_mark("Sensitivity"),
+            i18n::tr_mark("How strongly the visuals react to the level: Low for loud masters, High for quiet recordings."),
             &SENSITIVITY,
             "Normal",
         ))
         .setting(SettingSpec::choice_default(
             "bars",
-            "Bar density",
-            "How many bars or dots the Spectrum styles draw across the window.",
+            i18n::tr_mark("Bar density"),
+            i18n::tr_mark("How many bars or dots the Spectrum styles draw across the window."),
             &DENSITY,
             "Normal",
         ))
         .setting(SettingSpec::choice_default(
             "speed",
-            "Waterfall speed",
-            "How fast the Spectrometer scrolls.",
+            i18n::tr_mark("Waterfall speed"),
+            i18n::tr_mark("How fast the Spectrometer scrolls."),
             &SPEED,
             "Normal",
         ))
         .setting(SettingSpec::toggle(
             "led_caps",
-            "LED peak caps",
-            "Spectrum, Bars style: the falling peak caps as glowing LED blocks instead of thin lines.",
+            i18n::tr_mark("LED peak caps"),
+            i18n::tr_mark("Spectrum, Bars style: the falling peak caps as glowing LED blocks instead of thin lines."),
             false,
         ))
     }
@@ -220,7 +244,9 @@ impl crate::plugins::Plugin for VizPlugin {
             _ => return,
         };
         if !step(cx.app, d) {
-            cx.toast("The visualizer shows while music or radio (no video) plays");
+            cx.toast(i18n::tr(
+                "The visualizer shows while music or radio (no video) plays",
+            ));
         }
     }
 }
@@ -245,6 +271,7 @@ pub fn step(a: &AppWindow, d: i32) -> bool {
 /// when nothing is playing. Err while the plugin is off or for an unknown mode.
 /// Old names (Classic, Cover, Waveform, …) and bare style names (LED, Bars, Rays)
 /// set the matching mode and style.
+#[cfg_attr(not(unix), allow(dead_code))]
 pub fn select(a: &AppWindow, mode: &str) -> Result<(), String> {
     if !enabled() {
         return Err("the Music Visualizer is turned off (Settings → Extensions)".into());
@@ -272,6 +299,7 @@ pub fn select(a: &AppWindow, mode: &str) -> Result<(), String> {
 }
 
 /// Select a style of the current mode (Bars / LED / Mountain / Dots, or Rays / Cover).
+#[cfg_attr(not(unix), allow(dead_code))]
 pub fn select_style(a: &AppWindow, style: &str) -> Result<(), String> {
     if !enabled() {
         return Err("the Music Visualizer is turned off (Settings → Extensions)".into());
@@ -301,6 +329,7 @@ pub fn select_style(a: &AppWindow, style: &str) -> Result<(), String> {
 }
 
 /// Snapshot of the visualizer for IPC / MCP.
+#[cfg_attr(not(unix), allow(dead_code))]
 #[derive(Clone, Debug)]
 pub struct State {
     pub mode: String,
@@ -311,6 +340,7 @@ pub struct State {
 }
 
 /// Current mode, style, the lists, and whether the visualizer is on screen now.
+#[cfg_attr(not(unix), allow(dead_code))]
 pub fn state(a: &AppWindow) -> State {
     let v = a.global::<crate::Viz>();
     let names: Vec<String> = v.get_modes().iter().map(|m| m.to_string()).collect();
@@ -351,6 +381,7 @@ fn mode_index(names: &[impl AsRef<str>], name: &str) -> Option<usize> {
     names.iter().position(|n| modes::norm(n.as_ref()) == want)
 }
 
+#[cfg_attr(not(unix), allow(dead_code))]
 fn set_pending_styles(r: modes::Resolved) {
     CTX.with(|c| {
         if let Some((_, _, viz)) = c.borrow().as_ref() {
@@ -433,16 +464,53 @@ fn save_choice(mode: &str, spectrum: modes::SpectrumStyle, radial: modes::Radial
     );
 }
 
+fn mode_labels(names: &[SharedString]) -> ModelRc<SharedString> {
+    ModelRc::new(VecModel::from(
+        names
+            .iter()
+            .map(|n| SharedString::from(i18n::tr_dyn(n.as_str()).as_ref()))
+            .collect::<Vec<_>>(),
+    ))
+}
+
+fn style_labels(styles: &[&str]) -> ModelRc<SharedString> {
+    ModelRc::new(VecModel::from(
+        styles
+            .iter()
+            .map(|s| SharedString::from(i18n::tr_dyn(s).as_ref()))
+            .collect::<Vec<_>>(),
+    ))
+}
+
+pub fn refresh_locale() {
+    let Some((a, mode_name, spectrum, radial, names)) = CTX.with(|c| {
+        let borrow = c.borrow();
+        let (w, _, viz) = borrow.as_ref()?;
+        let a = w.upgrade()?;
+        let v = viz.borrow();
+        let names: Vec<SharedString> = a.global::<crate::Viz>().get_modes().iter().collect();
+        let mode_name = names
+            .get(v.mode)
+            .map(|s| s.to_string())
+            .unwrap_or_else(|| "Spectrum".into());
+        Some((a, mode_name, v.spectrum, v.radial, names))
+    }) else {
+        return;
+    };
+    a.global::<crate::Viz>()
+        .set_mode_labels(mode_labels(&names));
+    sync_style_ui(&a, &mode_name, spectrum, radial);
+}
+
 fn sync_style_ui(
     a: &AppWindow,
     mode: &str,
     spectrum: modes::SpectrumStyle,
     radial: modes::RadialStyle,
 ) {
-    let list: Vec<SharedString> = modes::styles_for(mode)
-        .iter()
-        .map(|s| SharedString::from(*s))
-        .collect();
+    let raw = modes::styles_for(mode);
+    let list: Vec<SharedString> = raw.iter().map(|s| SharedString::from(*s)).collect();
+    let labels = style_labels(raw);
     let i = match modes::norm(mode).as_str() {
         "spectrum" => spectrum as usize,
         "radial" => radial as usize,
@@ -450,6 +518,7 @@ fn sync_style_ui(
     };
     let v = a.global::<crate::Viz>();
     v.set_styles(ModelRc::new(VecModel::from(list)));
+    v.set_style_labels(labels);
     v.set_style(i as i32);
 }
 
@@ -529,13 +598,15 @@ fn mode_file() -> std::path::PathBuf {
 
 pub fn setup(app: &AppWindow, player: &Rc<Player>) {
     let modes = modes::all();
-    let mut names: Vec<SharedString> = vec!["Disabled".into()];
+    let mut names: Vec<SharedString> = vec![i18n::tr_mark("Disabled").into()];
     names.extend(modes.iter().map(|m| SharedString::from(m.name())));
     let saved = std::fs::read_to_string(mode_file()).unwrap_or_default();
     let choice = load_choice(&saved, &names);
     let mode = choice.mode;
+    let labels = mode_labels(&names);
     app.global::<crate::Viz>()
         .set_modes(ModelRc::new(VecModel::from(names.clone())));
+    app.global::<crate::Viz>().set_mode_labels(labels);
     app.global::<crate::Viz>().set_mode(mode as i32);
     let mode_name = names.get(mode).map(|s| s.as_str()).unwrap_or("Spectrum");
     sync_style_ui(app, mode_name, choice.spectrum, choice.radial);
@@ -629,6 +700,7 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>) {
     });
 
     CTX.with(|c| *c.borrow_mut() = Some((app.as_weak(), player.clone(), viz)));
+    crate::i18n::register_refresh_hook(refresh_locale);
 }
 
 fn run() -> bool {

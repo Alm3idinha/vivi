@@ -495,3 +495,44 @@ fn live_radio_browser() {
         eprintln!("{m} {q}: {} e.g. {:?}", v.len(), v[0].name);
     }
 }
+
+#[test]
+fn hub_filters_and_chips_stay_canonical_under_zh_cn() {
+    use slint::Model;
+    let _guard = crate::i18n::TestLocaleGuard::set("zh-CN");
+    let mut ns = NetworkStreams {
+        hub: "tv".into(),
+        ..Default::default()
+    };
+    let models = ns.hub_filter_models();
+    let country = models
+        .iter()
+        .find(|f| f.name.as_str() == "Country")
+        .unwrap();
+    assert_eq!(country.value.as_str(), "Any country");
+    assert_eq!(country.options.row_data(0).unwrap().as_str(), "Any country");
+    assert_eq!(country.labels.row_data(0).unwrap().as_str(), "任意国家");
+
+    let guide = models.iter().find(|f| f.name.as_str() == "Guide").unwrap();
+    assert_eq!(guide.options.row_data(1).unwrap().as_str(), "Guide off");
+    assert_eq!(guide.labels.row_data(1).unwrap().as_str(), "关闭节目单");
+
+    // Selecting canonical option keys works identically when UI displays zh-CN labels.
+    ns.hub_filter("Country", "Ukraine");
+    ns.hub_filter("Guide", "Guide off");
+    assert_eq!(ns.t_country, 1);
+    assert!(ns.guide_off);
+
+    let (ids, labels) = chip_data(&["News".into(), "Music".into()], false);
+    assert_eq!(ids[0].as_str(), "All");
+    assert_eq!(ids[1].as_str(), "News");
+    assert_eq!(labels[1].as_str(), "News");
+
+    let (cat_ids, _cat_labels) = chip_data(&[], true);
+    assert_eq!(cat_ids[0].as_str(), "News");
+    assert!(CATEGORY_CHIPS.iter().any(|c| c.0 == cat_ids[0].as_str()));
+
+    let src = source_labels(&HUB_TV_SOURCES);
+    assert_eq!(src.len(), HUB_TV_SOURCES.len());
+    assert_eq!(HUB_TV_SOURCES[0], "TV channels");
+}

@@ -8,6 +8,7 @@
 //! it for good).
 
 use crate::config::Config;
+use crate::i18n;
 use crate::AppWindow;
 use slint::{ComponentHandle, Image, ModelRc, VecModel};
 use std::cell::{Cell, RefCell};
@@ -26,6 +27,8 @@ thread_local! {
     static HINTED: Cell<bool> = const { Cell::new(false) };
     /// The package was told about the first hover of the current file.
     static WANTED: Cell<bool> = const { Cell::new(false) };
+    /// Canonical action of the visible hint (`true` = Enable, `false` = Install).
+    static HINT_ENABLE: Cell<bool> = const { Cell::new(false) };
 }
 
 fn plugin_root() -> std::path::PathBuf {
@@ -97,14 +100,21 @@ pub fn hovered(app: &AppWindow, c: &Config) -> bool {
         return false;
     };
     HINTED.with(|h| h.set(true));
-    let text = if action == "Install" {
-        "Frame previews — install Chapter Thumbnails"
+    let enable = action == "Enable";
+    HINT_ENABLE.with(|h| h.set(enable));
+    let label = if enable {
+        i18n::tr("Enable")
     } else {
-        "Frame previews — enable Chapter Thumbnails"
+        i18n::tr("Install")
+    };
+    let text = if enable {
+        i18n::tr("Frame previews — enable Chapter Thumbnails")
+    } else {
+        i18n::tr("Frame previews — install Chapter Thumbnails")
     };
     let n = app.global::<crate::Notices>();
     n.set_hint_text(text.into());
-    n.set_hint_action(action.into());
+    n.set_hint_action(label.into());
     let w = app.as_weak();
     slint::Timer::single_shot(Duration::from_secs(HINT_SECS), move || {
         if let Some(a) = w.upgrade() {
@@ -124,12 +134,15 @@ pub fn hide_hint(app: &AppWindow) {
 /// permission prompt), and the package is enabled once installed. Nothing installs
 /// without the user confirming there.
 pub fn hint_accept(app: &AppWindow) {
-    let action = app.global::<crate::Notices>().get_hint_action();
+    let enable = HINT_ENABLE.with(Cell::get);
     hide_hint(app);
-    if action.as_str() == "Enable" {
+    if enable {
         let msg = crate::plugins::setting_changed(&crate::plugins::toggle_id(PLUGIN), "true");
         crate::settings::refresh_ui();
-        crate::plugins::packages::toast(msg.as_deref().unwrap_or("Enabled Chapter Thumbnails"));
+        crate::plugins::packages::toast(
+            msg.as_deref()
+                .unwrap_or(i18n::tr("Enabled Chapter Thumbnails")),
+        );
     } else {
         crate::plugins::packages::install_and_enable(app, PLUGIN);
     }

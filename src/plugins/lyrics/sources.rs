@@ -17,12 +17,16 @@ pub enum Source {
 impl Source {
     pub fn label(self) -> &'static str {
         match self {
-            Source::Manual => "Your pick",
-            Source::LocalFile => ".lrc file",
-            Source::Embedded => "Embedded tags",
-            Source::Cache => "LRCLIB (cached)",
+            Source::Manual => i18n::tr_mark("Your pick"),
+            Source::LocalFile => i18n::tr_mark(".lrc file"),
+            Source::Embedded => i18n::tr_mark("Embedded tags"),
+            Source::Cache => i18n::tr_mark("LRCLIB (cached)"),
             Source::Online => "LRCLIB",
         }
+    }
+
+    pub fn display_label(self) -> std::borrow::Cow<'static, str> {
+        i18n::tr_dyn(self.label())
     }
 }
 

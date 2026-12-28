@@ -17,12 +17,14 @@ export global FxState {
     in property <[float]> reverb: [0, 8, 10, 4, 3, 3];
     in property <[float]> delay: [0, 20, 20, 30, 80];
     in property <string> preset: "Flat";
+    in property <string> preset-label: @tr("Flat");
     // Auto pre-amp / prevent clipping, and the gain it results in (dB, ≤ 0 when on).
     in property <bool> auto-preamp: true;
     in property <float> effective-preamp;
     in property <[string]> builtin;
+    in property <[string]> builtin-labels;
     in property <[string]> custom;
-    in property <[string]> gradients: ["Turbo", "Magma", "Viridis", "Heat", "Cividis"];
+    in property <[string]> gradients: [@tr("Turbo"), @tr("Magma"), @tr("Viridis"), @tr("Heat"), @tr("Cividis")];
     in property <string> extract-color: "#FF0000";
     in property <string> threshold-color: "#FF0000";
     in property <color> extract-swatch: red;
@@ -63,12 +65,12 @@ component PresetRow inherits ListRow {
         if root.editable: Rectangle {
             width: 22px;
             Icon { width: 14px; height: 14px; source: @image-url("../assets/icons/edit.svg"); tint: ra.has-hover ? Theme.fg-1 : Theme.fg-a3; }
-            ra := TouchArea { accessible-role: button; accessible-label: "Rename " + root.text; mouse-cursor: pointer; clicked => { root.rename(); } }
+            ra := TouchArea { accessible-role: button; accessible-label: @tr("Rename {}", root.text); mouse-cursor: pointer; clicked => { root.rename(); } }
         }
         if root.editable: Rectangle {
             width: 22px;
             Icon { width: 12px; height: 12px; source: @image-url("../assets/icons/close.svg"); tint: da.has-hover ? Theme.fg-1 : Theme.fg-a3; }
-            da := TouchArea { accessible-role: button; accessible-label: "Delete " + root.text; mouse-cursor: pointer; clicked => { root.delete(); } }
+            da := TouchArea { accessible-role: button; accessible-label: @tr("Delete {}", root.text); mouse-cursor: pointer; clicked => { root.delete(); } }
         }
         if root.selected: Icon { y: (parent.height - 18px) / 2; width: 18px; height: 18px; source: @image-url("../assets/icons/check-active.svg"); tint: Theme.accent; }
     }
@@ -100,8 +102,8 @@ component ResetLink inherits Rectangle {
     callback clicked();
     width: t.preferred-width + 16px; height: 24px; border-radius: Metrics.radius-sm;
     background: ra.has-hover ? Theme.field-raised : transparent;
-    t := Text { text: "Reset"; color: Theme.fg-a2; font-size: Metrics.font-sm; }
-    ra := TouchArea { accessible-role: button; accessible-label: "Reset"; mouse-cursor: pointer; clicked => { root.clicked(); } }
+    t := Text { text: @tr("Reset"); color: Theme.fg-a2; font-size: Metrics.font-sm; }
+    ra := TouchArea { accessible-role: button; accessible-label: @tr("Reset"); mouse-cursor: pointer; clicked => { root.clicked(); } }
 }
 
 component GradientPick inherits Rectangle {
@@ -113,7 +115,7 @@ component GradientPick inherits Rectangle {
         Text { text: FxState.gradients[root.cur]; color: Theme.fg-a2; font-size: Metrics.font-md; vertical-alignment: center; horizontal-stretch: 1; horizontal-alignment: center; }
         Icon { y: (parent.height - 16px) / 2; width: 16px; height: 16px; tint: Theme.fg-a2; source: @image-url("../assets/icons/chevron-down.svg"); }
     }
-    ga := TouchArea { accessible-role: combobox; accessible-label: "Gradient"; accessible-value: FxState.gradients[root.cur]; mouse-cursor: pointer; clicked => { gp.show(); } }
+    ga := TouchArea { accessible-role: combobox; accessible-label: @tr("Gradient"); accessible-value: FxState.gradients[root.cur]; mouse-cursor: pointer; clicked => { gp.show(); } }
     gp := PopupWindow {
         x: 0; y: root.height + 4px; width: root.width;
         Rectangle { background: Theme.popup; border-radius: Metrics.radius-lg; drop-shadow-blur: 12px; drop-shadow-color: Theme.shadow-soft; }
@@ -131,8 +133,8 @@ component GradientPick inherits Rectangle {
 // Figma "Expand Settings ›" bar; expanded it becomes the panel header "Collapse Settings ⌄".
 export component FilterBox inherits Rectangle {
     in-out property <bool> expanded;
-    in property <string> collapsed-text: "Expand Settings";
-    in property <string> expanded-text: "Collapse Settings";
+    in property <string> collapsed-text: @tr("Expand Settings");
+    in property <string> expanded-text: @tr("Collapse Settings");
     in property <bool> centered;
     border-radius: Metrics.radius-md;
     background: root.expanded ? Theme.popup : Theme.field;
@@ -256,10 +258,10 @@ export component PresetDropdown inherits Rectangle {
     background: ta.has-hover ? Theme.field-raised : Theme.field;
     HorizontalLayout {
         padding-left: 12px; padding-right: 8px; spacing: 6px;
-        Text { text: FxState.preset; color: Theme.fg-a2; font-size: Metrics.font-md; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+        Text { text: FxState.preset-label != "" ? FxState.preset-label : FxState.preset; color: Theme.fg-a2; font-size: Metrics.font-md; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
         Icon { y: (parent.height - 16px) / 2; width: 16px; height: 16px; tint: Theme.fg-a2; source: @image-url("../assets/icons/chevron-down.svg"); }
     }
-    ta := TouchArea { accessible-role: combobox; accessible-label: "Equalizer preset"; accessible-value: FxState.preset; mouse-cursor: pointer; clicked => { pop.show(); } }
+    ta := TouchArea { accessible-role: combobox; accessible-label: @tr("Equalizer preset"); accessible-value: FxState.preset-label != "" ? FxState.preset-label : FxState.preset; mouse-cursor: pointer; clicked => { pop.show(); } }
     property <int> rows: 3 + FxState.custom.length + FxState.builtin.length;
     pop := PopupWindow {
         x: 0; y: root.height + 4px; width: root.width;
@@ -274,15 +276,15 @@ export component PresetDropdown inherits Rectangle {
                 VerticalLayout {
                     padding: 6px; spacing: 0px; alignment: start;
                     PresetRow {
-                        text: "New Preset"; icon: @image-url("../assets/icons/add.svg"); dim: true;
+                        text: @tr("New Preset"); icon: @image-url("../assets/icons/add.svg"); dim: true;
                         clicked => { FxState.preset-action("new", "", ""); pop.close(); }
                     }
                     PresetRow {
-                        text: "Import presets (JSON)…"; icon: @image-url("../assets/icons/open.svg"); dim: true;
+                        text: @tr("Import presets (JSON)…"); icon: @image-url("../assets/icons/open.svg"); dim: true;
                         clicked => { pop.close(); FxState.preset-action("import", "", ""); }
                     }
                     PresetRow {
-                        text: "Export presets (JSON)…"; icon: @image-url("../assets/icons/save.svg"); dim: true;
+                        text: @tr("Export presets (JSON)…"); icon: @image-url("../assets/icons/save.svg"); dim: true;
                         clicked => { pop.close(); FxState.preset-action("export", "", ""); }
                     }
                     for c in FxState.custom: PresetRow {
@@ -293,8 +295,9 @@ export component PresetDropdown inherits Rectangle {
                         delete => { FxState.preset-action("delete", c, ""); pop.close(); }
                     }
                     Rectangle { height: 6px; Rectangle { y: 3px; height: 1px; background: Theme.divider; } }
-                    for b in FxState.builtin: PresetRow {
-                        text: b; icon: Icons.preset(b); selected: b == FxState.preset;
+                    for b[i] in FxState.builtin: PresetRow {
+                        text: i < FxState.builtin-labels.length ? FxState.builtin-labels[i] : b;
+                        icon: Icons.preset(b); selected: b == FxState.preset;
                         clicked => { FxState.preset-action("select", b, ""); pop.close(); }
                     }
                 }
@@ -306,35 +309,35 @@ export component PresetDropdown inherits Rectangle {
 // Figma equalizer: preamp + 10 vertical bands, labels and dB boxes, presets and on/off.
 export component Equalizer inherits VerticalLayout {
     property <string> renaming;
-    property <[string]> labels: ["Preamp", "60 Hz", "170 Hz", "310 Hz", "600 Hz", "1 KHz", "3 KHz", "6 KHz", "12 KHz", "14 KHz", "16 KHz"];
+    property <[string]> labels: [@tr("Preamp"), "60 Hz", "170 Hz", "310 Hz", "600 Hz", "1 KHz", "3 KHz", "6 KHz", "12 KHz", "14 KHz", "16 KHz"];
     property <bool> on: FxState.eq[11] > 0;
     spacing: 10px;
     HorizontalLayout {
         spacing: 8px;
         PresetDropdown { horizontal-stretch: 1; rename-request(n) => { root.renaming = n; } }
-        Toggle { y: 1px; on: root.on; label: "Equalizer"; toggled => { FxState.set("eq", 11, root.on ? 0 : 1); } }
+        Toggle { y: 1px; on: root.on; label: @tr("Equalizer"); toggled => { FxState.set("eq", 11, root.on ? 0 : 1); } }
     }
     if root.renaming != "": HorizontalLayout {
         spacing: 6px;
         rn := TextField {
-            horizontal-stretch: 1; text: root.renaming; placeholder: "Preset name"; label: "Preset name";
+            horizontal-stretch: 1; text: root.renaming; placeholder: @tr("Preset name"); label: @tr("Preset name");
             accepted(t) => { FxState.preset-action("rename", root.renaming, t); root.renaming = ""; }
             init => { self.text = root.renaming; }
         }
         PrimaryButton {
-            size: ButtonSize.sm; min-w: 64px; text: "Rename";
+            size: ButtonSize.sm; min-w: 64px; text: @tr("Rename");
             clicked => { FxState.preset-action("rename", root.renaming, rn.text); root.renaming = ""; }
         }
     }
     FilterBox {
         expanded <=> FxState.eq-open; centered: true;
-        collapsed-text: "Open Equalizer"; expanded-text: "Close Equalizer";
+        collapsed-text: @tr("Open Equalizer"); expanded-text: @tr("Close Equalizer");
         HorizontalLayout {
             height: 190px; spacing: 0px;
             for i in 11: HorizontalLayout {
                 alignment: center; horizontal-stretch: 1;
                 BandSlider {
-                    label: i == 0 ? "Preamp" : "Equalizer band " + i;
+                    label: i == 0 ? @tr("Preamp") : @tr("Equalizer band {}", i);
                     value: FxState.eq[i]; minimum: i == 0 ? 0 : -20; maximum: 20;
                     enabled: root.on;
                     changed(v) => { FxState.set("eq", i, v); }
@@ -352,11 +355,11 @@ export component Equalizer inherits VerticalLayout {
         HorizontalLayout {
             spacing: 8px; height: 30px;
             Text {
-                text: "Auto pre-amp / prevent clipping"; color: Theme.fg-a2; font-size: Metrics.font-md;
+                text: @tr("Auto pre-amp / prevent clipping"); color: Theme.fg-a2; font-size: Metrics.font-md;
                 vertical-alignment: center; horizontal-stretch: 1; overflow: elide;
             }
             Toggle {
-                on: FxState.auto-preamp; label: "Auto pre-amp / prevent clipping";
+                on: FxState.auto-preamp; label: @tr("Auto pre-amp / prevent clipping");
                 toggled => { FxState.preset-action("auto-preamp", "", ""); }
             }
         }
@@ -364,8 +367,8 @@ export component Equalizer inherits VerticalLayout {
             alignment: end;
             Text {
                 text: FxState.auto-preamp && FxState.effective-preamp < FxState.eq[0] - 12 - 0.05
-                    ? "dB · preamp 12 dB = unity · auto pre-amp " + Format.one(FxState.effective-preamp) + " dB"
-                    : "dB · preamp 12 dB = unity";
+                    ? @tr("dB · preamp 12 dB = unity · auto pre-amp {} dB", Format.one(FxState.effective-preamp))
+                    : @tr("dB · preamp 12 dB = unity");
                 color: Theme.fg-a3; font-size: Metrics.font-xs; horizontal-stretch: 1; vertical-alignment: center; overflow: elide;
             }
             ResetLink { clicked => { FxState.reset("eq"); } }
@@ -392,7 +395,7 @@ component ColorRow inherits HorizontalLayout {
     in property <color> swatch;
     spacing: 8px; height: 30px;
     Text { text: root.label; color: Theme.fg-a2; font-size: Metrics.font-md; vertical-alignment: center; horizontal-stretch: 1; }
-    hx := TextField { width: 84px; text: root.hex; label: root.label + " hex"; accepted(t) => { FxState.set-color(root.index, t); } }
+    hx := TextField { width: 84px; text: root.hex; label: @tr("{} hex", root.label); accepted(t) => { FxState.set-color(root.index, t); } }
     Rectangle { y: 4px; width: 22px; height: 22px; border-radius: Metrics.radius-sm; background: root.swatch; }
     Toggle { on: root.on; label: root.label; toggled => { FxState.set("color", root.index, root.on ? 0 : 1); } }
 }
@@ -415,22 +418,22 @@ export component VideoFilters inherits VerticalLayout {
     in-out property <bool> color-open;
     spacing: 12px;
     HorizontalLayout {
-        Text { text: "Adjustments"; color: Theme.fg-1; font-weight: 600; font-size: Metrics.font-base; horizontal-stretch: 1; vertical-alignment: center; }
+        Text { text: @tr("Adjustments"); color: Theme.fg-1; font-weight: 600; font-size: Metrics.font-base; horizontal-stretch: 1; vertical-alignment: center; }
         ResetLink { clicked => { FxState.reset("video"); } }
     }
     FilterBox {
         expanded <=> root.adjust-open;
-        FxSlider { label: "Hue"; group: "video"; index: 0; minimum: -180; maximum: 180; step: 1; decimals: 0; unit: "°"; value: FxState.video[0]; }
-        FxSlider { label: "Brightness"; group: "video"; index: 1; minimum: -1; maximum: 1; step: 0.05; value: FxState.video[1]; }
-        FxSlider { label: "Contrast"; group: "video"; index: 2; minimum: 0; maximum: 2; step: 0.05; value: FxState.video[2]; }
-        FxSlider { label: "Saturation"; group: "video"; index: 3; minimum: 0; maximum: 3; step: 0.05; value: FxState.video[3]; }
-        FxSlider { label: "Gamma"; group: "video"; index: 4; minimum: 0.1; maximum: 3; step: 0.05; value: FxState.video[4]; }
-        FxSlider { label: "Sharpen Sigma"; group: "video"; index: 5; minimum: 0; maximum: 2; step: 0.05; value: FxState.video[5]; }
-        FxSlider { label: "Banding Removal Radius"; group: "video"; index: 6; minimum: 0; maximum: 1; step: 0.05; value: FxState.video[6]; }
-        FxSlider { label: "Film Grain Variance"; group: "video"; index: 7; minimum: 0; maximum: 100; step: 1; decimals: 0; value: FxState.video[7]; }
+        FxSlider { label: @tr("Hue"); group: "video"; index: 0; minimum: -180; maximum: 180; step: 1; decimals: 0; unit: "°"; value: FxState.video[0]; }
+        FxSlider { label: @tr("Brightness"); group: "video"; index: 1; minimum: -1; maximum: 1; step: 0.05; value: FxState.video[1]; }
+        FxSlider { label: @tr("Contrast"); group: "video"; index: 2; minimum: 0; maximum: 2; step: 0.05; value: FxState.video[2]; }
+        FxSlider { label: @tr("Saturation"); group: "video"; index: 3; minimum: 0; maximum: 3; step: 0.05; value: FxState.video[3]; }
+        FxSlider { label: @tr("Gamma"); group: "video"; index: 4; minimum: 0.1; maximum: 3; step: 0.05; value: FxState.video[4]; }
+        FxSlider { label: @tr("Sharpen Sigma"); group: "video"; index: 5; minimum: 0; maximum: 2; step: 0.05; value: FxState.video[5]; }
+        FxSlider { label: @tr("Banding Removal Radius"); group: "video"; index: 6; minimum: 0; maximum: 1; step: 0.05; value: FxState.video[6]; }
+        FxSlider { label: @tr("Film Grain Variance"); group: "video"; index: 7; minimum: 0; maximum: 100; step: 1; decimals: 0; value: FxState.video[7]; }
     }
     HorizontalLayout {
-        Text { text: "Crop"; color: Theme.fg-1; font-weight: 600; font-size: Metrics.font-base; horizontal-stretch: 1; vertical-alignment: center; }
+        Text { text: @tr("Crop"); color: Theme.fg-1; font-weight: 600; font-size: Metrics.font-base; horizontal-stretch: 1; vertical-alignment: center; }
         ResetLink { clicked => { FxState.reset("crop"); } }
     }
     FilterBox {
@@ -440,7 +443,7 @@ export component VideoFilters inherits VerticalLayout {
             for side in 2: HorizontalLayout {
                 horizontal-stretch: 1; spacing: 6px;
                 property <int> idx: row * 2 + side;
-                Text { text: ["Top", "Bottom", "Left", "Right"][idx]; color: Theme.fg-a2; font-size: Metrics.font-sm; vertical-alignment: center; width: 44px; }
+                Text { text: [@tr("Top"), @tr("Bottom"), @tr("Left"), @tr("Right")][idx]; color: Theme.fg-a2; font-size: Metrics.font-sm; vertical-alignment: center; min-width: 48px; overflow: elide; }
                 ValueBox { horizontal-stretch: 1; group: "crop"; index: idx; value: FxState.crop[idx]; unit: " px"; }
             }
             Rectangle {
@@ -450,26 +453,26 @@ export component VideoFilters inherits VerticalLayout {
                     name: FxState.crop[4] > 0 ? "link-active" : "link";
                     tint: FxState.crop[4] > 0 ? Theme.accent : Theme.fg-a2;
                 }
-                TouchArea { accessible-role: checkbox; accessible-label: "Link crop sides"; accessible-checked: FxState.crop[4] > 0; mouse-cursor: pointer; clicked => { FxState.set("crop", 4, FxState.crop[4] > 0 ? 0 : 1); } }
+                TouchArea { accessible-role: checkbox; accessible-label: @tr("Link crop sides"); accessible-checked: FxState.crop[4] > 0; mouse-cursor: pointer; clicked => { FxState.set("crop", 4, FxState.crop[4] > 0 ? 0 : 1); } }
             }
         }
     }
     HorizontalLayout {
-        Text { text: "Colors & effects"; color: Theme.fg-1; font-weight: 600; font-size: Metrics.font-base; horizontal-stretch: 1; vertical-alignment: center; }
+        Text { text: @tr("Colors & effects"); color: Theme.fg-1; font-weight: 600; font-size: Metrics.font-base; horizontal-stretch: 1; vertical-alignment: center; }
         ResetLink { clicked => { FxState.reset("color"); } }
     }
     FilterBox {
         expanded <=> root.color-open;
-        ColorRow { label: "Color Extraction"; hex: FxState.extract-color; on: FxState.color[0] > 0; index: 0; swatch: FxState.extract-swatch; }
-        ColorRow { label: "Color Threshold"; hex: FxState.threshold-color; on: FxState.color[1] > 0; index: 1; swatch: FxState.threshold-swatch; }
-        FxSlider { label: "Saturation"; group: "color"; index: 2; minimum: 0; maximum: 1; step: 0.05; value: FxState.color[2]; }
-        FxSlider { label: "Similarity"; group: "color"; index: 3; minimum: 0.01; maximum: 1; step: 0.01; value: FxState.color[3]; }
-        ToggleRow { label: "Negate Colors"; on: FxState.color[4] > 0; toggled => { FxState.set("color", 4, FxState.color[4] > 0 ? 0 : 1); } }
-        ToggleRow { label: "Posterize"; on: FxState.color[5] > 0; toggled => { FxState.set("color", 5, FxState.color[5] > 0 ? 0 : 1); } }
-        ToggleRow { label: "Gradient"; on: FxState.color[6] > 0; toggled => { FxState.set("color", 6, FxState.color[6] > 0 ? 0 : 1); } }
+        ColorRow { label: @tr("Color Extraction"); hex: FxState.extract-color; on: FxState.color[0] > 0; index: 0; swatch: FxState.extract-swatch; }
+        ColorRow { label: @tr("Color Threshold"); hex: FxState.threshold-color; on: FxState.color[1] > 0; index: 1; swatch: FxState.threshold-swatch; }
+        FxSlider { label: @tr("Saturation"); group: "color"; index: 2; minimum: 0; maximum: 1; step: 0.05; value: FxState.color[2]; }
+        FxSlider { label: @tr("Similarity"); group: "color"; index: 3; minimum: 0.01; maximum: 1; step: 0.01; value: FxState.color[3]; }
+        ToggleRow { label: @tr("Negate Colors"); on: FxState.color[4] > 0; toggled => { FxState.set("color", 4, FxState.color[4] > 0 ? 0 : 1); } }
+        ToggleRow { label: @tr("Posterize"); on: FxState.color[5] > 0; toggled => { FxState.set("color", 5, FxState.color[5] > 0 ? 0 : 1); } }
+        ToggleRow { label: @tr("Gradient"); on: FxState.color[6] > 0; toggled => { FxState.set("color", 6, FxState.color[6] > 0 ? 0 : 1); } }
         GradientPick { }
-        ToggleRow { label: "Cartoon"; on: FxState.color[7] > 0; toggled => { FxState.set("color", 7, FxState.color[7] > 0 ? 0 : 1); } }
-        FxSlider { label: "Sepia Intensity"; group: "color"; index: 8; minimum: 0; maximum: 1; step: 0.05; value: FxState.color[8]; }
+        ToggleRow { label: @tr("Cartoon"); on: FxState.color[7] > 0; toggled => { FxState.set("color", 7, FxState.color[7] > 0 ? 0 : 1); } }
+        FxSlider { label: @tr("Sepia Intensity"); group: "color"; index: 8; minimum: 0; maximum: 1; step: 0.05; value: FxState.color[8]; }
     }
 }
 
@@ -480,43 +483,43 @@ export component AudioEffects inherits VerticalLayout {
     in-out property <bool> delay-open;
     spacing: 12px;
     EffectHeader {
-        title: "Compressor"; on: FxState.comp[0] > 0;
+        title: @tr("Compressor"); on: FxState.comp[0] > 0;
         toggled => { FxState.set("comp", 0, FxState.comp[0] > 0 ? 0 : 1); }
         reset => { FxState.reset("comp"); }
     }
     FilterBox {
         expanded <=> root.comp-open;
-        FxSlider { label: "RMS / Peak"; group: "comp"; index: 1; minimum: 0; maximum: 1; step: 0.1; value: FxState.comp[1]; }
-        FxSlider { label: "Attack"; group: "comp"; index: 2; minimum: 1; maximum: 200; step: 0.5; unit: " ms"; value: FxState.comp[2]; }
-        FxSlider { label: "Release"; group: "comp"; index: 3; minimum: 2; maximum: 800; step: 1; unit: " ms"; value: FxState.comp[3]; }
-        FxSlider { label: "Threshold"; group: "comp"; index: 4; minimum: -30; maximum: 0; step: 0.5; unit: " dB"; value: FxState.comp[4]; }
-        FxSlider { label: "Ratio"; group: "comp"; index: 5; minimum: 1; maximum: 20; step: 0.5; unit: " : 1"; value: FxState.comp[5]; }
-        FxSlider { label: "Knee Radius"; group: "comp"; index: 6; minimum: 0; maximum: 18; step: 0.5; unit: " dB"; value: FxState.comp[6]; }
-        FxSlider { label: "Makeup Gain"; group: "comp"; index: 7; minimum: 0; maximum: 24; step: 0.5; unit: " dB"; value: FxState.comp[7]; }
+        FxSlider { label: @tr("RMS / Peak"); group: "comp"; index: 1; minimum: 0; maximum: 1; step: 0.1; value: FxState.comp[1]; }
+        FxSlider { label: @tr("Attack"); group: "comp"; index: 2; minimum: 1; maximum: 200; step: 0.5; unit: " ms"; value: FxState.comp[2]; }
+        FxSlider { label: @tr("Release"); group: "comp"; index: 3; minimum: 2; maximum: 800; step: 1; unit: " ms"; value: FxState.comp[3]; }
+        FxSlider { label: @tr("Threshold"); group: "comp"; index: 4; minimum: -30; maximum: 0; step: 0.5; unit: " dB"; value: FxState.comp[4]; }
+        FxSlider { label: @tr("Ratio"); group: "comp"; index: 5; minimum: 1; maximum: 20; step: 0.5; unit: " : 1"; value: FxState.comp[5]; }
+        FxSlider { label: @tr("Knee Radius"); group: "comp"; index: 6; minimum: 0; maximum: 18; step: 0.5; unit: " dB"; value: FxState.comp[6]; }
+        FxSlider { label: @tr("Makeup Gain"); group: "comp"; index: 7; minimum: 0; maximum: 24; step: 0.5; unit: " dB"; value: FxState.comp[7]; }
     }
     EffectHeader {
-        title: "Reverb"; on: FxState.reverb[0] > 0;
+        title: @tr("Reverb"); on: FxState.reverb[0] > 0;
         toggled => { FxState.set("reverb", 0, FxState.reverb[0] > 0 ? 0 : 1); }
         reset => { FxState.reset("reverb"); }
     }
     FilterBox {
         expanded <=> root.reverb-open;
-        FxSlider { label: "Size"; group: "reverb"; index: 1; minimum: 0; maximum: 10; step: 0.5; value: FxState.reverb[1]; }
-        FxSlider { label: "Width"; group: "reverb"; index: 2; minimum: 0; maximum: 10; step: 0.5; value: FxState.reverb[2]; }
-        FxSlider { label: "Wet"; group: "reverb"; index: 3; minimum: 0; maximum: 10; step: 0.5; value: FxState.reverb[3]; }
-        FxSlider { label: "Dry"; group: "reverb"; index: 4; minimum: 0; maximum: 10; step: 0.5; value: FxState.reverb[4]; }
-        FxSlider { label: "Damp"; group: "reverb"; index: 5; minimum: 0; maximum: 10; step: 0.5; value: FxState.reverb[5]; }
+        FxSlider { label: @tr("Size"); group: "reverb"; index: 1; minimum: 0; maximum: 10; step: 0.5; value: FxState.reverb[1]; }
+        FxSlider { label: @tr("Width"); group: "reverb"; index: 2; minimum: 0; maximum: 10; step: 0.5; value: FxState.reverb[2]; }
+        FxSlider { label: @tr("Wet"); group: "reverb"; index: 3; minimum: 0; maximum: 10; step: 0.5; value: FxState.reverb[3]; }
+        FxSlider { label: @tr("Dry"); group: "reverb"; index: 4; minimum: 0; maximum: 10; step: 0.5; value: FxState.reverb[4]; }
+        FxSlider { label: @tr("Damp"); group: "reverb"; index: 5; minimum: 0; maximum: 10; step: 0.5; value: FxState.reverb[5]; }
     }
     EffectHeader {
-        title: "Delay / Echo"; on: FxState.delay[0] > 0;
+        title: @tr("Delay / Echo"); on: FxState.delay[0] > 0;
         toggled => { FxState.set("delay", 0, FxState.delay[0] > 0 ? 0 : 1); }
         reset => { FxState.reset("delay"); }
     }
     FilterBox {
         expanded <=> root.delay-open;
-        FxSlider { label: "Delay Time"; group: "delay"; index: 1; minimum: 1; maximum: 1000; step: 1; unit: " ms"; value: FxState.delay[1]; }
-        FxSlider { label: "Feedback Gain"; group: "delay"; index: 2; minimum: 0; maximum: 90; step: 1; unit: " %"; value: FxState.delay[2]; }
-        FxSlider { label: "Crossfeed"; group: "delay"; index: 3; minimum: 0; maximum: 100; step: 1; unit: " %"; value: FxState.delay[3]; }
-        FxSlider { label: "Dry Mix"; group: "delay"; index: 4; minimum: 0; maximum: 100; step: 1; unit: " %"; value: FxState.delay[4]; }
+        FxSlider { label: @tr("Delay Time"); group: "delay"; index: 1; minimum: 1; maximum: 1000; step: 1; unit: " ms"; value: FxState.delay[1]; }
+        FxSlider { label: @tr("Feedback Gain"); group: "delay"; index: 2; minimum: 0; maximum: 90; step: 1; unit: " %"; value: FxState.delay[2]; }
+        FxSlider { label: @tr("Crossfeed"); group: "delay"; index: 3; minimum: 0; maximum: 100; step: 1; unit: " %"; value: FxState.delay[3]; }
+        FxSlider { label: @tr("Dry Mix"); group: "delay"; index: 4; minimum: 0; maximum: 100; step: 1; unit: " %"; value: FxState.delay[4]; }
     }
 }

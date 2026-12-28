@@ -1,5 +1,6 @@
 //! User settings persisted to `$XDG_CONFIG_HOME/vivi/config.toml` (atomic writes).
 
+use crate::i18n::tr_mark;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -42,7 +43,7 @@ pub struct PluginState {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct Interface {
-    /// "dark" | "light" | "system"
+    /// "system" | "dark" | "light" | "oled". "system" follows the desktop scheme.
     pub theme: String,
     /// Accent color as `#RRGGBB`.
     pub accent: String,
@@ -182,7 +183,7 @@ pub struct Subtitles {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct General {
-    /// Interface language (only English is available for now).
+    /// Interface language ("system" follows the desktop locale, or a BCP-47 id such as "en", "zh-CN").
     pub language: String,
     /// Write an mpv log file.
     pub save_log: bool,
@@ -199,7 +200,7 @@ pub struct General {
 }
 
 /// Choices of `general.close_button`.
-pub const CLOSE_BUTTON: [&str; 2] = ["Minimize to tray", "Quit"];
+pub const CLOSE_BUTTON: [&str; 2] = [tr_mark("Minimize to tray"), tr_mark("Quit")];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
@@ -274,18 +275,22 @@ pub struct Performance {
     pub video_sync: String,
 }
 
-pub const KARAOKE_STYLES: [&str; 3] = ["Stage", "Classic", "Neon"];
+pub const KARAOKE_STYLES: [&str; 3] = [
+    crate::i18n::tr_mark("Stage"),
+    crate::i18n::tr_mark("Classic"),
+    crate::i18n::tr_mark("Neon"),
+];
 pub const KARAOKE_BACKGROUNDS: [&str; 10] = [
-    "None",
-    "Cover art",
-    "Spectrometer",
-    "Scope",
-    "Spectrum",
-    "Envelope",
-    "Radial",
-    "Particles",
-    "Pitch",
-    "VU Meter",
+    crate::i18n::tr_mark("None"),
+    crate::i18n::tr_mark("Cover art"),
+    crate::i18n::tr_mark("Spectrometer"),
+    crate::i18n::tr_mark("Scope"),
+    crate::i18n::tr_mark("Spectrum"),
+    crate::i18n::tr_mark("Envelope"),
+    crate::i18n::tr_mark("Radial"),
+    crate::i18n::tr_mark("Particles"),
+    crate::i18n::tr_mark("Pitch"),
+    crate::i18n::tr_mark("VU Meter"),
 ];
 
 /// Default Karaoke text style for a config with no saved choice.
@@ -339,7 +344,7 @@ pub struct Recording {
 impl Default for General {
     fn default() -> Self {
         Self {
-            language: "English".into(),
+            language: "system".into(),
             save_log: false,
             log_file: crate::store::cache_dir()
                 .join("vivi.log")
@@ -574,7 +579,11 @@ pub const AUTOPLAY: (&str, bool) = ("stub.playback.autoplay", true);
 pub const HIDDEN_FILES: (&str, bool) = ("stub.library.hidden", false);
 /// `stub.interface.fit`: resize the window to the video (first choice is the default).
 pub const FIT: &str = "stub.interface.fit";
-pub const FIT_CHOICES: [&str; 3] = ["Never", "Always", "First video only"];
+pub const FIT_CHOICES: [&str; 3] = [
+    tr_mark("Never"),
+    tr_mark("Always"),
+    tr_mark("First video only"),
+];
 
 impl Config {
     /// A toggle kept in `[stubs]` ([`REMEMBER_WINDOW`], [`ON_TOP`], …).
@@ -612,6 +621,7 @@ impl Config {
         migrate_toolbar(i);
         migrate_controls(&mut self.controls, &mut self.stubs);
         migrate_audio(&mut self.audio);
+        self.general.language = crate::i18n::normalize_config_lang(&self.general.language);
         self
     }
 
@@ -763,6 +773,16 @@ mod tests {
         let s = toml::to_string_pretty(&c).unwrap();
         assert_eq!(toml::from_str::<Config>(&s).unwrap(), c);
     }
+    #[test]
+    fn language_defaults_to_system_and_migrates_legacy_english() {
+        assert_eq!(Config::default().general.language, "system");
+        let legacy: Config = toml::from_str("[general]\nlanguage = \"English\"\n").unwrap();
+        assert_eq!(legacy.migrated().general.language, "system");
+        let explicit: Config = toml::from_str("[general]\nlanguage = \"en\"\n").unwrap();
+        assert_eq!(explicit.migrated().general.language, "en");
+        let zh: Config = toml::from_str("[general]\nlanguage = \"zh-CN\"\n").unwrap();
+        assert_eq!(zh.migrated().general.language, "zh-CN");
+    }
 }
 
 /// Every item that can be placed in the bottom bar.
@@ -795,7 +815,12 @@ pub const TOOL_ITEMS: [&str; 23] = [
 /// Items that never fold into the "⋯" menu on narrow windows.
 pub const CORE_ITEMS: [&str; 7] = ["prev", "play", "next", "time", "seek", "duration", "spacer"];
 
-pub const BAR_STYLES: [&str; 4] = ["Compact", "Classic", "Waveform", "Plain"];
+pub const BAR_STYLES: [&str; 4] = [
+    tr_mark("Compact"),
+    tr_mark("Classic"),
+    tr_mark("Waveform"),
+    tr_mark("Plain"),
+];
 
 /// The canonical [`BAR_STYLES`] name for a config value, ignoring case
 /// ("classic" → "Classic"); unknown values fall back to "Compact".
@@ -808,7 +833,12 @@ pub fn bar_style_name(s: &str) -> &'static str {
 
 /// Volume control styles: the cone wedge, a flat slider like the seek track, an icon
 /// with a pop-up vertical slider, and an icon with the percentage.
-pub const VOLUME_STYLES: [&str; 4] = ["Cone", "Bar", "Popup", "Percent"];
+pub const VOLUME_STYLES: [&str; 4] = [
+    tr_mark("Cone"),
+    tr_mark("Bar"),
+    tr_mark("Popup"),
+    tr_mark("Percent"),
+];
 
 /// The canonical [`VOLUME_STYLES`] name, ignoring case; unknown values fall back to "Bar".
 pub fn volume_style_name(s: &str) -> &'static str {
@@ -819,7 +849,7 @@ pub fn volume_style_name(s: &str) -> &'static str {
 }
 
 /// Icon styles of the player's top and bottom bars (other icons are always two-tone).
-pub const BAR_ICONS: [&str; 2] = ["Two-tone", "Single-tone"];
+pub const BAR_ICONS: [&str; 2] = [tr_mark("Two-tone"), tr_mark("Single-tone")];
 
 /// Settings → Controls (#92): the old placeholder wheel rows (`stub.controls.wheel`,
 /// `stub.controls.reverse`) become `controls.wheel` / `controls.wheel_reverse`, and
@@ -849,7 +879,11 @@ pub fn migrate_controls(c: &mut Controls, stubs: &mut BTreeMap<String, String>) 
 }
 
 /// ReplayGain modes (`audio.replaygain`), as (config id, label).
-pub const REPLAYGAIN: [(&str, &str); 3] = [("off", "Off"), ("track", "Track"), ("album", "Album")];
+pub const REPLAYGAIN: [(&str, &str); 3] = [
+    ("off", tr_mark("Off")),
+    ("track", tr_mark("Track")),
+    ("album", tr_mark("Album")),
+];
 /// Longest crossfade, seconds.
 pub const CROSSFADE_MAX: i64 = 12;
 
@@ -891,7 +925,7 @@ pub fn profile_volume(_name: &str) -> &'static str {
     "Bar"
 }
 
-pub const PROFILES: [&str; 3] = ["Minimal", "Default", "Power"];
+pub const PROFILES: [&str; 3] = [tr_mark("Minimal"), tr_mark("Default"), tr_mark("Power")];
 
 /// Built-in toolbar layouts.
 pub fn profile_toolbar(name: &str) -> Option<Vec<String>> {
@@ -1196,6 +1230,22 @@ mod toolbar_tests {
         assert_eq!(Interface::default().theme, "system");
         let i: Interface = toml::from_str("theme = \"dark\"").unwrap();
         assert_eq!(i.theme, "dark");
+    }
+
+    #[test]
+    fn oled_theme_parses_and_round_trips() {
+        assert_eq!(Interface::default().theme, "system");
+        // A missing key stays the default.
+        let i: Interface = toml::from_str("").unwrap();
+        assert_eq!(i.theme, "system");
+        for theme in ["system", "dark", "light", "oled"] {
+            let i: Interface = toml::from_str(&format!("theme = \"{theme}\"")).unwrap();
+            assert_eq!(i.theme, theme);
+            let again: Interface = toml::from_str(&toml::to_string(&i).unwrap()).unwrap();
+            assert_eq!(again.theme, theme);
+            let pretty = toml::to_string_pretty(&i).unwrap();
+            assert!(pretty.contains(&format!("theme = \"{theme}\"")), "{pretty}");
+        }
     }
 
     #[test]

@@ -586,3 +586,25 @@ fn live_musicbrainz_and_cover() {
     assert!(art.starts_with(&[0xff, 0xd8]));
     let _ = std::fs::remove_dir_all(p.parent().unwrap());
 }
+
+#[test]
+fn canonical_field_and_brand_sources_remain_untranslated() {
+    let _guard = crate::i18n::TestLocaleGuard::set("zh-CN");
+    let old = Tags::default();
+    let new = Tags {
+        title: "T".into(),
+        ..Default::default()
+    };
+    assert_eq!(review_fields(&old, &new)[0].0, "Title");
+    for brand in [
+        "MusicBrainz",
+        "Deezer",
+        "iTunes",
+        "Last.fm",
+        "Discogs",
+        "AcoustID",
+    ] {
+        assert_eq!(display_source_name(brand), brand);
+    }
+    assert_eq!(display_field_name("UnknownKey").as_ref(), "UnknownKey");
+}

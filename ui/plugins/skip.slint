@@ -25,7 +25,7 @@ export component SkipButton inherits Rectangle {
         Rectangle {
             width: 28px;
             Icon { width: 14px; height: 14px; source: @image-url("../../assets/icons/close.svg"); tint: xa.has-hover ? Theme.fg-1 : Theme.fg-a3; }
-            xa := TouchArea { accessible-role: button; accessible-label: "Dismiss"; mouse-cursor: pointer; clicked => { root.dismiss(); } }
+            xa := TouchArea { accessible-role: button; accessible-label: @tr("Dismiss"); mouse-cursor: pointer; clicked => { root.dismiss(); } }
         }
     }
     ta := TouchArea { accessible-role: button; accessible-label: root.text; width: parent.width - 34px; x: 0; mouse-cursor: pointer; clicked => { root.clicked(); } }

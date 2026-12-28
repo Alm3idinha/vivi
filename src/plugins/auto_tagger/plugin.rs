@@ -6,102 +6,102 @@ impl Plugin for AutoTagger {
     fn manifest(&self) -> Manifest {
         Manifest::builtin(
             ID,
-            "Auto-tagger",
-            "Identifies songs by their audio (AcoustID fingerprint) or tags, looks them up on MusicBrainz, Deezer, iTunes, Last.fm and Discogs and writes tags, hi-res covers and optional LRCLIB synced lyrics after a preview that shows each field's source. Originals are backed up.",
+            i18n::tr_mark("Auto-tagger"),
+            i18n::tr_mark("Identifies songs by their audio (AcoustID fingerprint) or tags, looks them up on MusicBrainz, Deezer, iTunes, Last.fm and Discogs and writes tags, hi-res covers and optional LRCLIB synced lyrics after a preview that shows each field's source. Originals are backed up."),
             "tag",
         )
-        .contribute(contrib::CONTEXT_ITEM, "Auto-tag…", "open-path")
-        .contribute(contrib::CONTEXT_PLAYER, "Auto-tag this file…", "open")
+        .contribute(contrib::CONTEXT_ITEM, i18n::tr_mark("Auto-tag…"), "open-path")
+        .contribute(contrib::CONTEXT_PLAYER, i18n::tr_mark("Auto-tag this file…"), "open")
         .when(&["local", "audio"])
-        .contribute(contrib::PALETTE_COMMAND, "Auto-tag the playing file", "open")
+        .contribute(contrib::PALETTE_COMMAND, i18n::tr_mark("Auto-tag the playing file"), "open")
         .setting(SettingSpec::secret(
             "acoustid-key",
-            "AcoustID API key",
-            "Optional. Register a free application at acoustid.org/new-application for audio fingerprint matching; without it songs are matched by tags or file name.",
+            i18n::tr_mark("AcoustID API key"),
+            i18n::tr_mark("Optional. Register a free application at acoustid.org/new-application for audio fingerprint matching; without it songs are matched by tags or file name."),
         ))
         .setting(SettingSpec::toggle(
             "cover",
-            "Embed cover art",
-            "Download the front cover from the Cover Art Archive.",
+            i18n::tr_mark("Embed cover art"),
+            i18n::tr_mark("Download the front cover from the Cover Art Archive."),
             true,
         ))
         .setting(SettingSpec::toggle(
             "deezer",
             "Deezer",
-            "Fill album, track, date and add a 1000 px cover from Deezer (no account needed).",
+            i18n::tr_mark("Fill album, track, date and add a 1000 px cover from Deezer (no account needed)."),
             true,
         ))
         .setting(SettingSpec::toggle(
             "itunes",
             "iTunes",
-            "Fill album, track, date, genre and add a 1400 px cover from the iTunes Search API (no account needed).",
+            i18n::tr_mark("Fill album, track, date, genre and add a 1400 px cover from the iTunes Search API (no account needed)."),
             true,
         ))
         .setting(SettingSpec::secret(
             "lastfm-key",
-            "Last.fm API key",
-            "Optional. Genre from Last.fm's top tags; create a free key at last.fm/api/account/create.",
+            i18n::tr_mark("Last.fm API key"),
+            i18n::tr_mark("Optional. Genre from Last.fm's top tags; create a free key at last.fm/api/account/create."),
         ))
         .setting(SettingSpec::secret(
             "discogs-token",
-            "Discogs token",
-            "Optional. Year, genre/style and cover from Discogs; personal access token from discogs.com/settings/developers.",
+            i18n::tr_mark("Discogs token"),
+            i18n::tr_mark("Optional. Year, genre/style and cover from Discogs; personal access token from discogs.com/settings/developers."),
         ))
         .setting(SettingSpec::toggle(
             "lyrics",
-            "Embed synced lyrics",
-            "Adds LRCLIB lyrics to the review: MP3 gets SYLT + USLT, FLAC/Ogg/Opus a LYRICS comment, M4A ©lyr (LRC text).",
+            i18n::tr_mark("Embed synced lyrics"),
+            i18n::tr_mark("Adds LRCLIB lyrics to the review: MP3 gets SYLT + USLT, FLAC/Ogg/Opus a LYRICS comment, M4A ©lyr (LRC text)."),
             false,
         ))
         .setting(SettingSpec::toggle(
             "rename",
-            "Suggest file names",
-            "When the audio fingerprint identifies a song, the review offers a new file name (unticked: renaming is opt-in). Never overwrites a file; characters not allowed in file names become _.",
+            i18n::tr_mark("Suggest file names"),
+            i18n::tr_mark("When the audio fingerprint identifies a song, the review offers a new file name (unticked: renaming is opt-in). Never overwrites a file; characters not allowed in file names become _."),
             true,
         ))
         .setting(SettingSpec::text(
             "rename-pattern",
-            "File name pattern",
-            "Fields: {artist} {title} {album} {albumartist} {year} {date} {track} {genre}.",
+            i18n::tr_mark("File name pattern"),
+            i18n::tr_mark("Fields: {artist} {title} {album} {albumartist} {year} {date} {track} {genre}."),
             "{artist} - {title}",
             "{artist} - {title}",
         ))
         .setting(SettingSpec::text(
             "folder",
-            "Library folder",
-            "Folder for Tag library folder; empty = first library folder.",
+            i18n::tr_mark("Library folder"),
+            i18n::tr_mark("Folder for Tag library folder; empty = first library folder."),
             "~/Music",
             "",
         ))
         .setting(SettingSpec::action(
             "open",
-            "Tag the playing file",
-            "Opens the preview dialog for the current file.",
-            "Tag file…",
+            i18n::tr_mark("Tag the playing file"),
+            i18n::tr_mark("Opens the preview dialog for the current file."),
+            i18n::tr_mark("Tag file…"),
         ))
         .setting(SettingSpec::action(
             "batch",
-            "Tag library folder",
-            "Finds confident matches for every audio file; you review before writing.",
-            "Tag folder…",
+            i18n::tr_mark("Tag library folder"),
+            i18n::tr_mark("Finds confident matches for every audio file; you review before writing."),
+            i18n::tr_mark("Tag folder…"),
         ))
         .setting(SettingSpec::action(
             "restore",
-            "Restore original tags",
-            "Puts back the tags of the playing file from before the first auto-tag.",
-            "Restore",
+            i18n::tr_mark("Restore original tags"),
+            i18n::tr_mark("Puts back the tags of the playing file from before the first auto-tag."),
+            i18n::tr_mark("Restore"),
         ))
         .setting(SettingSpec::toggle(
             "auto-identify",
-            "Identify untagged songs while playing",
-            "When a local song without title / artist tags starts, identify it in the background by its audio fingerprint (AcoustID). When the match is at least 70% sure, the player, the now-playing card, MPRIS and extensions show its title, artist and album; the file is not changed until you review and apply the tags.",
+            i18n::tr_mark("Identify untagged songs while playing"),
+            i18n::tr_mark("When a local song without title / artist tags starts, identify it in the background by its audio fingerprint (AcoustID). When the match is at least 70% sure, the player, the now-playing card, MPRIS and extensions show its title, artist and album; the file is not changed until you review and apply the tags."),
             false,
         ))
         .setting(SettingSpec::action(
             "forget",
-            "Forget cached results",
-            "Each file's AcoustID answer is remembered (by path, size and modification time, at most 300 files) so identifying it again, playing it again or tagging its folder needs no new fingerprint. Clear it to look every file up again.",
-            "Forget",
+            i18n::tr_mark("Forget cached results"),
+            i18n::tr_mark("Each file's AcoustID answer is remembered (by path, size and modification time, at most 300 files) so identifying it again, playing it again or tagging its folder needs no new fingerprint. Clear it to look every file up again."),
+            i18n::tr_mark("Forget"),
         ))
     }
     fn setting_changed(&mut self, _cx: &Ctx, key: &str) {
@@ -157,10 +157,10 @@ impl Plugin for AutoTagger {
             }
             "restore" => match cx.local_path() {
                 Some(p) => match restore(&backup_dir(), &p) {
-                    Ok(()) => cx.toast("Original tags restored"),
+                    Ok(()) => cx.toast(i18n::tr("Original tags restored")),
                     Err(e) => cx.toast(&e),
                 },
-                None => cx.toast("Play a local file first"),
+                None => cx.toast(i18n::tr("Play a local file first")),
             },
             "search" => self.start(cx),
             "acoustid" => self.external(cx, args),
@@ -173,24 +173,30 @@ impl Plugin for AutoTagger {
                         self.straight_to_review = true;
                         self.open(cx, p);
                     }
-                    None => cx.toast("Auto-tagger: the identified file is gone"),
+                    None => cx.toast(i18n::tr("Auto-tagger: the identified file is gone")),
                 }
             }
             "forget" => {
                 self.auto.tried.clear();
                 match forget_cached() {
-                    Ok(n) => cx.toast(&format!(
-                        "Auto-tagger: forgot the cached results of {n} file{}",
-                        if n == 1 { "" } else { "s" }
-                    )),
-                    Err(e) => cx.toast(&format!("Auto-tagger: could not clear the cache: {e}")),
+                    Ok(n) => {
+                        let count = i18n::tr_n("{n} file", "{n} files", n as u64);
+                        cx.toast(&i18n::tr1(
+                            "Auto-tagger: forgot the cached results of {}",
+                            count,
+                        ));
+                    }
+                    Err(e) => cx.toast(&i18n::tr1("Auto-tagger: could not clear the cache: {}", e)),
                 }
             }
             "select" => {
                 if let Some(i) = idx() {
-                    cx.app
-                        .global::<crate::MusicDialogState>()
-                        .set_detail(self.detail(i).into());
+                    let st = cx.app.global::<crate::MusicDialogState>();
+                    st.set_detail(self.detail(i).into());
+                    Self::sync_secondary(cx.app, st.get_busy(), i as i32, self.rows.len());
+                } else {
+                    let st = cx.app.global::<crate::MusicDialogState>();
+                    Self::sync_secondary(cx.app, st.get_busy(), -1, self.rows.len());
                 }
             }
             "primary" => self.review(cx, idx().into_iter().collect()),
@@ -256,7 +262,7 @@ impl Plugin for AutoTagger {
             "open-folder" => {
                 if let Some(r) = idx().and_then(|i| self.results.get(i)) {
                     if let Some(d) = r.path.parent() {
-                        let _ = std::process::Command::new("xdg-open").arg(d).spawn();
+                        crate::settings::open_url(&d.to_string_lossy());
                     }
                 }
             }
@@ -301,13 +307,11 @@ impl Plugin for AutoTagger {
                     self.rows = r;
                     self.show_rows(cx, None);
                     let s = if self.rows.is_empty() {
-                        "No match found on MusicBrainz".to_string()
+                        i18n::tr("No match found on MusicBrainz").to_string()
                     } else {
-                        format!(
-                            "{} candidate{}. Select one to preview the changes.",
-                            self.rows.len(),
-                            if self.rows.len() == 1 { "" } else { "s" }
-                        )
+                        let count =
+                            i18n::tr_n("{n} candidate", "{n} candidates", self.rows.len() as u64);
+                        i18n::tr1("{}. Select one to preview the changes.", count)
                     };
                     let s = if note.is_empty() {
                         s
@@ -369,17 +373,18 @@ impl Plugin for AutoTagger {
                     cx.app.global::<crate::TagReview>().set_busy(false);
                     self.render_summary(cx);
                     cx.app.global::<crate::TagReview>().set_status(
-                        "Backups kept in ~/.local/share/vivi/tag-backups · Undo restores tags, covers and names".into(),
+                        i18n::tr("Backups kept in ~/.local/share/vivi/tag-backups · Undo restores tags, covers and names").into(),
                     );
                     let (t, _, _, f) = result_counts(&self.results);
-                    cx.toast(&format!(
-                        "Auto-tagger: {t} tagged{}",
-                        if f > 0 {
-                            format!(", {f} failed")
-                        } else {
-                            String::new()
-                        }
-                    ));
+                    let msg = if f > 0 {
+                        i18n::tr_fmt(
+                            "Auto-tagger: {tagged} tagged, {failed} failed",
+                            &[("tagged", &t), ("failed", &f)],
+                        )
+                    } else {
+                        i18n::tr1("Auto-tagger: {} tagged", t)
+                    };
+                    cx.toast(&msg);
                     return;
                 }
             }

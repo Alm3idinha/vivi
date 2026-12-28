@@ -24,21 +24,24 @@ component VizRow inherits ListRow {
 
 export component VizDropdown inherits Rectangle {
     in property <[string]> modes;
+    in property <[string]> labels;
     in property <int> mode;
     // Tallest the list may get (the window below the button); it scrolls beyond that.
     in property <length> max-popup: 600px;
     in property <length> box-width: 180px;
-    in property <string> accessible-name: "Visualizer";
+    in property <string> accessible-name: @tr("Visualizer");
     in property <bool> show-icons: true;
     callback select(int);
+    property <bool> has-labels: root.labels.length == root.modes.length && root.labels.length > 0;
+    property <string> current-label: (root.modes.length > 0 && root.mode >= 0 && root.mode < root.modes.length) ? (root.has-labels ? root.labels[root.mode] : root.modes[root.mode]) : "";
     width: box-width; height: 32px; border-radius: Metrics.radius-md;
     background: ta.has-hover ? Theme.popup-hover : Theme.bar;
     HorizontalLayout {
         padding-left: 12px; padding-right: 8px; spacing: 6px;
-        Text { text: (root.modes.length > 0 && root.mode >= 0 && root.mode < root.modes.length) ? root.modes[root.mode] : ""; color: Theme.fg-a2; font-size: Metrics.font-md; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+        Text { text: root.current-label; color: Theme.fg-a2; font-size: Metrics.font-md; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
         Icon { y: (parent.height - 18px) / 2; width: 18px; height: 18px; source: @image-url("../assets/icons/chevron-down.svg"); tint: Theme.fg-a2; }
     }
-    ta := TouchArea { accessible-role: combobox; accessible-label: root.accessible-name; accessible-value: (root.modes.length > 0 && root.mode >= 0 && root.mode < root.modes.length) ? root.modes[root.mode] : ""; accessible-action-default => { pop.show(); } mouse-cursor: pointer; clicked => { pop.show(); } }
+    ta := TouchArea { accessible-role: combobox; accessible-label: root.accessible-name; accessible-value: root.current-label; accessible-action-default => { pop.show(); } mouse-cursor: pointer; clicked => { pop.show(); } }
     pop := PopupWindow {
         x: 0; y: root.height + 4px;
         width: root.width;
@@ -51,7 +54,7 @@ export component VizDropdown inherits Rectangle {
                 VerticalLayout {
                     padding: 4px; alignment: start;
                     for m[i] in root.modes: VizRow {
-                        index: i; text: m; selected: i == root.mode; show-icon: root.show-icons;
+                        index: i; text: root.has-labels ? root.labels[i] : m; selected: i == root.mode; show-icon: root.show-icons;
                         clicked => { root.select(i); pop.close(); }
                     }
                 }
@@ -77,7 +80,7 @@ export component VizView inherits Rectangle {
     changed accent => { root.wake(); }
     changed bg => { root.wake(); }
     accessible-role: AccessibleRole.image;
-    accessible-label: root.note != "" ? "Audio visualizer, " + root.note : "Audio visualizer";
+    accessible-label: root.note != "" ? @tr("Audio visualizer, {}", root.note) : @tr("Audio visualizer");
     background: Theme.bg-b1;
     Image { width: 100%; height: 100%; source: root.frame; image-fit: fill; }
     if root.has-cover && root.cover-size > 0: Rectangle {

@@ -2,7 +2,36 @@
 
 use crate::*;
 use slint::{ComponentHandle, Model};
+use std::cell::RefCell;
 use std::rc::Rc;
+
+thread_local! {
+    /// Screenshot hook (`VIVI_VOLUME`). Owns `Rc<Player>` until it fires (#134).
+    static VOLUME: RefCell<Option<slint::Timer>> = const { RefCell::new(None) };
+    /// Weak handles so locale refresh does not keep `Player` alive past shutdown (#134).
+    static LOCALE_STATE: RefCell<Option<(slint::Weak<AppWindow>, std::rc::Weak<Player>)>> =
+        const { RefCell::new(None) };
+}
+
+pub fn refresh_locale() {
+    let state = LOCALE_STATE.with(|slot| {
+        slot.borrow()
+            .as_ref()
+            .and_then(|(w, p)| Some((w.upgrade()?, p.upgrade()?)))
+    });
+    if let Some((a, p)) = state {
+        refresh_lists(&a, &p, false);
+    }
+}
+
+/// Drop the volume timer if a screenshot run quit before it fired (#134).
+pub(crate) fn release() {
+    VOLUME.with(|slot| {
+        if let Some(timer) = slot.borrow_mut().take() {
+            timer.stop();
+        }
+    });
+}
 
 pub(crate) fn items(v: impl IntoIterator<Item = (String, String, bool)>) -> slint::ModelRc<Item> {
     let v: Vec<Item> = v
@@ -109,6 +138,10 @@ pub(crate) fn refresh_lists(a: &AppWindow, p: &Player, log: bool) {
 }
 
 pub(crate) fn side_panel(app: &AppWindow, player: &Rc<Player>, log: bool) {
+    let weak = app.as_weak();
+    let weak_player = Rc::downgrade(player);
+    LOCALE_STATE.with(|slot| *slot.borrow_mut() = Some((weak, weak_player)));
+    crate::i18n::register_refresh_hook(refresh_locale);
     let p = player.clone();
     let weak = app.as_weak();
     app.global::<crate::Panel>()
@@ -184,8 +217,8 @@ pub(crate) fn side_panel(app: &AppWindow, player: &Rc<Player>, log: bool) {
     let p = player.clone();
     app.global::<crate::Panel>().on_load_sub(move || {
         if let Some(f) = rfd::FileDialog::new()
-            .set_title("Add subtitles")
-            .add_filter("Subtitles", &["srt", "ass", "ssa", "vtt", "sub"])
+            .set_title(i18n::tr("Add subtitles"))
+            .add_filter(i18n::tr("Subtitles"), &["srt", "ass", "ssa", "vtt", "sub"])
             .pick_file()
         {
             let path = f.to_string_lossy().replace('"', "\\\"");
@@ -224,7 +257,18 @@ pub(crate) fn side_panel(app: &AppWindow, player: &Rc<Player>, log: bool) {
             .and_then(|v| v.parse::<f64>().ok())
         {
             let p = player.clone();
-            slint::Timer::single_shot(Duration::from_millis(2000), move || p.set_volume(v));
+            // Kept, not `single_shot`, so shutdown can drop the player it owns (#134).
+            let timer = slint::Timer::default();
+            timer.start(
+                slint::TimerMode::SingleShot,
+                Duration::from_millis(2000),
+                move || p.set_volume(v),
+            );
+            VOLUME.with(|slot| {
+                if let Some(prev) = slot.borrow_mut().replace(timer) {
+                    prev.stop();
+                }
+            });
         }
         // `VIVI_PLUGIN_CMDS="free-music open|free-music chip Jazz"`: plugin commands,
         // one every 4 s (screenshots of plugin dialogs).

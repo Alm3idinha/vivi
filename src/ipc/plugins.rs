@@ -5,13 +5,23 @@ use crate::error::Error;
 use crate::player::Player;
 use crate::AppWindow;
 
+pub(crate) fn plugin_summary_json(m: &crate::plugins::Manifest, on: bool) -> Value {
+    json!({ "id": m.id, "name": m.name, "version": m.version,
+        "kind": format!("{:?}", m.origin).to_lowercase(), "enabled": on })
+}
+
+pub(crate) fn plugin_info_json(m: &crate::plugins::Manifest, on: bool) -> Value {
+    json!({ "id": m.id, "name": m.name, "description": m.description,
+        "version": m.version, "author": m.author,
+        "kind": format!("{:?}", m.origin).to_lowercase(), "enabled": on,
+        "settings": m.settings.iter().map(|s| json!({ "key": s.key, "title": s.title, "info": s.info }))
+            .collect::<Vec<_>>() })
+}
+
 pub(super) fn plugins(_a: &AppWindow, _p: &Player, _args: &Value) -> Result<Value, Error> {
     Ok(json!(crate::plugins::states()
         .into_iter()
-        .map(
-            |(m, on)| json!({ "id": m.id, "name": m.name, "version": m.version,
-        "kind": format!("{:?}", m.origin).to_lowercase(), "enabled": on })
-        )
+        .map(|(m, on)| plugin_summary_json(&m, on))
         .collect::<Vec<_>>()))
 }
 
@@ -21,13 +31,7 @@ pub(super) fn plugin_info(_a: &AppWindow, _p: &Player, args: &Value) -> Result<V
         .into_iter()
         .find(|(m, _)| m.id == id)
         .ok_or_else(|| format!("unknown plugin {id:?}; see list_plugins"))?;
-    Ok(
-        json!({ "id": m.id, "name": m.name, "description": m.description,
-        "version": m.version, "author": m.author,
-        "kind": format!("{:?}", m.origin).to_lowercase(), "enabled": on,
-        "settings": m.settings.iter().map(|s| json!({ "key": s.key, "title": s.title, "info": s.info }))
-            .collect::<Vec<_>>() }),
-    )
+    Ok(plugin_info_json(&m, on))
 }
 
 pub(super) fn lyrics(a: &AppWindow, _p: &Player, _args: &Value) -> Result<Value, Error> {
@@ -40,7 +44,7 @@ pub(super) fn lyrics(a: &AppWindow, _p: &Player, _args: &Value) -> Result<Value,
     Ok(
         json!({ "available": !lines.is_empty(), "synced": !lines.is_empty() && !a.global::<crate::Lyrics>().get_plain(),
         "current_line": a.global::<crate::Lyrics>().get_index(), "lines": lines,
-        "source": a.global::<crate::Lyrics>().get_source().as_str(), "offset_seconds": a.global::<crate::Lyrics>().get_offset(),
+        "source": a.global::<crate::Lyrics>().get_source_en().as_str(), "offset_seconds": a.global::<crate::Lyrics>().get_offset(),
         "karaoke": a.global::<crate::Overlays>().get_karaoke_open() }),
     )
 }

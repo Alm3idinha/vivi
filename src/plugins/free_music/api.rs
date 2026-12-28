@@ -438,7 +438,7 @@ pub(crate) fn jamendo_get(
                     .as_str()
                     .filter(|m| !m.is_empty())
                     .map(|m| scrub(m.to_string(), key))
-                    .unwrap_or("request failed (check the client ID)".into())
+                    .unwrap_or_else(|| { i18n::tr("request failed (check the client ID)").into() })
             ));
         }
         last = jamendo_tracks(&v);
@@ -473,8 +473,11 @@ pub fn jamendo_search(key: &str, q: &Query) -> Result<(Vec<Track>, bool), String
     // Interleave so that every way of asking contributes its best hits first.
     let lists: Vec<Vec<Track>> = hs
         .into_iter()
-        .filter_map(
-            |h| match h.join().unwrap_or_else(|_| Err("Jamendo: failed".into())) {
+        .filter_map(|h| {
+            match h
+                .join()
+                .unwrap_or_else(|_| Err(i18n::tr("Jamendo: failed").into()))
+            {
                 Ok(v) => {
                     more |= v.len() >= PAGE;
                     Some(v)
@@ -483,8 +486,8 @@ pub fn jamendo_search(key: &str, q: &Query) -> Result<(Vec<Track>, bool), String
                     err = Some(e);
                     None
                 }
-            },
-        )
+            }
+        })
         .collect();
     for i in 0..PAGE {
         for l in &lists {
@@ -677,7 +680,9 @@ pub struct DlProgress {
 pub fn download(t: &Track, dir: &Path, progress: &DlProgress) -> Result<PathBuf, String> {
     use std::io::{Read, Write};
     if t.download.is_empty() {
-        return Err("The artist does not allow downloads of this track (preview only)".into());
+        return Err(
+            i18n::tr("The artist does not allow downloads of this track (preview only)").into(),
+        );
     }
     let out = target(t, dir);
     std::fs::create_dir_all(out.parent().unwrap_or(dir)).map_err(|e| e.to_string())?;
@@ -686,7 +691,7 @@ pub fn download(t: &Track, dir: &Path, progress: &DlProgress) -> Result<PathBuf,
         .call()
         .map_err(|e| e.to_string())?;
     if !r.status().is_success() {
-        return Err(format!("download failed ({})", r.status()));
+        return Err(i18n::tr1("download failed ({})", r.status()));
     }
     let total: u64 = r
         .headers()
@@ -714,11 +719,11 @@ pub fn download(t: &Track, dir: &Path, progress: &DlProgress) -> Result<PathBuf,
                 progress.pm.store(pm.min(999) as u32, Ordering::Relaxed);
             }
             if progress.cancel.load(Ordering::Relaxed) {
-                return Err("Cancelled".into());
+                return Err(i18n::tr("Cancelled").into());
             }
         }
         if got == 0 {
-            return Err("empty download".into());
+            return Err(i18n::tr("empty download").into());
         }
         let cover_url = if t.cover_full.is_empty() {
             &t.cover

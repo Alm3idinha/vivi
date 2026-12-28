@@ -13,6 +13,7 @@
 //! `path|size` keys) are imported once at startup or on `vivi-sub-offset-import`; the
 //! marker `offsets.imported` next to that file records the handover.
 
+use crate::i18n;
 use crate::player::Player;
 use crate::AppWindow;
 use slint::ComponentHandle;
@@ -200,17 +201,11 @@ pub fn set(a: &AppWindow, p: &Player, o: f64, toast: bool) {
     show(a, o);
     if toast {
         let what = if o == 0.0 {
-            "Subtitle offset reset".to_string()
+            i18n::tr("Subtitle offset reset").to_string()
+        } else if key.is_some() {
+            i18n::tr1("Subtitle offset {} · saved for this file", offset_label(o))
         } else {
-            format!(
-                "Subtitle offset {}{}",
-                offset_label(o),
-                if key.is_some() {
-                    " · saved for this file"
-                } else {
-                    ""
-                }
-            )
+            i18n::tr1("Subtitle offset {}", offset_label(o))
         };
         crate::plugins::toast(a, &what);
     }
@@ -240,7 +235,7 @@ pub fn sync(a: &AppWindow, p: &Player) {
         Some(script) => p.cmd("script-message-to", &[&script, "sync"]),
         None => crate::plugins::toast(
             a,
-            "Install Subtitle Auto-Sync (Settings → Extensions → Browse) to align subtitles to the audio",
+            i18n::tr("Install Subtitle Auto-Sync (Settings → Extensions → Browse) to align subtitles to the audio"),
         ),
     }
 }

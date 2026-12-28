@@ -128,7 +128,7 @@ pub fn set(app: &AppWindow, player: &Player, st: i32, toast: bool) {
     let st = clamp(st);
     apply(app, player, st);
     if toast {
-        crate::plugins::toast(app, &format!("Pitch: {}", label(st)));
+        crate::plugins::toast(app, &crate::i18n::tr1("Pitch: {}", label(st)));
     }
 }
 

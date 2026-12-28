@@ -110,6 +110,7 @@ pub struct Hit {
     pub uploaded: String,
 }
 
+#[cfg_attr(not(unix), allow(dead_code))]
 impl Hit {
     pub fn to_json(&self) -> serde_json::Value {
         serde_json::json!({
@@ -274,23 +275,67 @@ pub(crate) fn safe_url(u: &str) -> bool {
     matches!(host.as_str(), "localhost" | "127.0.0.1" | "[::1]")
 }
 
-/// A network error as a short message, never with a URL (download links carry a
-/// one-time token).
-pub(crate) fn net_err(e: ureq::Error) -> String {
-    use ureq::Error as E;
-    match e {
-        E::StatusCode(c) => api_err(c, ""),
-        E::Timeout(_) => "OpenSubtitles did not answer in time; try again".into(),
-        E::HostNotFound | E::ConnectionFailed | E::Io(_) => {
-            "Could not reach OpenSubtitles; check the internet connection".into()
+/// Typed API error so IPC/MCP callers always emit canonical English while UI paths
+/// resolve the active locale on the UI thread.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum ApiError {
+    Msg(&'static str),
+    StatusAuth(String),
+    StatusCode(u16),
+    StatusMessage(String),
+    DownloadHttp(u16),
+    Raw(String),
+}
+
+impl ApiError {
+    pub(crate) fn english(&self) -> String {
+        match self {
+            ApiError::Msg(s) => (*s).to_string(),
+            ApiError::StatusAuth(msg) => {
+                format!("OpenSubtitles: {msg} (check the API key and login)")
+            }
+            ApiError::StatusCode(code) => format!("OpenSubtitles error {code}"),
+            ApiError::StatusMessage(msg) => format!("OpenSubtitles: {msg}"),
+            ApiError::DownloadHttp(code) => format!("Subtitle download failed (HTTP {code})"),
+            ApiError::Raw(s) => s.clone(),
         }
-        E::TooManyRedirects | E::RedirectFailed => "OpenSubtitles: unexpected redirect".into(),
-        E::BodyExceedsLimit(_) => "OpenSubtitles: answer too large".into(),
-        _ => "OpenSubtitles: network error".into(),
+    }
+
+    pub(crate) fn localized(&self) -> String {
+        match self {
+            ApiError::Msg(s) => i18n::tr_dyn(s).into_owned(),
+            ApiError::StatusAuth(msg) => {
+                i18n::tr1("OpenSubtitles: {} (check the API key and login)", msg)
+            }
+            ApiError::StatusCode(code) => i18n::tr1("OpenSubtitles error {}", code),
+            ApiError::StatusMessage(msg) => format!("OpenSubtitles: {msg}"),
+            ApiError::DownloadHttp(code) => i18n::tr1("Subtitle download failed (HTTP {})", code),
+            ApiError::Raw(s) => s.clone(),
+        }
     }
 }
 
-pub(crate) fn api_err(code: u16, body: &str) -> String {
+/// A network error as a short message, never with a URL (download links carry a
+/// one-time token).
+pub(crate) fn net_err(e: ureq::Error) -> ApiError {
+    use ureq::Error as E;
+    match e {
+        E::StatusCode(c) => api_err(c, ""),
+        E::Timeout(_) => ApiError::Msg(i18n::tr_mark(
+            "OpenSubtitles did not answer in time; try again",
+        )),
+        E::HostNotFound | E::ConnectionFailed | E::Io(_) => ApiError::Msg(i18n::tr_mark(
+            "Could not reach OpenSubtitles; check the internet connection",
+        )),
+        E::TooManyRedirects | E::RedirectFailed => {
+            ApiError::Msg(i18n::tr_mark("OpenSubtitles: unexpected redirect"))
+        }
+        E::BodyExceedsLimit(_) => ApiError::Msg(i18n::tr_mark("OpenSubtitles: answer too large")),
+        _ => ApiError::Msg(i18n::tr_mark("OpenSubtitles: network error")),
+    }
+}
+
+pub(crate) fn api_err(code: u16, body: &str) -> ApiError {
     let msg = serde_json::from_str::<serde_json::Value>(body)
         .ok()
         .and_then(|v| {
@@ -301,12 +346,18 @@ pub(crate) fn api_err(code: u16, body: &str) -> String {
         })
         .unwrap_or_default();
     match code {
-        401 | 403 if msg.is_empty() => "OpenSubtitles rejected the API key or login".into(),
-        401 | 403 => format!("OpenSubtitles: {msg} (check the API key and login)"),
-        406 if msg.is_empty() => "OpenSubtitles: daily download limit reached".into(),
-        429 => "OpenSubtitles: too many requests, try again later".into(),
-        _ if msg.is_empty() => format!("OpenSubtitles error {code}"),
-        _ => format!("OpenSubtitles: {msg}"),
+        401 | 403 if msg.is_empty() => {
+            ApiError::Msg(i18n::tr_mark("OpenSubtitles rejected the API key or login"))
+        }
+        401 | 403 => ApiError::StatusAuth(msg),
+        406 if msg.is_empty() => {
+            ApiError::Msg(i18n::tr_mark("OpenSubtitles: daily download limit reached"))
+        }
+        429 => ApiError::Msg(i18n::tr_mark(
+            "OpenSubtitles: too many requests, try again later",
+        )),
+        _ if msg.is_empty() => ApiError::StatusCode(code),
+        _ => ApiError::StatusMessage(msg),
     }
 }
 
@@ -424,7 +475,7 @@ pub(crate) fn search_params(q: &Query, langs: &str) -> Vec<(&'static str, String
     p
 }
 
-pub(crate) fn search(c: &Creds, q: &Query, langs: &str) -> Result<Vec<Hit>, String> {
+pub(crate) fn search(c: &Creds, q: &Query, langs: &str) -> Result<Vec<Hit>, ApiError> {
     let a = agent();
     let mut req = a
         .get(format!("{}/subtitles", api_base()))
@@ -439,13 +490,14 @@ pub(crate) fn search(c: &Creds, q: &Query, langs: &str) -> Result<Vec<Hit>, Stri
     if !r.status().is_success() {
         return Err(api_err(r.status().as_u16(), &body));
     }
-    let v: serde_json::Value =
-        serde_json::from_str(&body).map_err(|_| "OpenSubtitles: unreadable answer".to_string())?;
+    let v: serde_json::Value = serde_json::from_str(&body)
+        .map_err(|_| ApiError::Msg(i18n::tr_mark("OpenSubtitles: unreadable answer")))?;
     Ok(parse_search(&v))
 }
 
 /// Hash search first, then by IMDb id / name; `partial` gets the hash results early.
-/// Returns the merged list and an error of the name search (kept when hash hits exist).
+/// Returns canonical English errors for IPC/MCP callers.
+#[cfg_attr(not(unix), allow(dead_code))]
 pub fn search_all(
     c: &Creds,
     path: Option<&Path>,
@@ -453,6 +505,17 @@ pub fn search_all(
     langs: &str,
     partial: impl Fn(&[Hit]),
 ) -> Result<Vec<Hit>, String> {
+    search_all_err(c, path, text, langs, partial).map_err(|e| e.english())
+}
+
+/// Like [`search_all`], returning a typed [`ApiError`] so UI callers can localize on display.
+pub(crate) fn search_all_err(
+    c: &Creds,
+    path: Option<&Path>,
+    text: &str,
+    langs: &str,
+    partial: impl Fn(&[Hit]),
+) -> Result<Vec<Hit>, ApiError> {
     let hash = path.and_then(|p| moviehash(p).ok());
     let mut by_hash = Vec::new();
     if let Some(h) = &hash {
@@ -511,7 +574,7 @@ pub fn auto_pick(
         hash: Some(hash),
         ..Default::default()
     };
-    let Some(best) = best_exact(&search(c, &q, langs)?) else {
+    let Some(best) = best_exact(&search(c, &q, langs).map_err(|e| e.english())?) else {
         return Ok(None);
     };
     let (p, left) = download(c, best.file_id, dir)?;
@@ -555,7 +618,7 @@ fn post(
     url: &str,
     token: Option<&str>,
     body: serde_json::Value,
-) -> Result<serde_json::Value, (u16, String)> {
+) -> Result<serde_json::Value, (u16, ApiError)> {
     let mut req = a
         .post(url)
         .header("Api-Key", key)
@@ -569,12 +632,16 @@ fn post(
     if !r.status().is_success() {
         return Err((code, api_err(code, &s)));
     }
-    serde_json::from_str::<serde_json::Value>(&s)
-        .map_err(|_| (code, "OpenSubtitles: unreadable answer".into()))
+    serde_json::from_str::<serde_json::Value>(&s).map_err(|_| {
+        (
+            code,
+            ApiError::Msg(i18n::tr_mark("OpenSubtitles: unreadable answer")),
+        )
+    })
 }
 
 /// The cached login for these credentials, or a new one (`fresh`: always log in again).
-fn login(a: &ureq::Agent, c: &Creds, base: &str, fresh: bool) -> Result<Session, String> {
+fn login(a: &ureq::Agent, c: &Creds, base: &str, fresh: bool) -> Result<Session, ApiError> {
     let id = who(c, base);
     let mut cache = SESSION.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(s) = cache
@@ -594,7 +661,7 @@ fn login(a: &ureq::Agent, c: &Creds, base: &str, fresh: bool) -> Result<Session,
     let token = v["token"]
         .as_str()
         .filter(|t| !t.is_empty())
-        .ok_or("OpenSubtitles: login failed")?
+        .ok_or(ApiError::Msg(i18n::tr_mark("OpenSubtitles: login failed")))?
         .to_string();
     let s = Session {
         who: id,
@@ -627,18 +694,38 @@ pub(crate) fn session_base(base: &str, host: &str) -> String {
 }
 
 /// Download a subtitle into `dir` (reusing a cached copy). Returns the file and the
-/// downloads left today when the API said so.
+/// downloads left today when the API said so, with canonical English errors for IPC/MCP.
 pub fn download(c: &Creds, file_id: i64, dir: &Path) -> Result<(PathBuf, Option<i64>), String> {
-    download_from(&api_base(), c, file_id, dir)
+    download_err(c, file_id, dir).map_err(|e| e.english())
 }
 
-/// [`download`] from the API at `base`.
+/// Like [`download`], returning a typed [`ApiError`] so UI callers can localize on display.
+pub(crate) fn download_err(
+    c: &Creds,
+    file_id: i64,
+    dir: &Path,
+) -> Result<(PathBuf, Option<i64>), ApiError> {
+    download_from_err(&api_base(), c, file_id, dir)
+}
+
+/// [`download`] from the API at `base`, returning canonical English errors.
+#[cfg(test)]
 pub(crate) fn download_from(
     base: &str,
     c: &Creds,
     file_id: i64,
     dir: &Path,
 ) -> Result<(PathBuf, Option<i64>), String> {
+    download_from_err(base, c, file_id, dir).map_err(|e| e.english())
+}
+
+/// [`download_err`] from the API at `base`.
+pub(crate) fn download_from_err(
+    base: &str,
+    c: &Creds,
+    file_id: i64,
+    dir: &Path,
+) -> Result<(PathBuf, Option<i64>), ApiError> {
     if let Some(p) = cached(dir, file_id) {
         return Ok((p, None));
     }
@@ -680,10 +767,7 @@ pub(crate) fn download_from(
     }
     let mut r = a.get(link).call().map_err(net_err)?;
     if !r.status().is_success() {
-        return Err(format!(
-            "Subtitle download failed (HTTP {})",
-            r.status().as_u16()
-        ));
+        return Err(ApiError::DownloadHttp(r.status().as_u16()));
     }
     let bytes = r
         .body_mut()
@@ -692,9 +776,11 @@ pub(crate) fn download_from(
         .read_to_vec()
         .map_err(net_err)?;
     if bytes.is_empty() {
-        return Err("OpenSubtitles sent an empty subtitle file".into());
+        return Err(ApiError::Msg(i18n::tr_mark(
+            "OpenSubtitles sent an empty subtitle file",
+        )));
     }
-    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(dir).map_err(|e| ApiError::Raw(e.to_string()))?;
     let out = dir.join(format!("{file_id}-{name}"));
     // Temp file + rename: a cut-off download is never taken for a cached subtitle (the
     // temp name does not start with the file id).
@@ -703,7 +789,7 @@ pub(crate) fn download_from(
         .and_then(|_| std::fs::rename(&tmp, &out))
         .map_err(|e| {
             let _ = std::fs::remove_file(&tmp);
-            e.to_string()
+            ApiError::Raw(e.to_string())
         })?;
     Ok((out, remaining))
 }

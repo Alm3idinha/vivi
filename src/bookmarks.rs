@@ -11,6 +11,7 @@
 //! for `mpv --chapters-file` or `ffmpeg -i in -i x.ffmetadata -map_metadata 1`). Settings
 //! → Privacy → *Clear bookmarks* deletes them all ([`clear_all`]).
 
+use crate::i18n;
 use crate::player::Player;
 use crate::{AppWindow, BookmarkRow};
 use serde::{Deserialize, Serialize};
@@ -90,7 +91,7 @@ pub fn short_time(t: f64) -> String {
 }
 
 pub fn default_label(t: f64) -> String {
-    format!("Bookmark at {}", short_time(t))
+    i18n::tr1("Bookmark at {}", short_time(t))
 }
 
 /// The bookmarks of `path` (empty when none).
@@ -305,6 +306,13 @@ fn player() -> Option<Rc<Player>> {
     PLAYER.with(|p| p.borrow().clone())
 }
 
+/// Drop the player kept for bookmark seeks (#134).
+pub fn release() {
+    PLAYER.with(|p| {
+        p.borrow_mut().take();
+    });
+}
+
 /// Rebuild the side-panel list and the seek-bar markers for the playing file.
 pub fn refresh() {
     let Some(a) = app() else { return };
@@ -420,7 +428,7 @@ pub fn add_here(p: &Player, label: &str, note: &str, log: bool) -> Result<usize,
             .position(|x| (x.time - t).abs() < SAME)
     }) {
         if let Some(a) = app() {
-            crate::plugins::toast(&a, &format!("Already bookmarked at {}", short_time(t)));
+            crate::plugins::toast(&a, &i18n::tr1("Already bookmarked at {}", short_time(t)));
         }
         if log {
             eprintln!("bookmark at {t:.2}: exists");
@@ -439,7 +447,7 @@ pub fn add_here(p: &Player, label: &str, note: &str, log: bool) -> Result<usize,
     if r.is_ok() {
         save();
         if let Some(a) = app() {
-            crate::plugins::toast(&a, &format!("Bookmarked {}", short_time(t)));
+            crate::plugins::toast(&a, &i18n::tr1("Bookmarked {}", short_time(t)));
         }
     }
     if log {
@@ -541,8 +549,8 @@ pub fn to_chapters_file(p: &Player, path: Option<PathBuf>) -> Result<PathBuf, St
         None => {
             let def = chapters_file_for(&file);
             let mut d = rfd::FileDialog::new()
-                .set_title("Save bookmarks as chapters")
-                .add_filter("FFmpeg metadata", &["ffmetadata", "txt"]);
+                .set_title(i18n::tr("Save bookmarks as chapters"))
+                .add_filter(i18n::tr("FFmpeg metadata"), &["ffmetadata", "txt"]);
             if let Some(dir) = def.parent().filter(|d| d.is_dir()) {
                 d = d.set_directory(dir);
             }
@@ -643,21 +651,28 @@ fn set_chapter_list(p: &Player, chapters: &[(String, f64)]) -> Result<(), String
 pub fn export(p: &Player, to: &str) {
     let msg = match to {
         "file" => match to_chapters_file(p, None) {
-            Ok(f) => format!(
+            Ok(f) => i18n::tr1(
                 "Chapters saved to {}",
                 f.file_name()
                     .map(|n| n.to_string_lossy().into_owned())
-                    .unwrap_or_default()
+                    .unwrap_or_default(),
             ),
             Err(e) if e.is_empty() => return,
+            Err(e) if e == "This file has no bookmarks" => {
+                i18n::tr("This file has no bookmarks").into()
+            }
             Err(e) => e,
         },
         _ => match to_chapters(p) {
-            Ok(0) => "Every bookmark is already a chapter".into(),
-            Ok(n) => format!(
-                "{n} bookmark{} added as chapters",
-                if n == 1 { "" } else { "s" }
+            Ok(0) => i18n::tr("Every bookmark is already a chapter").into(),
+            Ok(n) => i18n::tr_n(
+                "{n} bookmark added as chapters",
+                "{n} bookmarks added as chapters",
+                n as u64,
             ),
+            Err(e) if e == "This file has no bookmarks" => {
+                i18n::tr("This file has no bookmarks").into()
+            }
             Err(e) => e,
         },
     };

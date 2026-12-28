@@ -1,18 +1,24 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
 PackageIdentifier: Loafer19.Vivi
-PackageVersion: 0.16.6
-InstallerType: zip
-NestedInstallerType: portable
-NestedInstallerFiles:
-  - RelativeFilePath: vivi-0.16.6-windows-x64-portable\vivi.exe
-    PortableCommandAlias: vivi
-Dependencies:
-  PackageDependencies:
-    - PackageIdentifier: Microsoft.VCRedist.2015+.x64
-ReleaseDate: 2026-11-22
+PackageVersion: 0.16.10
+InstallerType: inno
+Scope: user
+UpgradeBehavior: install
+Commands:
+  - vivi
+ProductCode: '{B9287A0D-104B-47DD-A6DA-D9551641F5A7}_is1'
+AppsAndFeaturesEntries:
+  - DisplayName: Vivi
+    Publisher: Popelyshyn Ruslan
+    ProductCode: '{B9287A0D-104B-47DD-A6DA-D9551641F5A7}_is1'
+    InstallerType: inno
+ReleaseDate: 2026-12-23
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/Loafer19/vivi/releases/download/v0.16.6/vivi-0.16.6-windows-x64-portable.zip
-    InstallerSha256: A502F3FDEB6127DAB3514237D5E408A93357F29C105FE78FD996D3F6D4D79ECF
+    InstallerUrl: https://github.com/Loafer19/vivi/releases/download/v0.16.10/vivi-0.16.10-windows-x64-setup.exe
+    InstallerSha256: 5DB59C6E4D0BD73CB6A2CA9F3FE96C1563C84305584C4DBA42606A616284F736
+  - Architecture: arm64
+    InstallerUrl: https://github.com/Loafer19/vivi/releases/download/v0.16.10/vivi-0.16.10-windows-arm64-setup.exe
+    InstallerSha256: 7511741BAB2C6C95D795F1382B128FF032454670DFD11171A8411C6C2B7CAF34
 ManifestType: installer
 ManifestVersion: 1.10.0

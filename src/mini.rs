@@ -161,21 +161,20 @@ pub fn queue_meta(a: &AppWindow, p: &crate::player::Player, q: &[(String, bool)]
         .into_iter()
         .find(|t| t.2)
         .map(|t| t.1)
-        .unwrap_or_else(|| "Off".into());
+        .unwrap_or_else(|| crate::i18n::tr("Off").into());
     a.set_mini_sub(sub.into());
 }
 
 fn meta(n: usize, secs: f64) -> String {
-    let items = if n == 1 {
-        "1 item".to_string()
-    } else {
-        format!("{n} items")
-    };
+    let items = crate::i18n::tr_n("{n} item", "{n} items", n as u64);
     let m = (secs / 60.0).round() as i64;
     match m {
         0 => items,
-        m if m >= 60 => format!("{items} · {}h {}m", m / 60, m % 60),
-        m => format!("{items} · {m}m"),
+        m if m >= 60 => crate::i18n::tr_fmt(
+            "{items} · {h}h {m}m",
+            &[("items", &items), ("h", &(m / 60)), ("m", &(m % 60))],
+        ),
+        m => crate::i18n::tr_fmt("{items} · {m}m", &[("items", &items), ("m", &m)]),
     }
 }
 

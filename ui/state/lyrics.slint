@@ -14,6 +14,7 @@ export global Lyrics {
     in-out property <[KWord]> words;
     in-out property <int> rows;
     in-out property <string> source;
+    in-out property <string> source-en;
     in-out property <float> offset;
     in-out property <LyricsState> state: LyricsState.missing;
     in-out property <string> offset-label: "0.0 s";
@@ -35,7 +36,9 @@ export global Lyrics {
     in-out property <string> style: "Classic";
     in-out property <string> background: "Cover art";
     in-out property <[string]> styles: ["Stage", "Classic", "Neon"];
+    in-out property <[string]> style-labels;
     in-out property <[string]> backgrounds: ["None", "Cover art", "Spectrometer", "Scope", "Spectrum", "Envelope", "Radial", "Particles", "Pitch", "VU Meter"];
+    in-out property <[string]> background-labels;
     in-out property <float> line-progress;
     in-out property <image> cover;
     in-out property <bool> has-cover;

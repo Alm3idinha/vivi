@@ -54,7 +54,8 @@ pub fn backup(dir: &Path, path: &Path) -> Result<PathBuf, String> {
 /// Put back the tags saved by [`backup`] and delete the backup.
 pub fn restore(dir: &Path, path: &Path) -> Result<(), String> {
     let f = backup_file(dir, path);
-    let s = std::fs::read_to_string(&f).map_err(|_| "No tag backup for this file".to_string())?;
+    let s = std::fs::read_to_string(&f)
+        .map_err(|_| i18n::tr("No tag backup for this file").to_string())?;
     let j: serde_json::Value = serde_json::from_str(&s).map_err(|e| e.to_string())?;
     let tf = lofty::read_from_path(path).map_err(|e| e.to_string())?;
     let tt = tf.primary_tag_type();
@@ -108,7 +109,9 @@ pub fn write_tags(path: &Path, t: &Tags, cover: Option<&[u8]>) -> Result<(), Str
     if tf.tag(tt).is_none() {
         tf.insert_tag(Tag::new(tt));
     }
-    let tag = tf.tag_mut(tt).ok_or("cannot create a tag")?;
+    let tag = tf
+        .tag_mut(tt)
+        .ok_or_else(|| i18n::tr("cannot create a tag"))?;
     for (_, key, v) in t.fields() {
         if !v.is_empty() {
             tag.insert_text(key, v.to_string());
@@ -233,20 +236,66 @@ pub fn review_fields(old: &Tags, new: &Tags) -> Vec<(&'static str, String, Strin
     ]
 }
 
+/// Localized display label for a canonical tag or review field name.
+pub(crate) fn display_field_name(name: &str) -> std::borrow::Cow<'_, str> {
+    let s = match name {
+        "Title" => i18n::tr("Title"),
+        "Artist" => i18n::tr("Artist"),
+        "Album" => i18n::tr("Album"),
+        "Album artist" => i18n::tr("Album artist"),
+        "Date" => i18n::tr("Date"),
+        "Year" => i18n::tr("Year"),
+        "Track" => i18n::tr("Track"),
+        "Genre" => i18n::tr("Genre"),
+        "Lyrics" => i18n::tr("Lyrics"),
+        "File name" => i18n::tr("File name"),
+        "MusicBrainz recording" => i18n::tr("MusicBrainz recording"),
+        "MusicBrainz release" => i18n::tr("MusicBrainz release"),
+        "Copyright" => i18n::tr("Copyright"),
+        "Licence" => i18n::tr("Licence"),
+        "Comment" => i18n::tr("Comment"),
+        other => return std::borrow::Cow::Borrowed(other),
+    };
+    std::borrow::Cow::Borrowed(s)
+}
+
+/// Localized display label for a candidate or field source (brand names stay untranslated).
+pub(crate) fn display_source_name(src: &str) -> &str {
+    match src {
+        "LRCLIB synced" => i18n::tr("LRCLIB synced"),
+        "LRCLIB plain" => i18n::tr("LRCLIB plain"),
+        "Your pattern" => i18n::tr("Your pattern"),
+        "MusicBrainz search" => i18n::tr("MusicBrainz search"),
+        other => other,
+    }
+}
+
 /// Short form of lyrics for the review row: "Synced, 42 lines: first line".
 pub fn lyrics_summary(l: &str) -> String {
     if l.trim().is_empty() {
         return String::new();
     }
     let synced = lrc_lines(l);
-    let (kind, n, first) = if synced.is_empty() {
+    let (is_synced, n, first) = if synced.is_empty() {
         let lines: Vec<&str> = l.lines().filter(|x| !x.trim().is_empty()).collect();
-        ("Plain", lines.len(), lines.first().map(|x| x.to_string()))
+        (false, lines.len(), lines.first().map(|x| x.to_string()))
     } else {
         let first = synced.iter().find(|x| !x.1.is_empty()).map(|x| x.1.clone());
-        ("Synced", synced.len(), first)
+        (true, synced.len(), first)
     };
-    format!("{kind}, {n} lines: {}", first.unwrap_or_default())
+    let count = i18n::tr_n("{n} line", "{n} lines", n as u64);
+    let first = first.unwrap_or_default();
+    if is_synced {
+        i18n::tr_fmt(
+            "Synced, {count}: {first}",
+            &[("count", &count), ("first", &first)],
+        )
+    } else {
+        i18n::tr_fmt(
+            "Plain, {count}: {first}",
+            &[("count", &count), ("first", &first)],
+        )
+    }
 }
 
 /// Whether a proposed value would change the field (empty proposals never overwrite).
@@ -377,7 +426,7 @@ pub fn caa_images(release: &str) -> Vec<(String, String)> {
                 .collect();
             let front = im["front"].as_bool().unwrap_or(false);
             let label = if types.is_empty() {
-                "Image".to_string()
+                i18n::tr("Image").to_string()
             } else {
                 types.join(", ")
             };
@@ -396,7 +445,7 @@ pub fn cover_candidates(c: &Candidate, others: &[Candidate], max: usize) -> Vec<
     urls.extend(c.extra_covers.iter().cloned());
     if !c.release_group.is_empty() {
         urls.push((
-            "Group front".into(),
+            i18n::tr("Group front").into(),
             format!(
                 "https://coverartarchive.org/release-group/{}/front-500",
                 c.release_group

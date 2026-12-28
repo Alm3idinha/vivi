@@ -15,7 +15,7 @@ mod bookmarks;
 #[cfg(unix)]
 mod playback;
 #[cfg(unix)]
-mod plugins;
+pub(crate) mod plugins;
 #[cfg(unix)]
 mod queue;
 #[cfg(unix)]
@@ -436,6 +436,15 @@ pub fn bound() -> bool {
     }
 }
 
+/// Drop the control-socket UI state (it holds the player). The socket file is
+/// removed by [`cleanup`] (#134).
+pub fn release() {
+    #[cfg(unix)]
+    IPC.with(|i| {
+        i.borrow_mut().take();
+    });
+}
+
 /// On exit: remove our control socket and the mpv IPC socket the Remote Control
 /// plugin opened (`$XDG_RUNTIME_DIR/vivi-mpv-<pid>.sock`).
 pub fn cleanup() {
@@ -732,8 +741,11 @@ mod tests {
             icon: String::new(),
             label: label.into(),
             command: cmd.into(),
+            origin: crate::plugins::Origin::Builtin,
             when: Default::default(),
             home: Default::default(),
+            name_l10n: Default::default(),
+            label_l10n: Default::default(),
         };
         let v = plugin_commands(&[
             (

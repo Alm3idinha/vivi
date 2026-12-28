@@ -104,18 +104,18 @@ pub fn apply_one(r: &Review, originals: &Path, session: &Path) -> FileResult {
         written: false,
     };
     if !r.on {
-        out.detail = "Unticked in the review".into();
+        out.detail = i18n::tr("Unticked in the review").into();
         return out;
     }
     if r.changes() == 0 {
-        out.detail = "Nothing to change: tags already match".into();
+        out.detail = i18n::tr("Nothing to change: tags already match").into();
         return out;
     }
     let (n, c) = match apply_review(r, originals, session) {
         Ok(v) => v,
         Err(e) => {
             out.status = "failed";
-            out.detail = format!("Tags not written: {e}");
+            out.detail = i18n::tr1("Tags not written: {}", e);
             return out;
         }
     };
@@ -128,34 +128,43 @@ pub fn apply_one(r: &Review, originals: &Path, session: &Path) -> FileResult {
                 (o.clone(), nv.clone())
             };
             let o = if o.is_empty() { "—".to_string() } else { o };
-            out.changes.push(format!("{f}:  {o}  →  {nv}"));
+            out.changes
+                .push(format!("{}:  {o}  →  {nv}", display_field_name(f)));
         }
     }
     if c {
-        out.changes.push(if r.old_cover.is_some() {
-            "Cover:  replaced".into()
-        } else {
-            "Cover:  embedded".into()
-        });
+        out.changes.push(
+            if r.old_cover.is_some() {
+                i18n::tr("Cover:  replaced")
+            } else {
+                i18n::tr("Cover:  embedded")
+            }
+            .into(),
+        );
     }
     out.status = if out.written { "tagged" } else { "skipped" };
-    out.detail = format!(
-        "{n} field{}{}",
-        if n == 1 { "" } else { "s" },
-        if c { " + cover" } else { "" }
-    );
+    let fields = i18n::tr_n("{n} field", "{n} fields", n as u64);
+    out.detail = if c {
+        i18n::tr1("{} + cover", fields)
+    } else {
+        fields
+    };
     if let (true, Some(name)) = (r.rename_on, &r.rename) {
         match rename_file(&r.path, name) {
             Ok(to) => {
                 out.changes.push(format!(
-                    "File name:  {}  →  {name}",
+                    "{}:  {}  →  {name}",
+                    i18n::tr("File name"),
                     r.path.file_name().unwrap_or_default().to_string_lossy()
                 ));
                 out.path = to;
                 out.status = "renamed";
                 out.written = true;
             }
-            Err(e) => out.detail += &format!(" · not renamed: {e}"),
+            Err(e) => {
+                out.detail += " · ";
+                out.detail += &i18n::tr1("not renamed: {}", e);
+            }
         }
     }
     out
@@ -177,7 +186,7 @@ pub(crate) fn external_rows(
                 old: old.clone(),
                 rename: rename_to(pattern, &cand.tags, path),
                 cand,
-                note: "Fingerprint: AcoustID plugin (fpcalc)".into(),
+                note: i18n::tr("Fingerprint: AcoustID plugin (fpcalc)").into(),
             });
         }
     }
@@ -201,11 +210,16 @@ pub(super) fn batch(dir: &Path, key: &str, pattern: &str, cancel: &AtomicBool, t
         if cancel.load(Ordering::Relaxed) {
             return;
         }
-        let _ = tx.send(Msg::Status(format!(
-            "{}% · identifying {}/{total}: {} · {found} matched, {skipped} skipped",
-            i * 100 / total.max(1),
-            i + 1,
-            p.file_name().unwrap_or_default().to_string_lossy()
+        let _ = tx.send(Msg::Status(i18n::tr_fmt(
+            "{pct}% · identifying {i}/{total}: {name} · {found} matched, {skipped} skipped",
+            &[
+                ("pct", &(i * 100 / total.max(1))),
+                ("i", &(i + 1)),
+                ("total", &total),
+                ("name", &p.file_name().unwrap_or_default().to_string_lossy()),
+                ("found", &found),
+                ("skipped", &skipped),
+            ],
         )));
         match identify(p, key) {
             Ok((old, c, notes)) => match c.into_iter().next() {
@@ -224,10 +238,14 @@ pub(super) fn batch(dir: &Path, key: &str, pattern: &str, cancel: &AtomicBool, t
             Err(_) => skipped += 1,
         }
     }
-    let pl = |n: usize| if n == 1 { "" } else { "es" };
-    let _ = tx.send(Msg::Done(format!(
-        "{total} audio file{}: {found} confident match{} to review, {skipped} unchanged or not found",
-        if total == 1 { "" } else { "s" },
-        pl(found)
+    let files = i18n::tr_n("{n} audio file", "{n} audio files", total as u64);
+    let matches = i18n::tr_n("{n} confident match", "{n} confident matches", found as u64);
+    let _ = tx.send(Msg::Done(i18n::tr_fmt(
+        "{files}: {matches} to review, {skipped} unchanged or not found",
+        &[
+            ("files", &files),
+            ("matches", &matches),
+            ("skipped", &skipped),
+        ],
     )));
 }

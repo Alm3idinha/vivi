@@ -111,7 +111,7 @@ export global Icons {
         "plugins"
     }
 
-    // Equalizer preset name → icon.
+    // Equalizer preset canonical id → icon.
     pure public function preset(n: string) -> image {
         return n == "Bass" ? @image-url("../../assets/icons/eq-full_bass.svg")
             : n == "Vocal" ? @image-url("../../assets/icons/eq-live.svg")

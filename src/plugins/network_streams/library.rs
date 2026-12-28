@@ -23,10 +23,10 @@ pub fn now_info(get: impl Fn(&str) -> Option<String>) -> String {
         .or_else(|| get("media-title"))
         .unwrap_or_default();
     if !title.is_empty() {
-        p.push(format!("Now playing: {title}"));
+        p.push(i18n::tr1("Now playing: {}", title));
     }
     if let Some(n) = get("metadata/by-key/icy-name").filter(|s| !s.is_empty()) {
-        p.push(format!("Station: {n}"));
+        p.push(i18n::tr1("Station: {}", n));
     }
     let codec = get("audio-codec-name").unwrap_or_default();
     let br = get("audio-bitrate")
@@ -35,16 +35,16 @@ pub fn now_info(get: impl Fn(&str) -> Option<String>) -> String {
         .map(|b| format!(" {:.0} kbps", b / 1000.0))
         .unwrap_or_default();
     if !codec.is_empty() {
-        p.push(format!("Audio: {codec}{br}"));
+        p.push(i18n::tr1("Audio: {}", format!("{codec}{br}")));
     }
     if let Some(v) = get("video-codec").filter(|s| !s.is_empty()) {
-        p.push(format!("Video: {v}"));
+        p.push(i18n::tr1("Video: {}", v));
     }
     if let Some(c) = get("demuxer-cache-duration").and_then(|c| c.parse::<f64>().ok()) {
-        p.push(format!("Buffer: {c:.1} s"));
+        p.push(i18n::tr1("Buffer: {} s", format!("{c:.1}")));
     }
     if p.is_empty() {
-        "Nothing is playing".into()
+        i18n::tr("Nothing is playing").into()
     } else {
         p.join("\n")
     }
@@ -101,14 +101,14 @@ pub(crate) fn update_playlist(url: &str, f: impl FnOnce(&mut Playlist)) {
 /// "3 h ago" style age of a Unix time.
 pub fn ago(t: u64, now: u64) -> String {
     if t == 0 {
-        return "never".into();
+        return i18n::tr("never").into();
     }
     let s = now.saturating_sub(t);
     match s {
-        0..=59 => "just now".into(),
-        60..=3599 => format!("{} min ago", s / 60),
-        3600..=86399 => format!("{} h ago", s / 3600),
-        _ => format!("{} d ago", s / 86400),
+        0..=59 => i18n::tr("just now").into(),
+        60..=3599 => i18n::tr1("{} min ago", s / 60),
+        3600..=86399 => i18n::tr1("{} h ago", s / 3600),
+        _ => i18n::tr1("{} d ago", s / 86400),
     }
 }
 
@@ -204,7 +204,11 @@ pub(crate) fn playlist_picks(v: &[Playlist]) -> Vec<Stream> {
     let now = now_secs();
     v.iter()
         .map(|p| {
-            let mut l = format!("{} channels · updated {}", p.count, ago(p.updated, now));
+            let channels = i18n::tr_n("{n} channel", "{n} channels", p.count as u64);
+            let mut l = i18n::tr_fmt(
+                "{channels} · updated {when}",
+                &[("channels", &channels), ("when", &ago(p.updated, now))],
+            );
             if !p.error.is_empty() {
                 l += &format!(" · ⚠ {}", p.error.chars().take(80).collect::<String>());
             }
@@ -233,6 +237,7 @@ pub enum Kind {
     Tv,
 }
 
+#[cfg_attr(not(unix), allow(dead_code))]
 impl Kind {
     pub fn parse(s: &str) -> Option<Self> {
         match s.trim().to_ascii_lowercase().as_str() {

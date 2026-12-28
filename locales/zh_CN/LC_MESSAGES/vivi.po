@@ -1,0 +1,6490 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: vivi\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Vivi-Autonym: 简体中文\n"
+
+msgid " · could not save next to the video ({})"
+msgstr " · 无法保存到视频旁（{}）"
+
+msgid " · saved as {}"
+msgstr " · 已保存为 {}"
+
+msgid "(optional)"
+msgstr "（可选）"
+
+msgid "- / =  pitch ±1 st   ·   0  reset   ·   L  Off / Text / Karaoke   ·   Ctrl L  search"
+msgstr "- / =  音高 ±1 半音   ·   0  重置   ·   L  关 / 文本 / 卡拉 OK   ·   Ctrl L  搜索"
+
+msgid ".lrc file"
+msgstr ".lrc 文件"
+
+msgid "0 picks the number automatically."
+msgstr "设为 0 表示自动选择数量。"
+
+msgid "1.0 is the normal size."
+msgstr "1.0 为正常大小。"
+
+msgid "100 is the bottom edge of the picture; lower values move subtitles up."
+msgstr "100 为画面底部边缘；数值越小，字幕越靠上。"
+
+msgid "15 min"
+msgstr "15 分钟"
+
+msgid "1:1 Original"
+msgstr "1:1 原始比例"
+
+msgid "24 hours"
+msgstr "24 小时"
+
+msgid "30 min"
+msgstr "30 分钟"
+
+msgid "3–6 min"
+msgstr "3–6 分钟"
+
+msgid "6 hours"
+msgstr "6 小时"
+
+msgid "60 min"
+msgstr "60 分钟"
+
+msgid "7 days"
+msgstr "7 天"
+
+msgid "80s"
+msgstr "80 年代"
+
+msgid "90s"
+msgstr "90 年代"
+
+msgid "A = {}, set B"
+msgstr "A = {}，请设置 B"
+
+msgid "A double-click also counts as two clicks."
+msgstr "双击同时会计作两次单击。"
+
+msgid "A fast, minimal media player built on mpv. Plays nearly anything, remembers your place, and stays out of your way."
+msgstr "基于 mpv 构建的轻量快速媒体播放器。几乎可播放任何格式，记住播放进度，安静不打扰。"
+
+msgid "A few keys worth knowing"
+msgstr "几个值得记住的快捷键"
+
+msgid "A playlist called “{}” already exists."
+msgstr "名为“{}”的播放列表已存在。"
+
+msgid "A-B Loop"
+msgstr "A-B 循环"
+
+msgid "A-B loop cleared"
+msgstr "已清除 A-B 循环"
+
+msgid "A-B loop: clear"
+msgstr "A-B 循环：清除"
+
+msgid "A-B loop: nudge the last set point by one frame"
+msgstr "A-B 循环：将上次设置的循环点微调一帧"
+
+msgid "A-B loop: set A / set B / clear"
+msgstr "A-B 循环：设置 A / 设置 B / 清除"
+
+msgid "A-B loop: set A here"
+msgstr "A-B 循环：在此设置 A 点"
+
+msgid "A-B loop: set B here"
+msgstr "A-B 循环：在此设置 B 点"
+
+msgid "A-B loop: {}"
+msgstr "A-B 循环：{}"
+
+msgid "AI agents and scripts"
+msgstr "AI 智能体与脚本"
+
+msgid "About"
+msgstr "关于"
+
+msgid "About vivi"
+msgstr "关于 Vivi"
+
+msgid "Accent color"
+msgstr "强调色"
+
+msgid "Accent colour {}"
+msgstr "强调色 {}"
+
+msgid "AcoustID API key"
+msgstr "AcoustID API 密钥"
+
+msgid "AcoustID match from the plugin: looking up MusicBrainz…"
+msgstr "来自插件的 AcoustID 匹配：正在查询 MusicBrainz…"
+
+msgid "AcoustID: no match for the fingerprint"
+msgstr "AcoustID：未找到与该指纹匹配的条目"
+
+msgid "Actions"
+msgstr "操作"
+
+msgid "Add"
+msgstr "添加"
+
+msgid "Add Audio Tracks"
+msgstr "添加音轨"
+
+msgid "Add Audio Track…"
+msgstr "添加音轨…"
+
+msgid "Add File"
+msgstr "添加文件"
+
+msgid "Add Folder"
+msgstr "添加文件夹"
+
+msgid "Add Subtitle File…"
+msgstr "添加字幕文件…"
+
+msgid "Add Subtitle Tracks"
+msgstr "添加字幕轨道"
+
+msgid "Add Subtitles"
+msgstr "添加字幕"
+
+msgid "Add a folder to the library"
+msgstr "将文件夹添加到媒体库"
+
+msgid "Add a vivi-mcp entry to {path} (a .bak backup is kept)."
+msgstr "向 {path} 添加 vivi-mcp 条目（将保留 .bak 备份）。"
+
+msgid "Add audio track"
+msgstr "添加音轨"
+
+msgid "Add audio tracks"
+msgstr "添加音轨"
+
+msgid "Add bookmark"
+msgstr "添加书签"
+
+msgid "Add bookmark (Ctrl+B)"
+msgstr "添加书签 (Ctrl+B)"
+
+msgid "Add files"
+msgstr "添加文件"
+
+msgid "Add files or drop them on the window."
+msgstr "添加文件或将其拖放到窗口上。"
+
+msgid "Add files to the playlist"
+msgstr "将文件添加到播放列表"
+
+msgid "Add files to the queue"
+msgstr "将文件添加到播放队列"
+
+msgid "Add file…"
+msgstr "添加文件…"
+
+msgid "Add folder"
+msgstr "添加文件夹"
+
+msgid "Add folders"
+msgstr "添加文件夹"
+
+msgid "Add folders in Settings → Library, or open a file to start this collection."
+msgstr "请在 设置 → 媒体库 中添加文件夹，或打开文件以开始创建此合集。"
+
+msgid "Add folder…"
+msgstr "添加文件夹…"
+
+msgid "Add library folder"
+msgstr "添加媒体库文件夹"
+
+msgid "Add recent stream {}"
+msgstr "添加最近播放的流 {}"
+
+msgid "Add subtitle file"
+msgstr "添加字幕文件"
+
+msgid "Add subtitle tracks"
+msgstr "添加字幕轨道"
+
+msgid "Add subtitles"
+msgstr "添加字幕"
+
+msgid "Add the folders that hold your videos and music. Vivi scans them, including sub-folders."
+msgstr "添加存放视频和音乐的文件夹。Vivi 会扫描其中的子文件夹。"
+
+msgid "Add to My playlists"
+msgstr "添加到我的播放列表"
+
+msgid "Add to Playlist"
+msgstr "添加到播放列表"
+
+msgid "Add to Queue"
+msgstr "添加到播放队列"
+
+msgid "Add to favorites"
+msgstr "添加到收藏"
+
+msgid "Add to queue"
+msgstr "添加到播放队列"
+
+msgid "Add to queue: {}"
+msgstr "添加到播放队列：{}"
+
+msgid "Add {}"
+msgstr "添加 {}"
+
+msgid "Added to My playlists. It refreshes itself; see the My playlists source."
+msgstr "已添加到“我的播放列表”。该列表会自动刷新；可在“我的播放列表”来源中查看。"
+
+msgid "Added to the ReplayGain value."
+msgstr "在 ReplayGain 增益值基础上叠加。"
+
+msgid "Added to “{}”"
+msgstr "已添加到“{}”"
+
+msgid "Added {artist} — {title} to the queue"
+msgstr "已将 {artist} — {title} 添加到播放队列"
+
+msgid "Added {artist} — {title} to the queue (downloaded copy)"
+msgstr "已将 {artist} — {title} 添加到播放队列（本地下载副本）"
+
+msgid "Added {n} item to the queue"
+msgid_plural "Added {n} items to the queue"
+msgstr[0] "已将 {n} 项添加到播放队列"
+
+msgid "Added {} to the queue"
+msgstr "已将 {} 添加到播放队列"
+
+msgid "Added “{}” to the queue"
+msgstr "已将“{}”添加到播放队列"
+
+msgid "Adds LRCLIB lyrics to the review: MP3 gets SYLT + USLT, FLAC/Ogg/Opus a LYRICS comment, M4A ©lyr (LRC text)."
+msgstr "在预览中加入 LRCLIB 歌词：MP3 写入 SYLT + USLT，FLAC/Ogg/Opus 写入 LYRICS 注释，M4A 写入 ©lyr（LRC 文本）。"
+
+msgid "Adjustments"
+msgstr "画面调整"
+
+msgid "Advanced Options"
+msgstr "高级选项"
+
+msgid "After N items"
+msgstr "播放 N 项后"
+
+msgid "After a delay"
+msgstr "延迟后"
+
+msgid "After you skip an intro or credits by hand, the button offers to skip them automatically for that show from now on."
+msgstr "手动跳过片头或片尾后，按钮会询问是否以后对该剧集自动跳过。"
+
+msgid "Album"
+msgstr "专辑"
+
+msgid "Album A-Z"
+msgstr "专辑 A-Z"
+
+msgid "Album Z-A"
+msgstr "专辑 Z-A"
+
+msgid "Album art"
+msgstr "专辑封面"
+
+msgid "Album art: the visuals take up to five main colors of the playing song's cover (a gradient from bass to treble), made readable on the theme; a cover with one clear color gives that color, and covers without one (black and white, grey) keep the theme accent. Frequency: a hue per frequency, warm bass to cool treble."
+msgstr "专辑封面：从当前播放歌曲的封面上提取最多五种主色（从低音到高音形成渐变），并调整为适合当前主题的亮度；单色封面使用该颜色，黑白或灰白封面沿用主题强调色。频率：按频率着色，低音偏暖、高音偏冷。"
+
+msgid "Album artist"
+msgstr "专辑艺术家"
+
+msgid "Album: {}"
+msgstr "专辑：{}"
+
+msgid "Albums"
+msgstr "专辑"
+
+msgid "All"
+msgstr "全部"
+
+msgid "All / Marketplace"
+msgstr "全部 / 插件市场"
+
+msgid "All files"
+msgstr "全部文件"
+
+msgid "All shortcuts: press ? at any time."
+msgstr "全部快捷键：随时按 ? 查看。"
+
+msgid "All sources"
+msgstr "全部来源"
+
+msgid "Allow & install"
+msgstr "允许并安装"
+
+msgid "Allow AI agents and scripts"
+msgstr "允许 AI 智能体与脚本"
+
+msgid "Already bookmarked at {}"
+msgstr "已在 {} 添加过书签"
+
+msgid "Already in My playlists"
+msgstr "已在“我的播放列表”中"
+
+msgid "Already in the download queue"
+msgstr "已在下载队列中"
+
+msgid "Also add files whose names start with a dot."
+msgstr "同时添加文件名以点号开头的文件。"
+
+msgid "Also store lyrics found on LRCLIB with the song: a .lrc file next to it (never replaces one) or embedded in its tags (a tag backup is kept, Auto-tagger → Restore)."
+msgstr "同时将 LRCLIB 歌词保存到歌曲中：保存为同目录 .lrc 文件（绝不覆盖现有文件），或嵌入文件标签（保留标签备份，可在 自动标签 → 恢复 中还原）。"
+
+msgid "Alternatives: {}"
+msgstr "备选：{}"
+
+msgid "Always"
+msgstr "始终"
+
+msgid "Always (fastest, lowest quality)"
+msgstr "始终（最快，画质最低）"
+
+msgid "Always skip the {} of this show"
+msgstr "以后始终跳过本剧的{}"
+
+msgid "Ambient"
+msgstr "氛围"
+
+msgid "Animation"
+msgstr "动画"
+
+msgid "Another plugin is being installed"
+msgstr "正在安装另一个插件"
+
+msgid "Any bitrate"
+msgstr "任意码率"
+
+msgid "Any country"
+msgstr "任意国家"
+
+msgid "Any genre"
+msgstr "任意流派"
+
+msgid "Any group"
+msgstr "任意分组"
+
+msgid "Any key"
+msgstr "任意按键"
+
+msgid "Any key shows the controls for the whole delay. Seek and volume keys can show them for about a second and a half instead, and other keys not at all."
+msgstr "任意按键都会在完整延迟时间内显示控制栏。快进/快退和音量键可改为仅短暂显示约 1.5 秒，其他按键则不显示。"
+
+msgid "Any language"
+msgstr "任意语言"
+
+msgid "Any length"
+msgstr "任意时长"
+
+msgid "Any licence"
+msgstr "任意许可"
+
+msgid "Any mood"
+msgstr "任意情绪"
+
+msgid "Any mouse movement"
+msgstr "任意鼠标移动"
+
+msgid "App"
+msgstr "应用"
+
+msgid "AppImage"
+msgstr "AppImage"
+
+msgid "Appearance"
+msgstr "外观"
+
+msgid "Apply all"
+msgstr "全部应用"
+
+msgid "Apply field"
+msgstr "应用此字段"
+
+msgid "Apply selected"
+msgstr "应用所选"
+
+msgid "Arabic"
+msgstr "阿拉伯语"
+
+msgid "Artist"
+msgstr "艺术家"
+
+msgid "Artist (optional)"
+msgstr "艺术家（可选）"
+
+msgid "Artist A-Z"
+msgstr "艺术家 A-Z"
+
+msgid "Artist Z-A"
+msgstr "艺术家 Z-A"
+
+msgid "Artist: {}"
+msgstr "艺术家：{}"
+
+msgid "Artists"
+msgstr "艺术家"
+
+msgid "Ask GitHub for a newer Vivi release when Vivi starts. Nothing else is sent. Settings → About can also check now."
+msgstr "启动时向 GitHub 查询是否有新版 Vivi。不会发送其他信息。也可在 设置 → 关于 中立即检查。"
+
+msgid "Asking more sources and fetching cover art…"
+msgstr "正在查询更多来源并获取封面…"
+
+msgid "Aspect Ratio"
+msgstr "宽高比"
+
+msgid "Aspect ratio"
+msgstr "宽高比"
+
+msgid "Attack"
+msgstr "起音时间"
+
+msgid "Attribution (Copy credit; also saved in the tags and a .licence.txt):"
+msgstr "署名信息（复制署名；同时保存到标签和 .licence.txt 文件中）："
+
+msgid "Attribution copied to the clipboard"
+msgstr "署名信息已复制到剪贴板"
+
+msgid "Audio"
+msgstr "音频"
+
+msgid "Audio Delay"
+msgstr "音频延迟"
+
+msgid "Audio Settings…"
+msgstr "音频设置…"
+
+msgid "Audio Visualizer"
+msgstr "音频可视化"
+
+msgid "Audio menu"
+msgstr "音频菜单"
+
+msgid "Audio only"
+msgstr "仅音频"
+
+msgid "Audio visualizer"
+msgstr "音频可视化"
+
+msgid "Audio visualizer, {}"
+msgstr "音频可视化，{}"
+
+msgid "Audio: {}"
+msgstr "音频：{}"
+
+msgid "Australia"
+msgstr "澳大利亚"
+
+msgid "Austria"
+msgstr "奥地利"
+
+msgid "Auto"
+msgstr "自动"
+
+msgid "Auto pre-amp / prevent clipping"
+msgstr "自动前级增益 / 防止削波"
+
+msgid "Auto-hide"
+msgstr "自动隐藏"
+
+msgid "Auto-load exact matches"
+msgstr "自动加载精确匹配"
+
+msgid "Auto-sync (plugin)"
+msgstr "自动同步（插件）"
+
+msgid "Auto-sync to audio"
+msgstr "与音频自动同步"
+
+msgid "Auto-tag the playing file"
+msgstr "自动标签当前播放文件"
+
+msgid "Auto-tag this file…"
+msgstr "为此文件自动标签…"
+
+msgid "Auto-tagger"
+msgstr "自动标签"
+
+msgid "Auto-tagger · Done"
+msgstr "自动标签 · 完成"
+
+msgid "Auto-tagger · Review changes"
+msgstr "自动标签 · 预览更改"
+
+msgid "Auto-tagger: could not clear the cache: {}"
+msgstr "自动标签：无法清除缓存：{}"
+
+msgid "Auto-tagger: forgot the cached results of {}"
+msgstr "自动标签：已清除 {} 的缓存结果"
+
+msgid "Auto-tagger: identifying untagged songs needs an AcoustID key (Extensions → Auto-tagger)"
+msgstr "自动标签：识别未加标签的歌曲需要 AcoustID 密钥（扩展 → 自动标签）"
+
+msgid "Auto-tagger: the identified file is gone"
+msgstr "自动标签：已识别的文件不存在"
+
+msgid "Auto-tagger: {tagged} tagged, {failed} failed"
+msgstr "自动标签：已标记 {tagged} 个，失败 {failed} 个"
+
+msgid "Auto-tagger: {} tagged"
+msgstr "自动标签：已标记 {} 个"
+
+msgid "Auto-tag…"
+msgstr "自动标签…"
+
+msgid "Automatic"
+msgstr "自动"
+
+msgid "Automatic (any method)"
+msgstr "自动（任意方式）"
+
+msgid "Automatic (safe)"
+msgstr "自动（安全）"
+
+msgid "Available items"
+msgstr "可用项"
+
+msgid "Available plugins"
+msgstr "可用插件"
+
+msgid "B = {}, set A"
+msgstr "B = {}，请设置 A"
+
+msgid "BOTTOM BAR  (left → right)"
+msgstr "底部栏（从左到右）"
+
+msgid "BUILD"
+msgstr "构建信息"
+
+msgid "Back"
+msgstr "返回"
+
+msgid "Back 10 s"
+msgstr "后退 10 秒"
+
+msgid "Back 10s"
+msgstr "后退 10 秒"
+
+msgid "Back button (4)"
+msgstr "后退键 (4)"
+
+msgid "Back to the player"
+msgstr "返回播放器"
+
+msgid "Back to {}"
+msgstr "返回 {}"
+
+msgid "Background"
+msgstr "背景"
+
+msgid "Backups kept in ~/.local/share/vivi/tag-backups · Undo restores tags, covers and names"
+msgstr "备份保存在 ~/.local/share/vivi/tag-backups · 撤销可恢复标签、封面和文件名"
+
+msgid "Backward 10s"
+msgstr "后退 10 秒"
+
+msgid "Banding Removal Radius"
+msgstr "去色带半径"
+
+msgid "Bar"
+msgstr "滑条"
+
+msgid "Bar density"
+msgstr "频谱柱密度"
+
+msgid "Bars"
+msgstr "柱状条"
+
+msgid "Bass"
+msgstr "低音"
+
+msgid "Behind the lyrics: None, blurred breathing Cover art, or any music visualizer mode dimmed under the text."
+msgstr "歌词背后显示：无、带柔和呼吸效果的模糊封面，或压暗后的任意音乐可视化模式。"
+
+msgid "Belgium"
+msgstr "比利时"
+
+msgid "Best available"
+msgstr "最佳可用"
+
+msgid "Best match"
+msgstr "最佳匹配"
+
+msgid "Between tracks"
+msgstr "曲目之间"
+
+msgid "Bg"
+msgstr "背景"
+
+msgid "Bitrate: {} kbps"
+msgstr "码率：{} kbps"
+
+msgid "Bold"
+msgstr "粗体"
+
+msgid "Bookmark"
+msgstr "书签"
+
+msgid "Bookmark at {}"
+msgstr "{} 处的书签"
+
+msgid "Bookmark name"
+msgstr "书签名称"
+
+msgid "Bookmark note"
+msgstr "书签备注"
+
+msgid "Bookmarked {}"
+msgstr "已添加书签 {}"
+
+msgid "Bookmarks"
+msgstr "书签"
+
+msgid "Border around the letters."
+msgstr "字幕文字周围的描边。"
+
+msgid "Bottom"
+msgstr "底部"
+
+msgid "Brazil"
+msgstr "巴西"
+
+msgid "Brightens or darkens the mid-tones."
+msgstr "提亮或压暗中间调。"
+
+msgid "Brightness"
+msgstr "亮度"
+
+msgid "Browse"
+msgstr "浏览"
+
+msgid "Browser view"
+msgstr "浏览视图"
+
+msgid "Browse…"
+msgstr "浏览…"
+
+msgid "Buffer: {} s"
+msgstr "缓冲：{} 秒"
+
+msgid "Buffering"
+msgstr "缓冲"
+
+msgid "Buffering. {}"
+msgstr "正在缓冲。{}"
+
+msgid "Buffering…"
+msgstr "正在缓冲…"
+
+msgid "Build date"
+msgstr "构建日期"
+
+msgid "Built-in"
+msgstr "内置"
+
+msgid "Built-in (tags, cover, licence)"
+msgstr "内置（标签、封面、许可）"
+
+msgid "Built-in saves tags, cover, licence and attribution. Offline Downloads (plugin) adds the file to its queue instead, without tags."
+msgstr "内置方式会保存标签、封面、许可与署名信息；离线下载插件则仅将文件加入其下载队列，不写入标签。"
+
+msgid "Buttons on the video"
+msgstr "画面上的按钮"
+
+msgid "CC0 / public domain"
+msgstr "CC0 / 公共领域"
+
+msgid "CREDITS"
+msgstr "鸣谢"
+
+msgid "Cache"
+msgstr "缓存"
+
+msgid "Can {}"
+msgstr "可以{}"
+
+msgid "Canada"
+msgstr "加拿大"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Cancelled"
+msgstr "已取消"
+
+msgid "Cancelled · {}"
+msgstr "已取消 · {}"
+
+msgid "Cancelled “{}”"
+msgstr "已取消“{}”"
+
+msgid "Cartoon"
+msgstr "卡通"
+
+msgid "Catalog updated: {n} plugin, everything is up to date"
+msgid_plural "Catalog updated: {n} plugins, everything is up to date"
+msgstr[0] "插件目录已更新：共 {n} 个插件，全部为最新版本"
+
+msgid "Catalog: {url}. Last checked {when}."
+msgstr "目录：{url}。上次检查时间：{when}。"
+
+msgid "Changed"
+msgstr "已更改"
+
+msgid "Changelog"
+msgstr "更新日志"
+
+msgid "Changes undone"
+msgstr "已撤销更改"
+
+msgid "Channel name; the filters pick a country or category"
+msgstr "频道名称；筛选器可选择国家或分类"
+
+msgid "Channel or station name, e.g. news, jazz, bbc"
+msgstr "频道或电台名称，例如 news、jazz、bbc"
+
+msgid "Chapter {}: {}"
+msgstr "章节 {}：{}"
+
+msgid "Chapters"
+msgstr "章节"
+
+msgid "Chapters named Intro, Opening, OP, Credits, Ending or ED. Markers like “End of intro” and post-credits scenes are not skipped."
+msgstr "名称为 Intro、Opening、OP、Credits、Ending 或 ED 的章节。像“End of intro”和片尾彩蛋之类的标记不会被跳过。"
+
+msgid "Chapters saved to {}"
+msgstr "章节已保存到 {}"
+
+msgid "Character set of text subtitles; Detect automatically suits most files. Change it when letters show up garbled."
+msgstr "文本字幕的字符编码；“自动检测”适用于大多数文件。如果出现乱码，请手动更改。"
+
+msgid "Check automatically on startup"
+msgstr "启动时自动检查"
+
+msgid "Check for plugin updates daily"
+msgstr "每天检查插件更新"
+
+msgid "Check for updates"
+msgstr "检查更新"
+
+msgid "Check for updates automatically"
+msgstr "自动检查更新"
+
+msgid "Check now"
+msgstr "立即检查"
+
+msgid "Checking for plugin updates…"
+msgstr "正在检查插件更新…"
+
+msgid "Checking for updates…"
+msgstr "正在检查更新…"
+
+msgid "Checking…"
+msgstr "正在检查…"
+
+msgid "Chinese"
+msgstr "中文"
+
+msgid "Chinese (GB18030)"
+msgstr "中文（GB18030）"
+
+msgid "Choose a folder…"
+msgstr "选择文件夹…"
+
+msgid "Choose an audio file or a folder"
+msgstr "选择音频文件或文件夹"
+
+msgid "Choose cover image"
+msgstr "选择封面图片"
+
+msgid "Choose download folder"
+msgstr "选择下载文件夹"
+
+msgid "Choose file…"
+msgstr "选择文件…"
+
+msgid "Choose folder"
+msgstr "选择文件夹"
+
+msgid "Choose folder: {}"
+msgstr "选择文件夹：{}"
+
+msgid "Choose, order and remove bottom-bar buttons."
+msgstr "选择、排序并移除底部栏按钮。"
+
+msgid "Choose…"
+msgstr "选择…"
+
+msgid "Cividis"
+msgstr "Cividis"
+
+msgid "Classic"
+msgstr "经典"
+
+msgid "Classic (full width on top)"
+msgstr "经典（顶部全宽）"
+
+msgid "Classical"
+msgstr "古典"
+
+msgid "Claude Desktop, Cursor and VS Code were not found. Add vivi-mcp by hand from viviplayer.app/ai-agents.html, or with the Add to Cursor / Add to VS Code buttons there."
+msgstr "未找到 Claude Desktop、Cursor 和 VS Code。可从 viviplayer.app/ai-agents.html 手动添加 vivi-mcp，或点击该页面上的“添加到 Cursor / 添加到 VS Code”按钮。"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "Clear A-B range"
+msgstr "清除 A-B 范围"
+
+msgid "Clear Progress"
+msgstr "清除进度"
+
+msgid "Clear Queue"
+msgstr "清空播放队列"
+
+msgid "Clear Recent"
+msgstr "清除最近播放"
+
+msgid "Clear URL history"
+msgstr "清除 URL 历史"
+
+msgid "Clear bookmarks"
+msgstr "清除书签"
+
+msgid "Clear cache"
+msgstr "清除缓存"
+
+msgid "Clear finished"
+msgstr "清除已完成"
+
+msgid "Clear history"
+msgstr "清除历史"
+
+msgid "Clear image cache"
+msgstr "清除图片缓存"
+
+msgid "Clear play history"
+msgstr "清除播放历史"
+
+msgid "Clear queue"
+msgstr "清空播放队列"
+
+msgid "Clear recent files"
+msgstr "清除最近文件"
+
+msgid "Clear recent streams"
+msgstr "清除最近网络流"
+
+msgid "Clear resume positions"
+msgstr "清除续播位置"
+
+msgid "Clear search"
+msgstr "清除搜索"
+
+msgid "Clears its marked ranges and automatic skipping."
+msgstr "清除该剧已标记的片段范围与自动跳过设置。"
+
+msgid "Click a line to jump   ·   [  ]  offset ±0.1 s   ·   - / =  pitch ±1 st   ·   0  reset   ·   L  mode   ·   Ctrl L  search"
+msgstr "点击某行跳转   ·   [  ]  偏移 ±0.1 秒   ·   - / =  音高 ±1 半音   ·   0  重置   ·   L  模式   ·   Ctrl L  搜索"
+
+msgid "Click a line to re-sync   ·   [  ]  fine-tune ±0.1 s   ·   Shift  ±0.5 s   ·   L  Off / Text / Karaoke"
+msgstr "点击歌词行重新同步   ·   [  ]  微调 ±0.1 秒   ·   Shift  ±0.5 秒   ·   L  关 / 文本 / 卡拉 OK"
+
+msgid "Click a line to sync"
+msgstr "点击歌词行进行同步"
+
+msgid "Click or Enter on the line being sung to sync   ·   L  Off / Text / Karaoke   ·   Ctrl L  search"
+msgstr "点击正在演唱的歌词行或按 Enter 进行同步   ·   L  关 / 文本 / 卡拉 OK   ·   Ctrl L  搜索"
+
+msgid "Click the line being sung to sync the lyrics first"
+msgstr "请先点击正在演唱的歌词行以同步歌词"
+
+msgid "Clock synchronisation"
+msgstr "时钟同步"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Close Equalizer"
+msgstr "收起均衡器"
+
+msgid "Close button"
+msgstr "关闭按钮"
+
+msgid "Close command palette"
+msgstr "关闭命令面板"
+
+msgid "Close drawer"
+msgstr "关闭侧抽屉"
+
+msgid "Close enlarged cover"
+msgstr "关闭放大封面"
+
+msgid "Close extensions"
+msgstr "关闭扩展"
+
+msgid "Close karaoke"
+msgstr "关闭卡拉 OK"
+
+msgid "Close panel"
+msgstr "关闭侧边栏"
+
+msgid "Close settings"
+msgstr "关闭设置"
+
+msgid "Close the top dialog or panel, then leave miniplayer / fullscreen"
+msgstr "关闭顶层对话框或侧边栏，然后退出迷你播放器 / 全屏"
+
+msgid "Club"
+msgstr "俱乐部"
+
+msgid "Codec"
+msgstr "编码格式"
+
+msgid "Collapse Settings"
+msgstr "折叠设置"
+
+msgid "Color"
+msgstr "颜色"
+
+msgid "Color Extraction"
+msgstr "颜色提取"
+
+msgid "Color Threshold"
+msgstr "色彩阈值"
+
+msgid "Colors"
+msgstr "颜色"
+
+msgid "Colors & effects"
+msgstr "颜色与效果"
+
+msgid "Comedy"
+msgstr "喜剧"
+
+msgid "Coming soon"
+msgstr "即将推出"
+
+msgid "Comma-separated codes, e.g. en,uk (also picked in the dialog)."
+msgstr "以逗号分隔的语言代码，例如 en,uk（也可在对话框中选择）。"
+
+msgid "Command palette"
+msgstr "命令面板"
+
+msgid "Command palette (Ctrl+K)"
+msgstr "命令面板 (Ctrl+K)"
+
+msgid "Comment"
+msgstr "注释"
+
+msgid "Commercial use OK"
+msgstr "可商用"
+
+msgid "Commit"
+msgstr "提交"
+
+msgid "Compact"
+msgstr "紧凑"
+
+msgid "Compact inline"
+msgstr "紧凑单行"
+
+msgid "Compressor"
+msgstr "压缩器"
+
+msgid "Cone"
+msgstr "楔形"
+
+msgid "Connect"
+msgstr "连接"
+
+msgid "Connect to…"
+msgstr "连接到…"
+
+msgid "Connected"
+msgstr "已连接"
+
+msgid "Connected {name} to {path}"
+msgstr "已将 {name} 连接到 {path}"
+
+msgid "Contacts api.github.com once per launch. Off by default."
+msgstr "每次启动访问一次 api.github.com。默认关闭。"
+
+msgid "Context menu"
+msgstr "右键菜单"
+
+msgid "Continue Watching"
+msgstr "继续观看"
+
+msgid "Continue every file where you left off."
+msgstr "从上次离开的位置继续播放每个文件。"
+
+msgid "Continue watching"
+msgstr "继续观看"
+
+msgid "Contrast"
+msgstr "对比度"
+
+msgid "Control"
+msgstr "控制"
+
+msgid "Control Vivi from a phone or tablet browser on the same network (QR pairing, PIN). Installs the Remote Control extension."
+msgstr "通过同一局域网下的手机或平板浏览器控制 Vivi（二维码配对、PIN 码）。将安装“远程控制”扩展。"
+
+msgid "Control Vivi from a phone or tablet browser on the same network (QR pairing, PIN). The Remote Control extension is installed but off."
+msgstr "通过同一局域网下的手机或平板浏览器控制 Vivi（二维码配对、PIN 码）。“远程控制”扩展已安装但未启用。"
+
+msgid "Control bar (Customize Player)"
+msgstr "控制栏（自定义播放器）"
+
+msgid "Controls"
+msgstr "控制"
+
+msgid "Copied ✓"
+msgstr "已复制 ✓"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Copy credit"
+msgstr "复制署名"
+
+msgid "Copy system info"
+msgstr "复制系统信息"
+
+msgid "Copyright"
+msgstr "版权"
+
+msgid "Could not check for updates"
+msgstr "无法检查更新"
+
+msgid "Could not connect: {}"
+msgstr "无法连接：{}"
+
+msgid "Could not embed lyrics: {}"
+msgstr "无法嵌入歌词：{}"
+
+msgid "Could not install {name}: {error}"
+msgstr "无法安装 {name}：{error}"
+
+msgid "Could not load the plugin catalog: {}"
+msgstr "无法加载插件目录：{}"
+
+msgid "Could not open {name}: {why}"
+msgstr "无法打开 {name}：{why}"
+
+msgid "Could not reach OpenSubtitles; check the internet connection"
+msgstr "无法连接 OpenSubtitles，请检查网络连接"
+
+msgid "Could not roll back: {}"
+msgstr "无法回滚：{}"
+
+msgid "Could not save lyrics: {}"
+msgstr "无法保存歌词：{}"
+
+msgid "Could not save the playlist: {}"
+msgstr "无法保存播放列表：{}"
+
+msgid "Could not save: {}"
+msgstr "无法保存：{}"
+
+msgid "Could not uninstall {name}: {error}"
+msgstr "无法卸载 {name}：{error}"
+
+msgid "Could not uninstall: {}"
+msgstr "无法卸载：{}"
+
+msgid "Count the songs and videos you play, on this computer only. Smart playlists such as Top this week and Most played are built from it."
+msgstr "仅在本机记录您播放过的歌曲和视频。诸如“本周热门”和“最常播放”等智能播放列表会据此生成。"
+
+msgid "Counting the current one"
+msgstr "包含当前项"
+
+msgid "Country"
+msgstr "国家/地区"
+
+msgid "Country or code, e.g. Ukraine or UA"
+msgstr "国家/地区名称或代码，例如 Ukraine 或 UA"
+
+msgid "Cover"
+msgstr "封面"
+
+msgid "Cover art"
+msgstr "封面"
+
+msgid "Cover image"
+msgstr "封面图片"
+
+msgid "Cover:  embedded"
+msgstr "封面：内嵌"
+
+msgid "Cover:  front cover from the Cover Art Archive, if there is one"
+msgstr "封面：来自 Cover Art Archive 的正面封面（如有）"
+
+msgid "Cover:  replaced"
+msgstr "封面：已替换"
+
+msgid "Create playlist"
+msgstr "创建播放列表"
+
+msgid "Credit the artist"
+msgstr "署名艺术家"
+
+msgid "Crop"
+msgstr "裁剪"
+
+msgid "Crossfade (s)"
+msgstr "交叉淡入淡出（秒）"
+
+msgid "Crossfeed"
+msgstr "交叉馈送"
+
+msgid "Culture"
+msgstr "文化"
+
+msgid "Current"
+msgstr "当前"
+
+msgid ""
+"Current\n"
+"{}"
+msgstr ""
+"当前\n"
+"{}"
+
+msgid "Current · {}"
+msgstr "当前 · {}"
+
+msgid "Custom"
+msgstr "自定义"
+
+msgid "Customize"
+msgstr "自定义"
+
+msgid "Customize Home"
+msgstr "自定义主页"
+
+msgid "Customize Player"
+msgstr "自定义播放器"
+
+msgid "Customize on Home"
+msgstr "在主页上自定义"
+
+msgid "Customize player"
+msgstr "自定义播放器"
+
+msgid "Customize…"
+msgstr "自定义…"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "西里尔文（Windows-1251）"
+
+msgid "Czechia"
+msgstr "捷克"
+
+msgid "Damp"
+msgstr "阻尼"
+
+msgid "Dance"
+msgstr "舞曲"
+
+msgid "Dark"
+msgstr "深色"
+
+msgid "Data sources: LRCLIB, OpenSubtitles, Jamendo, Internet Archive, AcoustID / MusicBrainz, Discogs, Deezer, iTunes, Last.fm"
+msgstr "数据来源：LRCLIB、OpenSubtitles、Jamendo、Internet Archive、AcoustID / MusicBrainz、Discogs、Deezer、iTunes、Last.fm"
+
+msgid "Date"
+msgstr "日期"
+
+msgid "Decode video on the graphics card. Automatic (safe) uses it where it is known to work; Off decodes on the processor."
+msgstr "使用显卡解码视频。“自动（安全）”会在已知稳定工作的环境下启用；“关闭”则使用处理器解码。"
+
+msgid "Decoding"
+msgstr "解码"
+
+msgid "Decoding threads"
+msgstr "解码线程数"
+
+msgid "Deezer / iTunes / Last.fm / Discogs / lyrics {i}/{total}…"
+msgstr "Deezer / iTunes / Last.fm / Discogs / 歌词 {i}/{total}…"
+
+msgid "Default"
+msgstr "默认"
+
+msgid "Default aspect"
+msgstr "默认宽高比"
+
+msgid "Default audio delay (s)"
+msgstr "默认音频延迟（秒）"
+
+msgid "Default playback speed"
+msgstr "默认播放速度"
+
+msgid "Deinterlacing"
+msgstr "去隔行"
+
+msgid "Delay"
+msgstr "延迟"
+
+msgid "Delay / Echo"
+msgstr "延迟 / 回声"
+
+msgid "Delay Time"
+msgstr "延迟时间"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Delete Bookmark"
+msgstr "删除书签"
+
+msgid "Delete Playlist"
+msgstr "删除播放列表"
+
+msgid "Delete Smart Playlist"
+msgstr "删除智能播放列表"
+
+msgid "Delete cached lyrics, including songs remembered as not found and your manual picks."
+msgstr "删除已缓存的歌词，包括标记为未找到的歌曲以及您的手动选择。"
+
+msgid "Delete every saved bookmark and its saved frame (asks first)."
+msgstr "删除所有已保存的书签及其截图帧（会先询问确认）。"
+
+msgid "Delete playlist"
+msgstr "删除播放列表"
+
+msgid "Delete playlist {}"
+msgstr "删除播放列表 {}"
+
+msgid "Delete {n} bookmark?"
+msgid_plural "Delete {n} bookmarks?"
+msgstr[0] "删除 {n} 个书签？"
+
+msgid "Delete {}"
+msgstr "删除 {}"
+
+msgid "Deleted “{}”"
+msgstr "已删除“{}”"
+
+msgid "Denmark"
+msgstr "丹麦"
+
+msgid "Deprecated — {}"
+msgstr "已弃用 — {}"
+
+msgid "Deprecated: {}"
+msgstr "已弃用：{}"
+
+msgid "Design inspired by Juxtopposed's VLC redesign."
+msgstr "界面设计灵感源自 Juxtopposed 的 VLC 重设计。"
+
+msgid "Desktop notifications"
+msgstr "桌面通知"
+
+msgid "Desktop notifications from extensions"
+msgstr "允许扩展发送桌面通知"
+
+msgid "Detect automatically"
+msgstr "自动检测"
+
+msgid "Detect from chapter names"
+msgstr "根据章节名称检测"
+
+msgid "Diagnostics"
+msgstr "诊断"
+
+msgid "Dialog"
+msgstr "对话框"
+
+msgid "Direct3D 11 (Windows)"
+msgstr "Direct3D 11（Windows）"
+
+msgid "Disabled"
+msgstr "已禁用"
+
+msgid "Discard (stop and delete what was saved)"
+msgstr "丢弃（停止并删除已保存的内容）"
+
+msgid "Discarded"
+msgstr "已丢弃"
+
+msgid "Discarded: {}"
+msgstr "已丢弃：{}"
+
+msgid "Discogs token"
+msgstr "Discogs 令牌"
+
+msgid "Discover free music"
+msgstr "发现免费音乐"
+
+msgid "Dismiss"
+msgstr "关闭提示"
+
+msgid "Dismiss menu"
+msgstr "关闭菜单"
+
+msgid "Dismiss {}"
+msgstr "关闭 {}"
+
+msgid "Dismiss: {}"
+msgstr "关闭：{}"
+
+msgid "Display"
+msgstr "显示"
+
+msgid "Documentary"
+msgstr "纪录片"
+
+msgid "Don't save"
+msgstr "不保存"
+
+msgid "Don't show again"
+msgstr "不再提示"
+
+msgid "Don't synchronise"
+msgstr "不同步"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Done · {}"
+msgstr "完成 · {}"
+
+msgid "Dots"
+msgstr "圆点"
+
+msgid "Download"
+msgstr "下载"
+
+msgid "Download failed"
+msgstr "下载失败"
+
+msgid "Download finished"
+msgstr "下载完成"
+
+msgid "Download folder"
+msgstr "下载文件夹"
+
+msgid "Download for offline"
+msgstr "下载以离线播放"
+
+msgid "Download the front cover from the Cover Art Archive."
+msgstr "从 Cover Art Archive 下载正面封面。"
+
+msgid "Download the plugin catalog at most once a day when Vivi starts. Nothing else is sent."
+msgstr "Vivi 启动时每天最多下载一次插件目录。不会发送其他信息。"
+
+msgid "Download with"
+msgstr "下载方式"
+
+msgid "Download {}"
+msgstr "下载 {}"
+
+msgid "Downloaded"
+msgstr "已下载"
+
+msgid "Downloaded lyrics"
+msgstr "已下载的歌词"
+
+msgid "Downloading {name} {version}…"
+msgstr "正在下载 {name} {version}…"
+
+msgid "Downloading “{title}” {pct}%"
+msgstr "正在下载“{title}” {pct}%"
+
+msgid "Downloading…"
+msgstr "正在下载…"
+
+msgid "Downloads"
+msgstr "下载"
+
+msgid "Downloads ({n} active)"
+msgid_plural "Downloads ({n} active)"
+msgstr[0] "下载（{n} 项进行中）"
+
+msgid "Downloads from Free Music, Offline Downloads and other extensions show up here."
+msgstr "来自免费音乐、离线下载及其他扩展的下载项会显示在这里。"
+
+msgid "Downloads panel"
+msgstr "下载面板"
+
+msgid "Downloads panel button"
+msgstr "下载面板按钮"
+
+msgid "Downloads panel: paste a link"
+msgstr "下载面板：粘贴链接"
+
+msgid "Downloads to {}"
+msgstr "下载至 {}"
+
+msgid "Downloads: {}"
+msgstr "下载：{}"
+
+msgid "Drag files into the box or click here to select files."
+msgstr "将文件拖入框内，或点击此处选择文件。"
+
+msgid "Drag sideways or use the move buttons"
+msgstr "横向拖动或使用移动按钮"
+
+msgid "Drag the handle or use the arrows. The switch hides a widget."
+msgstr "拖动把手或使用方向键排序，开关可隐藏小组件。"
+
+msgid "Drag to move {}"
+msgstr "拖动以移动 {}"
+
+msgid "Drag to re-order {}"
+msgstr "拖动以重新排序 {}"
+
+msgid "Drop files"
+msgstr "拖放文件"
+
+msgid "Drop frames when the system can't keep up"
+msgstr "系统跟不上时丢弃帧"
+
+msgid "Drop shadow under the text."
+msgstr "在文字下方添加阴影。"
+
+msgid "Dry"
+msgstr "干声"
+
+msgid "Dry Mix"
+msgstr "干声混合"
+
+msgid "Dutch"
+msgstr "荷兰语"
+
+msgid "Each file's AcoustID answer is remembered (by path, size and modification time, at most 300 files) so identifying it again, playing it again or tagging its folder needs no new fingerprint. Clear it to look every file up again."
+msgstr "会记住每个文件的 AcoustID 结果（按路径、大小和修改时间，最多 300 个文件），再次识别、播放或标记文件夹时无需重新计算指纹。清除后将重新查询所有文件。"
+
+msgid "Each plugin has a tab in the Extensions window (Ctrl+E) with its actions and settings."
+msgstr "每个插件在扩展窗口 (Ctrl+E) 中都有独立标签页，包含其操作和设置。"
+
+msgid "Edit Audio Tracks"
+msgstr "编辑音轨"
+
+msgid "Edit Subtitle Tracks"
+msgstr "编辑字幕轨道"
+
+msgid "Education"
+msgstr "教育"
+
+msgid "Effects"
+msgstr "音效"
+
+msgid "Eight visualizer modes for music and radio (anything without video), drawn from what mpv plays, so the equalizer shows: Spectrometer, Scope, Spectrum (Bars, LED, Mountain, Dots), Envelope, Radial (Rays, Cover), Particles, Pitch and VU Meter. Pick a mode with the dropdown or V (Shift+V goes back); Spectrum and Radial have a style picker. Colors follow the theme accent, the song's album art or the frequency."
+msgstr "为音乐和电台（无视频画面）提供八种可视化模式，直接根据 mpv 播放的音频绘制，因此能反映均衡器效果：频谱仪、示波器、频谱（柱状条、LED、山脉、圆点）、包络、放射（射线、封面）、粒子、音高和 VU 表。可通过下拉菜单或 V（Shift+V 返回）切换模式；频谱和放射还提供样式选择。配色可跟随主题强调色、专辑封面或频率。"
+
+msgid "Elapsed time"
+msgstr "已播时间"
+
+msgid "Electronic"
+msgstr "电子"
+
+msgid "Embed"
+msgstr "嵌入"
+
+msgid "Embed cover art"
+msgstr "嵌入封面"
+
+msgid "Embed in tags"
+msgstr "嵌入标签"
+
+msgid "Embed in the file's tags"
+msgstr "嵌入文件标签"
+
+msgid "Embed synced lyrics"
+msgstr "嵌入同步歌词"
+
+msgid "Embedded tags"
+msgstr "内嵌标签"
+
+msgid "Empty"
+msgstr "空"
+
+msgid "Enable"
+msgstr "启用"
+
+msgid "Enable audio"
+msgstr "启用音频"
+
+msgid "Enable subtitles"
+msgstr "启用字幕"
+
+msgid "Enable video"
+msgstr "启用视频"
+
+msgid "Enable {}"
+msgstr "启用 {}"
+
+msgid "Enabled Chapter Thumbnails"
+msgstr "已启用章节缩略图"
+
+msgid "Enabled Remote Control"
+msgstr "已启用远程控制"
+
+msgid "Enabled Scrobbler"
+msgstr "已启用听歌记录同步"
+
+msgid "End of chapter"
+msgstr "当前章节结束"
+
+msgid "End of file"
+msgstr "当前文件结束"
+
+msgid "Energetic"
+msgstr "充满活力"
+
+msgid "English"
+msgstr "英语"
+
+msgid "Enlarge cover"
+msgstr "放大封面"
+
+msgid "Enter a title."
+msgstr "请输入标题。"
+
+msgid "Enter an artist and a title."
+msgstr "请输入艺术家和标题。"
+
+msgid "Enter at least one link."
+msgstr "请至少输入一个链接。"
+
+msgid "Entertainment"
+msgstr "娱乐"
+
+msgid "Envelope"
+msgstr "包络"
+
+msgid "Epic"
+msgstr "史诗"
+
+msgid "Equalizer"
+msgstr "均衡器"
+
+msgid "Equalizer band {}"
+msgstr "均衡器频段 {}"
+
+msgid "Equalizer off"
+msgstr "均衡器已关闭"
+
+msgid "Equalizer on / off"
+msgstr "均衡器开关"
+
+msgid "Equalizer on: {}"
+msgstr "均衡器已开启：{}"
+
+msgid "Equalizer preset"
+msgstr "均衡器预设"
+
+msgid "Equalizer: {}"
+msgstr "均衡器：{}"
+
+msgid "Error: {}"
+msgstr "错误：{}"
+
+msgid "Errors only"
+msgstr "仅错误"
+
+msgid "Estonia"
+msgstr "爱沙尼亚"
+
+msgid "Even out the volume between tracks with the ReplayGain tags in the files: per track, or per album so an album keeps its own dynamics. Album uses the track value where a file has no album value."
+msgstr "使用文件中的 ReplayGain 标签平衡曲目音量：可按单曲或按专辑均衡，以保留专辑自身的动态范围。若文件缺少专辑值，按专辑模式将回退使用单曲值。"
+
+msgid "Every bookmark is already a chapter"
+msgstr "所有书签均已成为章节"
+
+msgid "Every element is movable: drag a tile (or use ‹ ›) to re-order the bottom bar (left → right) and × to remove an item. Click an item below to add it; buttons from your extensions come after the built-in items. The bar under this dialog is a live preview."
+msgstr "每个元素都可移动：拖动磁贴（或使用 ‹ ›）可从左到右调整底部栏顺序，点击 × 可移除。点击下方条目即可添加；来自扩展的按钮排在内置项之后。对话框下方的控制栏是实时预览。"
+
+msgid "Every item is already in the player."
+msgstr "所有条目都已在播放器中。"
+
+msgid "Every saved bookmark of every file and its saved frame is deleted. This cannot be undone."
+msgstr "所有文件中保存的每个书签及其截图帧都将被删除。此操作无法撤销。"
+
+msgid "Every subtitle file in the folder"
+msgstr "文件夹中的所有字幕文件"
+
+msgid "Everything"
+msgstr "全部"
+
+msgid "Exact-match subtitles loaded: {lang}{note}"
+msgstr "已加载精确匹配字幕：{lang}{note}"
+
+msgid "Exact-match subtitles loaded{}"
+msgstr "已加载精确匹配字幕{}"
+
+msgid "Exit fullscreen (F)"
+msgstr "退出全屏 (F)"
+
+msgid "Expand Settings"
+msgstr "展开设置"
+
+msgid "Export Playlist"
+msgstr "导出播放列表"
+
+msgid "Export equalizer presets"
+msgstr "导出均衡器预设"
+
+msgid "Export playlist"
+msgstr "导出播放列表"
+
+msgid "Export presets (JSON)…"
+msgstr "导出预设 (JSON)…"
+
+msgid "Exported to {}"
+msgstr "已导出至 {}"
+
+msgid "Extensions"
+msgstr "扩展"
+
+msgid "Extensions (Ctrl+E)"
+msgstr "扩展 (Ctrl+E)"
+
+msgid "Extensions window"
+msgstr "扩展窗口"
+
+msgid "Extensions: All / Marketplace"
+msgstr "扩展：全部 / 插件市场"
+
+msgid "Extensions…"
+msgstr "扩展…"
+
+msgid "FFmpeg metadata"
+msgstr "FFmpeg 元数据"
+
+msgid "Fade"
+msgstr "渐隐"
+
+msgid "Fade Out"
+msgstr "淡出"
+
+msgid "Fade out before pausing"
+msgstr "暂停前淡出"
+
+msgid "Fade the ending track out and the next one in, half of this time each (a short dip, not an overlap). Music only; skipped between tracks of the same album while gapless playback is on."
+msgstr "在上一曲结束与下一曲开始处各用一半时间进行淡出淡入（短暂过渡，不重叠）。仅对音乐生效；开启无缝播放时，同一专辑内曲目之间不适用。"
+
+msgid "Failed"
+msgstr "失败"
+
+msgid "Failed to load: {}"
+msgstr "加载失败：{}"
+
+msgid "Failed · {}"
+msgstr "失败 · {}"
+
+msgid "Fast"
+msgstr "快"
+
+msgid "Fast, lightweight media player built on libmpv and Slint."
+msgstr "基于 libmpv 和 Slint 构建的轻量快速媒体播放器。"
+
+msgid "Faster decoding of H.264 video on slow systems, at some cost in picture quality."
+msgstr "在较慢设备上加快 H.264 视频解码，但画质略有下降。"
+
+msgid "Favorite"
+msgstr "收藏"
+
+msgid "Favorites"
+msgstr "收藏"
+
+msgid "Feature"
+msgstr "功能"
+
+msgid "Featured"
+msgstr "精选"
+
+msgid "Features"
+msgstr "功能特性"
+
+msgid "Feedback Gain"
+msgstr "反馈增益"
+
+msgid "Fetching covers {i}/{total}…"
+msgstr "正在获取封面 {i}/{total}…"
+
+msgid "Fetching preview…"
+msgstr "正在获取预览…"
+
+msgid "Fewer"
+msgstr "收起"
+
+msgid "Field"
+msgstr "字段"
+
+msgid "Fields: {artist} {title} {album} {albumartist} {year} {date} {track} {genre}."
+msgstr "可用字段：{artist} {title} {album} {albumartist} {year} {date} {track} {genre}。"
+
+msgid "File"
+msgstr "文件"
+
+msgid "File name"
+msgstr "文件名"
+
+msgid "File name pattern"
+msgstr "文件名格式"
+
+msgid "File or folder to tag"
+msgstr "要标记的文件或文件夹"
+
+msgid "File: {}"
+msgstr "文件：{}"
+
+msgid "Files"
+msgstr "文件"
+
+msgid "Files without tags (dB)"
+msgstr "无标签文件增益 (dB)"
+
+msgid "Fill"
+msgstr "填充"
+
+msgid "Fill 50%"
+msgstr "填充 50%"
+
+msgid "Fill album, track, date and add a 1000 px cover from Deezer (no account needed)."
+msgstr "从 Deezer 补全专辑、曲目、日期并添加 1000 px 封面（无需账号）。"
+
+msgid "Fill album, track, date, genre and add a 1400 px cover from the iTunes Search API (no account needed)."
+msgstr "从 iTunes Search API 补全专辑、曲目、日期、流派并添加 1400 px 封面（无需账号）。"
+
+msgid "Filled in by that offer. Format: show name = intro, credits; other show = intro"
+msgstr "由该提示自动填入。格式：剧名 = 片头, 片尾; 其他剧名 = 片头"
+
+msgid "Film Grain Variance"
+msgstr "胶片颗粒方差"
+
+msgid "Filter SomaFM channels by name or genre"
+msgstr "按名称或流派筛选 SomaFM 频道"
+
+msgid "Filter categories, then channels by name (Go = back to categories)"
+msgstr "筛选分类，然后按名称筛选频道（点击“前往”返回分类）"
+
+msgid "Filter countries, then channels by name (Go = back to countries)"
+msgstr "筛选国家/地区，然后按名称筛选频道（点击“前往”返回国家/地区）"
+
+msgid "Filter genres, then stations (Go = back to genres)"
+msgstr "筛选流派，然后筛选电台（点击“前往”返回流派）"
+
+msgid "Filter your playlists, then channels (Go = back). Add one from the M3U source."
+msgstr "筛选你的播放列表，然后筛选频道（点击“前往”返回）。可在 M3U 来源中添加列表。"
+
+msgid "Filters"
+msgstr "滤镜"
+
+msgid "Find Lyrics"
+msgstr "查找歌词"
+
+msgid "Find free music"
+msgstr "查找免费音乐"
+
+msgid "Find lyrics"
+msgstr "查找歌词"
+
+msgid "Find lyrics…"
+msgstr "查找歌词…"
+
+msgid "Find online…"
+msgstr "在线查找…"
+
+msgid "Find subtitles on OpenSubtitles in the Add Subtitles dialog: by file hash first, then by name, episode (S01E05), year or IMDb id, with a text preview. The pick is remembered per file, and exact matches can load by themselves when a video opens without subtitles."
+msgstr "在“添加字幕”对话框中通过 OpenSubtitles 查找字幕：先按文件哈希匹配，再按名称、集数 (S01E05)、年份或 IMDb ID 搜索，支持文本预览。每个文件的选择都会被记住，当视频打开且无字幕时可自动加载精确匹配项。"
+
+msgid "Find the track in Free Music again to download it"
+msgstr "请在免费音乐中重新找到此曲目以下载"
+
+msgid "Finds confident matches for every audio file; you review before writing."
+msgstr "为所有音频文件寻找高可信度匹配；写入前供你审核。"
+
+msgid "Fingerprint: AcoustID plugin (fpcalc)"
+msgstr "指纹：AcoustID 插件 (fpcalc)"
+
+msgid "Fingerprinted by the AcoustID plugin"
+msgstr "由 AcoustID 插件计算指纹"
+
+msgid "Fingerprinting and looking up AcoustID…"
+msgstr "正在计算指纹并查询 AcoustID…"
+
+msgid "Finland"
+msgstr "芬兰"
+
+msgid "First video only"
+msgstr "仅第一个视频"
+
+msgid "Fixed actions"
+msgstr "固定操作"
+
+msgid "Flat"
+msgstr "平坦"
+
+msgid "Flat bar"
+msgstr "扁平滑条"
+
+msgid "Flatpak"
+msgstr "Flatpak"
+
+msgid "Flexible space"
+msgstr "弹性间距"
+
+msgid "Flip"
+msgstr "翻转"
+
+msgid "Folder"
+msgstr "文件夹"
+
+msgid "Folder for Tag library folder; empty = first library folder."
+msgstr "“标记媒体库文件夹”使用的文件夹；留空则使用第一个媒体库文件夹。"
+
+msgid "Folder for snapshots of the video."
+msgstr "视频截图保存文件夹。"
+
+msgid "Folder with subtitles"
+msgstr "包含字幕的文件夹"
+
+msgid "Folders are set in Settings → Library."
+msgstr "文件夹可在 设置 → 媒体库 中设置。"
+
+msgid "Folk"
+msgstr "民谣"
+
+msgid "Follow the audio"
+msgstr "跟随音频"
+
+msgid "Follow the display, adjust the audio"
+msgstr "跟随显示器并调整音频"
+
+msgid "Follow the display, drop frames"
+msgstr "跟随显示器并丢帧"
+
+msgid "Font"
+msgstr "字体"
+
+msgid "Font family name, e.g. Noto Sans."
+msgstr "字体家族名称，例如 Noto Sans。"
+
+msgid "Font size"
+msgstr "字号"
+
+msgid "For Jamendo (the biggest catalogue; searched together with the Internet Archive once set). Get a free client ID at https://devportal.jamendo.com (sign up → My Apps → Add application). Only the public client ID is needed, never the secret. The Internet Archive needs no key."
+msgstr "用于 Jamendo（最大的曲库；设置后将与 Internet Archive 一起搜索）。在 https://devportal.jamendo.com 免费获取客户端 ID（注册 → My Apps → Add application）。只需公开的客户端 ID，切勿填写密钥。Internet Archive 无需密钥。"
+
+msgid "Force these settings on ASS subs"
+msgstr "对 ASS 字幕强制使用这些设置"
+
+msgid "Forget"
+msgstr "清除"
+
+msgid "Forget cached results"
+msgstr "清除缓存结果"
+
+msgid "Forget the list on the start screen."
+msgstr "清除开始屏幕上的列表。"
+
+msgid "Forget this show"
+msgstr "清除此剧记录"
+
+msgid "Forget where you left off in every file."
+msgstr "清除所有文件的续播位置。"
+
+msgid "Forget which files you played and how often. Smart playlists start over (asks first)."
+msgstr "清除你播放过哪些文件及播放次数。智能播放列表将重新开始（会先询问确认）。"
+
+msgid "Forget {n} play?"
+msgid_plural "Forget {n} plays?"
+msgstr[0] "清除 {n} 条播放记录？"
+
+msgid "Forgot ranges and automatic skipping for “{}”"
+msgstr "已清除“{}”的片段范围与自动跳过设置"
+
+msgid "Format"
+msgstr "格式"
+
+msgid "Format: show name = 0:30-2:00, 21:10-end; other show = …  The show name is the file name without the episode number."
+msgstr "格式：剧名 = 0:30-2:00, 21:10-end; 其他剧名 = …  剧名即不含集数编号的文件名。"
+
+msgid "Forward"
+msgstr "前进"
+
+msgid "Forward 10 s"
+msgstr "前进 10 秒"
+
+msgid "Forward 10s"
+msgstr "前进 10 秒"
+
+msgid "Forward button (5)"
+msgstr "前进键 (5)"
+
+msgid "Frame previews on the seek bar come from the Chapter Thumbnails extension. Without it, the first hover over the seek bar of a video offers to install it (once per session)."
+msgstr "进度条上的帧预览由“章节缩略图”扩展提供。未安装时，首次将鼠标悬停在视频进度条上会询问是否安装（每次运行仅提示一次）。"
+
+msgid "Frame previews — enable Chapter Thumbnails"
+msgstr "帧预览 — 启用章节缩略图"
+
+msgid "Frame previews — install Chapter Thumbnails"
+msgstr "帧预览 — 安装章节缩略图"
+
+msgid "Frame rate: {} fps"
+msgstr "帧率：{} fps"
+
+msgid "Framing"
+msgstr "构图"
+
+msgid "France"
+msgstr "法国"
+
+msgid "Free Music"
+msgstr "免费音乐"
+
+msgid "Free Music  ›  {}"
+msgstr "免费音乐  ›  {}"
+
+msgid "Free Music download folder"
+msgstr "免费音乐下载文件夹"
+
+msgid "Free Music downloads go to {}"
+msgstr "免费音乐下载将保存至 {}"
+
+msgid "French"
+msgstr "法语"
+
+msgid "Frequency"
+msgstr "频率"
+
+msgid "Frequently Listened Artists"
+msgstr "常听艺术家"
+
+msgid "Frequently Visited Folders"
+msgstr "常访问的文件夹"
+
+msgid "Frequently Visited Playlists"
+msgstr "常访问的播放列表"
+
+msgid "From"
+msgstr "起始"
+
+msgid "From Computer"
+msgstr "来自电脑"
+
+msgid "From OpenSubtitles"
+msgstr "来自 OpenSubtitles"
+
+msgid "From computer…"
+msgstr "从电脑选择…"
+
+msgid "Full"
+msgstr "全宽"
+
+msgid "Full bass"
+msgstr "重低音"
+
+msgid "Full bass & treble"
+msgstr "高低音增强"
+
+msgid "Full player (P)"
+msgstr "完整播放器 (P)"
+
+msgid "Full treble"
+msgstr "强高音"
+
+msgid "Fullscreen"
+msgstr "全屏"
+
+msgid "Fullscreen (F)"
+msgstr "全屏 (F)"
+
+msgid "Fullscreen (default, Settings → Controls → Mouse)"
+msgstr "全屏（默认，设置 → 控制 → 鼠标）"
+
+msgid "Fwd 10s"
+msgstr "快进 10 秒"
+
+msgid "Gain for files that have no ReplayGain tags."
+msgstr "应用于没有 ReplayGain 标签的文件的增益。"
+
+msgid "Gamma"
+msgstr "伽马"
+
+msgid "Gapless playback"
+msgstr "无缝播放"
+
+msgid "General"
+msgstr "常规"
+
+msgid "Genre"
+msgstr "流派"
+
+msgid "Genre tag, e.g. folk, rock, news"
+msgstr "流派标签，例如 folk、rock、news"
+
+msgid "Genres"
+msgstr "流派"
+
+msgid "Geometry"
+msgstr "几何"
+
+msgid "German"
+msgstr "德语"
+
+msgid "Germany"
+msgstr "德国"
+
+msgid "Get started"
+msgstr "开始使用"
+
+msgid "GitHub answered HTTP {}."
+msgstr "GitHub 返回了 HTTP {}。"
+
+msgid "Go to Source"
+msgstr "转到来源"
+
+msgid "Gradient"
+msgstr "渐变"
+
+msgid "Greece"
+msgstr "希腊"
+
+msgid "Grid"
+msgstr "网格"
+
+msgid "Grid View"
+msgstr "网格视图"
+
+msgid "Grid view"
+msgstr "网格视图"
+
+msgid "Group front"
+msgstr "发行组封面"
+
+msgid "Guide id: {}"
+msgstr "节目单 ID：{}"
+
+msgid "Guide off"
+msgstr "关闭节目单"
+
+msgid "Guide on"
+msgstr "开启节目单"
+
+msgid "HDR"
+msgstr "HDR"
+
+msgid "HTTP proxy"
+msgstr "HTTP 代理"
+
+msgid "Happy"
+msgstr "欢快"
+
+msgid "Hardware Decoding"
+msgstr "硬件解码"
+
+msgid "Hardware-accelerated decoding"
+msgstr "硬件加速解码"
+
+msgid "Headphones"
+msgstr "耳机"
+
+msgid "Heat"
+msgstr "热力图"
+
+msgid "Hidden. Turn it on to show it here."
+msgstr "已隐藏。开启开关即可在此显示。"
+
+msgid "Hide / show the interface"
+msgstr "隐藏 / 显示界面"
+
+msgid "Hide UI"
+msgstr "隐藏界面"
+
+msgid "Hide controls"
+msgstr "隐藏控制栏"
+
+msgid "Hide items"
+msgstr "隐藏项目"
+
+msgid "Hide preset"
+msgstr "隐藏预设"
+
+msgid "Hide the bottom bar"
+msgstr "隐藏底部栏"
+
+msgid "Hide the mouse pointer"
+msgstr "隐藏鼠标指针"
+
+msgid "Hide the top bar"
+msgstr "隐藏顶部栏"
+
+msgid "Hide window"
+msgstr "隐藏窗口"
+
+msgid "Hide {}"
+msgstr "隐藏 {}"
+
+msgid "High"
+msgstr "高"
+
+msgid "Highlight color for sliders, toggles and selection."
+msgstr "滑块、开关和选中状态的高亮颜色。"
+
+msgid "Hints"
+msgstr "提示"
+
+msgid "Hip-hop"
+msgstr "嘻哈"
+
+msgid "History"
+msgstr "历史"
+
+msgid "Home"
+msgstr "主页"
+
+msgid "Homepage"
+msgstr "官网"
+
+msgid "Horizontal"
+msgstr "水平"
+
+msgid "How Vivi introduces itself to web servers. Empty uses mpv's default."
+msgstr "Vivi 向 Web 服务器发送的用户代理标识。留空则使用 mpv 默认值。"
+
+msgid "How far the volume goes. Above 100% makes quiet files louder but may distort."
+msgstr "音量可调的上限。超过 100% 可放大安静文件，但可能失真。"
+
+msgid "How fast the Spectrometer scrolls."
+msgstr "频谱仪的滚动速度。"
+
+msgid "How many bars or dots the Spectrum styles draw across the window."
+msgstr "频谱样式在窗口中绘制的柱状条或圆点数量。"
+
+msgid "How much of a stream is loaded ahead: Low 32 MiB, Normal 150 MiB, High 512 MiB."
+msgstr "网络流的预加载大小：低 32 MiB、标准 150 MiB、高 512 MiB。"
+
+msgid "How much of the video shows through the player's top and bottom bars, the library, the side panel and plugin drawers. Solid hides the video behind them."
+msgstr "视频透过顶部和底部栏、媒体库、侧边栏和插件抽屉显示的程度。实色会完全遮挡背后的视频。"
+
+msgid "How much the log records."
+msgstr "日志记录的详细程度。"
+
+msgid "How often saved M3U playlist URLs are downloaded again. A broken link keeps the last good copy."
+msgstr "已保存 M3U 播放列表 URL 的重新下载间隔。链接失效时会保留上一次成功获取的副本。"
+
+msgid "How strong the colors are; -100 is black and white."
+msgstr "颜色的鲜艳程度；-100 为黑白。"
+
+msgid "How strongly the visuals react to the level: Low for loud masters, High for quiet recordings."
+msgstr "可视化对音量电平的敏感度：响度较高的母带选低，安静录音选高。"
+
+msgid "How the bars hide and come back."
+msgstr "控制栏自动隐藏和重新显示的方式。"
+
+msgid "Hue"
+msgstr "色调"
+
+msgid "Icon + percent"
+msgstr "图标 + 百分比"
+
+msgid "Icons on the player's top and bottom bars: two-tone with an accent detail, or single-tone. Other icons stay two-tone; small icons are always single-tone."
+msgstr "播放器顶部和底部栏上的图标样式：带强调色细节的双色图标，或单色图标。其他图标保持双色；小尺寸图标始终为单色。"
+
+msgid "Identified: {title} ({score}%)"
+msgstr "已识别：{title} ({score}%)"
+
+msgid "Identifies songs by their audio (AcoustID fingerprint) or tags, looks them up on MusicBrainz, Deezer, iTunes, Last.fm and Discogs and writes tags, hi-res covers and optional LRCLIB synced lyrics after a preview that shows each field's source. Originals are backed up."
+msgstr "通过音频（AcoustID 指纹）或标签识别歌曲，在 MusicBrainz、Deezer、iTunes、Last.fm 和 Discogs 上查询信息，在展示每个字段来源的预览后写入标签、高清封面及可选的 LRCLIB 同步歌词。原始文件会被备份。"
+
+msgid "Identify"
+msgstr "识别"
+
+msgid "Identify untagged songs while playing"
+msgstr "播放时识别未加标签的歌曲"
+
+msgid "Image"
+msgstr "图像"
+
+msgid "Image cache cleared"
+msgstr "已清除图片缓存"
+
+msgid "Images"
+msgstr "图片"
+
+msgid "Import a playlist"
+msgstr "导入播放列表"
+
+msgid "Import equalizer presets"
+msgstr "导入均衡器预设"
+
+msgid "Import presets (JSON)…"
+msgstr "导入预设 (JSON)…"
+
+msgid "In the player"
+msgstr "播放器内"
+
+msgid "Include file"
+msgstr "包含文件"
+
+msgid "Include hidden files"
+msgstr "包含隐藏文件"
+
+msgid "Info"
+msgstr "信息"
+
+msgid "Install"
+msgstr "安装"
+
+msgid "Install Subtitle Auto-Sync (Settings → Extensions → Browse) to align subtitles to the audio"
+msgstr "安装字幕自动同步插件（设置 → 扩展 → 浏览）以将字幕与音频对齐"
+
+msgid "Install type"
+msgstr "安装方式"
+
+msgid "Install, update, enable and disable plugins"
+msgstr "安装、更新、启用和禁用插件"
+
+msgid "Installed"
+msgstr "已安装"
+
+msgid "Installed plugins or the downloadable catalog."
+msgstr "已安装的插件或可下载的目录。"
+
+msgid "Installed {name} {version}"
+msgstr "已安装 {name} {version}"
+
+msgid "Installed {name} {version} (enable it to load)"
+msgstr "已安装 {name} {version}（启用后即可加载）"
+
+msgid "Installed {}"
+msgstr "已安装 {}"
+
+msgid "Installed {} · update available"
+msgstr "已安装 {} · 有可用更新"
+
+msgid "Installed: v{version} ({install})"
+msgstr "已安装：v{version} ({install})"
+
+msgid "Instant"
+msgstr "立即"
+
+msgid "Instrumental track: LRCLIB lists no lyrics for it."
+msgstr "纯音乐曲目：LRCLIB 未收录其歌词。"
+
+msgid "Instrumental · LRCLIB"
+msgstr "纯音乐 · LRCLIB"
+
+msgid "Interface"
+msgstr "界面"
+
+msgid "Interface hidden · press {} to show it again"
+msgstr "界面已隐藏 · 按 {} 重新显示"
+
+msgid "Interface language"
+msgstr "界面语言"
+
+msgid "Internet radio (radio-browser.info, SomaFM), iptv-org TV by country and category, your own M3U/IPTV playlists that refresh themselves, favorites, Search all (TV + radio), group and category chips, channel logos as a list or a grid, an XMLTV program guide (now / next) and stream info."
+msgstr "网络电台（radio-browser.info、SomaFM）、按国家/地区和分类浏览的 iptv-org 电视、可自动刷新的自定义 M3U/IPTV 播放列表、收藏夹、全部搜索（电视 + 电台）、分组与分类筛选标签、列表或网格形态的频道台标、XMLTV 节目单（当前 / 下一节目）以及流信息。"
+
+msgid "Interrupted when Vivi closed"
+msgstr "Vivi 关闭时中断"
+
+msgid "Italian"
+msgstr "意大利语"
+
+msgid "Italy"
+msgstr "意大利"
+
+msgid "Items"
+msgstr "项目"
+
+msgid "Its settings and downloaded data are removed."
+msgstr "其设置和下载数据将被移除。"
+
+msgid "Its settings and downloaded data stay, ready if you install it again."
+msgstr "其设置和下载数据将被保留，方便日后重新安装。"
+
+msgid "JSON"
+msgstr "JSON"
+
+msgid "Jamendo client ID"
+msgstr "Jamendo 客户端 ID"
+
+msgid "Jamendo is off (no client ID in the settings)."
+msgstr "Jamendo 已关闭（设置中未填写客户端 ID）。"
+
+msgid "Jamendo needs a client ID (free at devportal.jamendo.com → Settings → Extensions → Free Music). Showing the Internet Archive only."
+msgstr "Jamendo 需要客户端 ID（可在 devportal.jamendo.com 免费获取，填写至 设置 → 扩展 → 免费音乐）。当前仅显示 Internet Archive。"
+
+msgid "Jamendo tracks stream here; download them on jamendo.com (Open on Jamendo). Jamendo's API terms do not allow in-app downloads."
+msgstr "Jamendo 曲目在此仅支持在线播放；如需下载请前往 jamendo.com（在 Jamendo 打开）。Jamendo API 条款不允许应用内下载。"
+
+msgid "Jamendo: failed"
+msgstr "Jamendo：失败"
+
+msgid "Japan"
+msgstr "日本"
+
+msgid "Japanese"
+msgstr "日语"
+
+msgid "Japanese (Shift JIS)"
+msgstr "日语（Shift JIS）"
+
+msgid "Jazz"
+msgstr "爵士"
+
+msgid "Jump Back In"
+msgstr "继续播放"
+
+msgid "Jump over intros and credits without asking; an Undo button shows for a few seconds (Alt+Shift+K undoes later too). Segments from extensions follow the extension's own setting."
+msgstr "自动跳过片头和片尾而不询问；随后数秒内会显示“撤销”按钮（也可按 Alt+Shift+K 撤销）。来自扩展的片段遵循扩展自身设置。"
+
+msgid "Jump to this line: "
+msgstr "跳转到此行："
+
+msgid "Jump to this line: instrumental"
+msgstr "跳转到此行：纯音乐"
+
+msgid "Jump to this line: {}"
+msgstr "跳转到此行：{}"
+
+msgid "Jump to {}, {}"
+msgstr "跳转至 {}，{}"
+
+msgid "Karaoke"
+msgstr "卡拉 OK"
+
+msgid "Karaoke Background"
+msgstr "卡拉 OK 背景"
+
+msgid "Karaoke Style"
+msgstr "卡拉 OK 样式"
+
+msgid "Karaoke background"
+msgstr "卡拉 OK 背景"
+
+msgid "Karaoke background: {}"
+msgstr "卡拉 OK 背景：{}"
+
+msgid "Karaoke lyrics view"
+msgstr "卡拉 OK 歌词视图"
+
+msgid "Karaoke style: {}"
+msgstr "卡拉 OK 样式：{}"
+
+msgid "Karaoke text style"
+msgstr "卡拉 OK 文本样式"
+
+msgid "Karaoke: Next background"
+msgstr "卡拉 OK：下一个背景"
+
+msgid "Karaoke: Next text style"
+msgstr "卡拉 OK：下一个文本样式"
+
+msgid "Karaoke: {}"
+msgstr "卡拉 OK：{}"
+
+msgid "Karaoke: {}, {}"
+msgstr "卡拉 OK：{}，{}"
+
+msgid "Keep a play history"
+msgstr "保留播放历史"
+
+msgid "Keep a read-ahead cache. Automatic uses it for network streams only."
+msgstr "保留预读缓存。“自动”仅对网络流启用。"
+
+msgid "Keep current"
+msgstr "保留当前"
+
+msgid "Keep downloaded lyrics"
+msgstr "保存已下载的歌词"
+
+msgid "Keep downloaded subtitles as <video>.<lang>.srt beside the file (else in the cache)."
+msgstr "将下载的字幕保存为视频旁的 <video>.<lang>.srt（否则保存在缓存中）。"
+
+msgid "Keep its data"
+msgstr "保留其数据"
+
+msgid "Keep pitch shift across tracks"
+msgstr "切换曲目时保持变调"
+
+msgid "Keep shown for audio only"
+msgstr "仅音频时保持显示"
+
+msgid "Keep shown while a panel or menu is open"
+msgstr "打开侧边栏或菜单时保持显示"
+
+msgid "Keep shown while paused"
+msgstr "暂停时保持显示"
+
+msgid "Keep shown while the pointer is over a bar"
+msgstr "指针悬停在控制栏上时保持显示"
+
+msgid "Keep the current semitone pitch shift when opening the next track instead of resetting to 0 st."
+msgstr "打开下一首曲目时保持当前的半音变调，而不是重置为 0 st。"
+
+msgid "Keep the screen on while a video plays."
+msgstr "播放视频时保持屏幕常亮。"
+
+msgid "Keep window above other windows"
+msgstr "保持窗口置于其他窗口上方"
+
+msgid "Keeps the picture in time with the sound on slow systems."
+msgstr "在较慢设备上保持画面与声音同步。"
+
+msgid "Keyboard Shortcuts"
+msgstr "键盘快捷键"
+
+msgid "Keyboard shortcuts"
+msgstr "键盘快捷键"
+
+msgid "Kids"
+msgstr "儿童"
+
+msgid "Knee Radius"
+msgstr "拐点半径"
+
+msgid "Korean"
+msgstr "韩语"
+
+msgid "L cycles Off, Text and Karaoke"
+msgstr "L 切换关/文本/卡拉 OK"
+
+msgid "LED"
+msgstr "LED"
+
+msgid "LED peak caps"
+msgstr "LED 峰值帽"
+
+msgid "LRCLIB (cached)"
+msgstr "LRCLIB（已缓存）"
+
+msgid "LRCLIB plain"
+msgstr "LRCLIB 纯文本"
+
+msgid "LRCLIB synced"
+msgstr "LRCLIB 同步歌词"
+
+msgid "Land on the exact frame instead of the nearest keyframe. Slower on some files."
+msgstr "精确跳转到目标帧而非最近的关键帧。在某些文件上可能较慢。"
+
+msgid "Language"
+msgstr "语言"
+
+msgid "Language codes in order of preference, separated by commas, e.g. uk,en."
+msgstr "按偏好顺序排列的语言代码，以逗号分隔，例如 uk,en。"
+
+msgid "Language of menus and dialogs."
+msgstr "菜单和对话框的语言。"
+
+msgid "Language: {lang}  ·  {downloads}"
+msgstr "语言：{lang}  ·  {downloads}"
+
+msgid "Languages"
+msgstr "语言"
+
+msgid "Large"
+msgstr "大"
+
+msgid "Large hall"
+msgstr "大厅"
+
+msgid "Largest First"
+msgstr "最大优先"
+
+msgid "Last.fm API key"
+msgstr "Last.fm API 密钥"
+
+msgid "Latvia"
+msgstr "拉脱维亚"
+
+msgid "Left"
+msgstr "左"
+
+msgid "Left click"
+msgstr "左键单击"
+
+msgid "Left double-click"
+msgstr "左键双击"
+
+msgid "Length"
+msgstr "时长"
+
+msgid "Library"
+msgstr "媒体库"
+
+msgid "Library folder"
+msgstr "媒体库文件夹"
+
+msgid "Library folder: {}"
+msgstr "媒体库文件夹：{}"
+
+msgid "Library folders"
+msgstr "媒体库文件夹"
+
+msgid "Licence"
+msgstr "许可"
+
+msgid "Licence unknown: check the source page before reusing."
+msgstr "许可未知：复用前请先查看来源页面。"
+
+msgid "Licence: {}"
+msgstr "许可：{}"
+
+msgid "License"
+msgstr "许可证"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Light (non-reference frames)"
+msgstr "轻度（非参考帧）"
+
+msgid "Line {n}: “{url}” is not a stream URL (http, https, rtsp, rtmp, udp, srt…)."
+msgstr "第 {n} 行：“{url}”不是有效的流 URL（http、https、rtsp、rtmp、udp、srt…）。"
+
+msgid "Link crop sides"
+msgstr "关联裁剪边"
+
+msgid "Link to download"
+msgstr "下载链接"
+
+msgid "List"
+msgstr "列表"
+
+msgid "List View"
+msgstr "列表视图"
+
+msgid "List this plugin under Sources in the sidebar and on Home."
+msgstr "在侧边栏“来源”和主页中列出此插件。"
+
+msgid "List view"
+msgstr "列表视图"
+
+msgid "Listen Again"
+msgstr "再次聆听"
+
+msgid "Lithuania"
+msgstr "立陶宛"
+
+msgid "Live"
+msgstr "现场"
+
+msgid "Live stream · click the line being sung to sync"
+msgstr "直播流 · 点击正在演唱的歌词行进行同步"
+
+msgid "Lo-fi"
+msgstr "低保真"
+
+msgid "Load"
+msgstr "加载"
+
+msgid "Load add-ons on startup"
+msgstr "启动时加载附加组件"
+
+msgid "Load enabled mpv scripts and downloaded plugins when Vivi starts."
+msgstr "启动 Vivi 时加载已启用的 mpv 脚本和已下载的插件。"
+
+msgid "Load exact matches automatically"
+msgstr "自动加载精确匹配"
+
+msgid "Load exact matches automatically when a video opens without subtitles"
+msgstr "打开无字幕的视频时自动加载精确匹配字幕"
+
+msgid "Load from Computer…"
+msgstr "从电脑加载…"
+
+msgid "Load more"
+msgstr "加载更多"
+
+msgid "Load playlist {}"
+msgstr "加载播放列表 {}"
+
+msgid "Load subtitle files (.srt, .ass, …) found next to the video."
+msgstr "加载在视频旁找到的字幕文件（.srt、.ass 等）。"
+
+msgid "Load subtitle files automatically"
+msgstr "自动加载字幕文件"
+
+msgid "Load {}"
+msgstr "加载 {}"
+
+msgid "Loaded"
+msgstr "已加载"
+
+msgid "Loaded {}"
+msgstr "已加载 {}"
+
+msgid "Loading countries…"
+msgstr "正在加载国家/地区…"
+
+msgid "Loading playlist…"
+msgstr "正在加载播放列表…"
+
+msgid "Loading subtitles"
+msgstr "字幕加载"
+
+msgid "Loading the catalog…"
+msgstr "正在加载目录…"
+
+msgid "Loading {}…"
+msgstr "正在加载 {}…"
+
+msgid "Loading…"
+msgstr "正在加载…"
+
+msgid "Location"
+msgstr "位置"
+
+msgid "Log details"
+msgstr "日志详情"
+
+msgid "Log file"
+msgstr "日志文件"
+
+msgid "Logged-in users get more downloads per day."
+msgstr "登录用户每天可获得更多下载次数。"
+
+msgid "Logo"
+msgstr "徽标"
+
+msgid "Long skip"
+msgstr "长步进"
+
+msgid "Long skip backward"
+msgstr "大幅快退"
+
+msgid "Long skip forward"
+msgstr "大幅快进"
+
+msgid "Longest"
+msgstr "最长"
+
+msgid "Look of the current mode"
+msgstr "当前模式的外观"
+
+msgid "Looking for lyrics…"
+msgstr "正在查找歌词…"
+
+msgid "Loop File"
+msgstr "单文件循环"
+
+msgid "Loop end"
+msgstr "循环结束"
+
+msgid "Loop end 0.5 s later"
+msgstr "循环结束点延后 0.5 秒"
+
+msgid "Loop point {point}: {time}"
+msgstr "循环点 {point}：{time}"
+
+msgid "Loop point {point}: {time} (set {next} next)"
+msgstr "循环点 {point}：{time}（接下来设置 {next}）"
+
+msgid "Loop start"
+msgstr "循环开始"
+
+msgid "Loop start 0.5 s earlier"
+msgstr "循环开始点提前 0.5 秒"
+
+msgid "Loop {a} → {b} ({point} set)"
+msgstr "循环 {a} → {b}（已设置 {point}）"
+
+msgid "Looping {a} → {b}"
+msgstr "正在循环 {a} → {b}"
+
+msgid "Loudness normalization is on"
+msgstr "响度均衡已开启"
+
+msgid "Low"
+msgstr "低"
+
+msgid "Lower the gain where ReplayGain would push the peaks of a track past full scale."
+msgstr "当 ReplayGain 可能使音轨峰值超过满刻度时降低增益。"
+
+msgid "Lowers the volume before pausing"
+msgstr "暂停前逐渐降低音量"
+
+msgid "Lyrics"
+msgstr "歌词"
+
+msgid "Lyrics cache cleared"
+msgstr "已清除歌词缓存"
+
+msgid "Lyrics display"
+msgstr "歌词显示"
+
+msgid "Lyrics display: Off / Text / Karaoke"
+msgstr "歌词显示：关 / 文本 / 卡拉 OK"
+
+msgid "Lyrics embedded in the file's tags"
+msgstr "嵌入文件标签中的歌词"
+
+msgid "Lyrics offset +0.1 s"
+msgstr "歌词偏移 +0.1 秒"
+
+msgid "Lyrics offset +{} s"
+msgstr "歌词偏移 +{} 秒"
+
+msgid "Lyrics offset {}"
+msgstr "歌词偏移 {}"
+
+msgid "Lyrics offset {} (double-click to reset)"
+msgstr "歌词偏移 {}（双击重置）"
+
+msgid "Lyrics offset {} s"
+msgstr "歌词偏移 {} 秒"
+
+msgid "Lyrics offset −0.1 s"
+msgstr "歌词偏移 −0.1 秒"
+
+msgid "Lyrics saved for this track"
+msgstr "已为此曲目保存歌词"
+
+msgid "Lyrics timing offset ±0.1 s (Shift: 0.5 s)"
+msgstr "歌词时间偏移 ±0.1 秒（Shift：0.5 秒）"
+
+msgid "Lyrics: {}"
+msgstr "歌词：{}"
+
+msgid "M3U / IPTV playlist"
+msgstr "M3U / IPTV 播放列表"
+
+msgid "MIT License"
+msgstr "MIT 许可证"
+
+msgid "Machine"
+msgstr "机器翻译"
+
+msgid "Magma"
+msgstr "Magma"
+
+msgid "Make quiet and loud passages more even while playing (dynamic range compression)."
+msgstr "播放时让轻声和响亮的段落音量更均衡（动态范围压缩）。"
+
+msgid "Make video thumbnails and album covers with ffmpeg (if installed), cached in ~/.cache/vivi/thumbs."
+msgstr "使用 ffmpeg（若已安装）生成视频缩略图和专辑封面，并缓存在 ~/.cache/vivi/thumbs 中。"
+
+msgid "Makeup Gain"
+msgstr "补偿增益"
+
+msgid "Manage"
+msgstr "管理"
+
+msgid "Manual lyrics removed"
+msgstr "已移除手动选择的歌词"
+
+msgid "Mark"
+msgstr "标记"
+
+msgid "Mark as Unwatched"
+msgstr "标记为未观看"
+
+msgid "Mark as Watched"
+msgstr "标记为已观看"
+
+msgid "Mark intro / credits here"
+msgstr "在此标记片头 / 片尾"
+
+msgid "Mark range for this show"
+msgstr "标记此剧的片段范围"
+
+msgid "Maximum volume"
+msgstr "最大音量"
+
+msgid "Media"
+msgstr "媒体"
+
+msgid "Media files"
+msgstr "媒体文件"
+
+msgid "Medium"
+msgstr "中"
+
+msgid "Medium (B-frames)"
+msgstr "中度（B 帧）"
+
+msgid "Menu"
+msgstr "菜单"
+
+msgid "Metadata and artwork"
+msgstr "元数据与封面"
+
+msgid "Metal"
+msgstr "金属"
+
+msgid "Middle click"
+msgstr "中键单击"
+
+msgid "Mini player"
+msgstr "迷你播放器"
+
+msgid "Minimal"
+msgstr "精简"
+
+msgid "Minimize to tray"
+msgstr "最小化到托盘"
+
+msgid "Minimize to tray keeps music and radio playing with an icon in the system tray (click it to bring Vivi back). Without a system tray, closing quits."
+msgstr "开启后，关闭窗口会让音乐和电台继续播放，并在系统托盘显示图标（点击可恢复 Vivi）。若无系统托盘，关闭窗口将直接退出。"
+
+msgid "Miniplayer"
+msgstr "迷你播放器"
+
+msgid "Miniplayer (P)"
+msgstr "迷你播放器 (P)"
+
+msgid "Miniplayer on / off"
+msgstr "迷你播放器开关"
+
+msgid "Minutes"
+msgstr "分钟"
+
+msgid "Moldova"
+msgstr "摩尔多瓦"
+
+msgid "Mono"
+msgstr "单声道"
+
+msgid "More"
+msgstr "更多"
+
+msgid "More Settings"
+msgstr "更多设置"
+
+msgid "More information"
+msgstr "更多信息"
+
+msgid "More options (several URLs, playlist name)"
+msgstr "更多选项（多个 URL、播放列表名称）"
+
+msgid "More options: {}"
+msgstr "更多选项：{}"
+
+msgid "Most played"
+msgstr "最常播放"
+
+msgid "Most played right now"
+msgstr "当前最常播放"
+
+msgid "Most voted stations"
+msgstr "得票最高电台"
+
+msgid "Mountain"
+msgstr "山脉"
+
+msgid "Mouse"
+msgstr "鼠标"
+
+msgid "Mouse movement, ignoring small bumps"
+msgstr "鼠标移动（忽略轻微抖动）"
+
+msgid "Mouse near the top or bottom edge"
+msgstr "鼠标靠近顶部或底部边缘"
+
+msgid "Move down"
+msgstr "下移"
+
+msgid "Move left"
+msgstr "左移"
+
+msgid "Move right"
+msgstr "右移"
+
+msgid "Move up"
+msgstr "上移"
+
+msgid "Move {} down"
+msgstr "将 {} 下移"
+
+msgid "Move {} up"
+msgstr "将 {} 上移"
+
+msgid "Movies"
+msgstr "电影"
+
+msgid "Music"
+msgstr "音乐"
+
+msgid "Music Visualizer"
+msgstr "音乐可视化"
+
+msgid "Music and radio (no video)"
+msgstr "音乐和电台（无视频）"
+
+msgid "Music and radio without a video track."
+msgstr "没有视频轨道的音乐和电台。"
+
+msgid "Music: SomaFM"
+msgstr "音乐：SomaFM"
+
+msgid "Music: genres"
+msgstr "音乐：流派"
+
+msgid "MusicBrainz recording"
+msgstr "MusicBrainz 录音"
+
+msgid "MusicBrainz release"
+msgstr "MusicBrainz 发行"
+
+msgid "MusicBrainz search"
+msgstr "MusicBrainz 搜索"
+
+msgid "Mute"
+msgstr "静音"
+
+msgid "Mute {}"
+msgstr "静音 {}"
+
+msgid "My playlists"
+msgstr "我的播放列表"
+
+msgid "NOW PLAYING"
+msgstr "正在播放"
+
+msgid "NVDEC (NVIDIA)"
+msgstr "NVDEC（NVIDIA）"
+
+msgid "Names containing the video's name"
+msgstr "包含视频名称的文件"
+
+msgid "Needs Vivi {} or newer"
+msgstr "需要 Vivi {} 或更高版本"
+
+msgid "Negate Colors"
+msgstr "反相颜色"
+
+msgid "Neon"
+msgstr "霓虹"
+
+msgid "Netherlands"
+msgstr "荷兰"
+
+msgid "Network"
+msgstr "网络"
+
+msgid "Network Streams"
+msgstr "网络流媒体"
+
+msgid "Network URL"
+msgstr "网络 URL"
+
+msgid "Network streams: lyrics are looked up when the stream title changes. The song's start is unknown, so they start as a list; with synced lyrics, click the line being sung to sync them."
+msgstr "网络流：当流标题变化时查找歌词。由于无法得知歌曲起始时间，歌词将以列表开始；如果是同步歌词，请点击正在演唱的歌词行以同步。"
+
+msgid "Never"
+msgstr "从不"
+
+msgid "Never played"
+msgstr "从未播放"
+
+msgid "New"
+msgstr "最新"
+
+msgid "New Playlist"
+msgstr "新建播放列表"
+
+msgid "New Playlist…"
+msgstr "新建播放列表…"
+
+msgid "New Preset"
+msgstr "新建预设"
+
+msgid "New playlist"
+msgstr "新建播放列表"
+
+msgid "Newest"
+msgstr "最新"
+
+msgid "Newest First"
+msgstr "最新优先"
+
+msgid "News"
+msgstr "新闻"
+
+msgid "Next"
+msgstr "下一个"
+
+msgid "Next / previous in queue"
+msgstr "播放队列下一项 / 上一项"
+
+msgid "Next / previous visualizer mode (music and radio)"
+msgstr "下一个 / 上一个可视化模式（音乐与电台）"
+
+msgid "Next Item"
+msgstr "下一项"
+
+msgid "Next equalizer preset (turns it on)"
+msgstr "下一个均衡器预设（自动开启）"
+
+msgid "Next in queue"
+msgstr "播放队列下一项"
+
+msgid "Next visualizer mode"
+msgstr "下一个可视化模式"
+
+msgid "Night"
+msgstr "夜间"
+
+msgid "No A-B loop point to move (Alt+A sets A)"
+msgstr "没有可移动的 A-B 循环点（按 Alt+A 设置 A 点）"
+
+msgid "No OpenGL driver: software rendering, video may be slow"
+msgstr "未检测到 OpenGL 驱动：正在使用软件渲染，视频可能较卡顿"
+
+msgid "No OpenGL driver: video output is off, audio still plays"
+msgstr "未检测到 OpenGL 驱动：已关闭视频输出，音频仍可正常播放"
+
+msgid "No audio tracks"
+msgstr "无音轨"
+
+msgid "No bookmarks to clear"
+msgstr "没有可清除的书签"
+
+msgid "No bookmarks yet"
+msgstr "暂无书签"
+
+msgid "No candidates"
+msgstr "无候选结果"
+
+msgid "No chapters"
+msgstr "无章节"
+
+msgid "No cover"
+msgstr "无封面"
+
+msgid "No downloaded plugins yet. Open Browse to install some."
+msgstr "尚未下载任何插件。打开“浏览”以安装插件。"
+
+msgid "No downloads yet"
+msgstr "暂无下载"
+
+msgid "No fade"
+msgstr "无淡出"
+
+msgid "No favorite streams yet"
+msgstr "暂无收藏的网络流"
+
+msgid "No favorites yet"
+msgstr "暂无收藏"
+
+msgid "No folders yet"
+msgstr "暂无文件夹"
+
+msgid "No keys"
+msgstr "无按键"
+
+msgid "No lyrics"
+msgstr "无歌词"
+
+msgid "No lyrics for this track yet."
+msgstr "此曲目暂无歌词。"
+
+msgid "No lyrics found"
+msgstr "未找到歌词"
+
+msgid "No lyrics found. Try another spelling, or only the title."
+msgstr "未找到歌词。请尝试其他拼写，或仅搜索标题。"
+
+msgid "No lyrics to embed"
+msgstr "没有可嵌入的歌词"
+
+msgid "No lyrics to save"
+msgstr "没有可保存的歌词"
+
+msgid "No lyrics to shift for this track"
+msgstr "此曲目没有可偏移的歌词"
+
+msgid "No match found on MusicBrainz"
+msgstr "在 MusicBrainz 上未找到匹配项"
+
+msgid "No matching commands."
+msgstr "没有匹配的命令。"
+
+msgid "No matching files"
+msgstr "没有匹配的文件"
+
+msgid "No matching settings"
+msgstr "没有匹配的设置"
+
+msgid "No music services"
+msgstr "无音乐服务"
+
+msgid "No network stream is playing. Pick a radio station or TV channel in Library → Streams."
+msgstr "当前未播放网络流。请在 媒体库 → 网络流 中选择电台或电视频道。"
+
+msgid "No playlists yet"
+msgstr "暂无播放列表"
+
+msgid "No playlists yet. Load an M3U URL in the M3U / IPTV source, then Add to My playlists."
+msgstr "暂无播放列表。请在 M3U / IPTV 来源中加载 M3U URL，然后点击“添加到我的播放列表”。"
+
+msgid "No plugin offers a drawer panel: turn one on in Extensions"
+msgstr "没有插件提供侧抽屉面板：请在“扩展”中启用一个插件"
+
+msgid "No presets yet. Save one from the side panel → Subtitles."
+msgstr "暂无预设。可在 侧边栏 → 字幕 中保存一个预设。"
+
+msgid "No recent streams"
+msgstr "暂无最近播放的网络流"
+
+msgid "No recent streams yet"
+msgstr "暂无最近播放的网络流"
+
+msgid "No releases published yet."
+msgstr "尚未发布任何版本。"
+
+msgid "No rights reserved: use it for anything."
+msgstr "不保留任何权利：可用于任何用途。"
+
+msgid "No saved playlists"
+msgstr "没有已保存的播放列表"
+
+msgid "No scripts yet. Put mpv .lua or .js scripts in {} and press Rescan."
+msgstr "暂无脚本。请将 mpv .lua 或 .js 脚本放入 {} 并点击“重新扫描”。"
+
+msgid "No settings"
+msgstr "无设置项"
+
+msgid "No special permissions"
+msgstr "无特殊权限"
+
+msgid "No subtitle file"
+msgstr "无字幕文件"
+
+msgid "No subtitle files in this folder."
+msgstr "此文件夹中没有字幕文件。"
+
+msgid "No subtitle tracks"
+msgstr "无字幕轨道"
+
+msgid "No subtitles found. Try another query, an IMDb id (tt…) or more languages."
+msgstr "未找到字幕。请尝试其他关键词、IMDb ID (tt…) 或更多语言。"
+
+msgid "No such file"
+msgstr "文件不存在"
+
+msgid "No tag backup for this file"
+msgstr "此文件没有标签备份"
+
+msgid "No videos in this folder."
+msgstr "此文件夹中没有视频。"
+
+msgid "None"
+msgstr "无"
+
+msgid "Normal"
+msgstr "标准"
+
+msgid "Normal speed"
+msgstr "正常速度"
+
+msgid "Normalize loudness"
+msgstr "响度均衡"
+
+msgid "Norway"
+msgstr "挪威"
+
+msgid "Not available for {} yet"
+msgstr "暂不支持 {}"
+
+msgid "Not loaded: \"Load add-ons on startup\" is off"
+msgstr "未加载：“启动时加载附加组件”已关闭"
+
+msgid "Not loaded: disabled"
+msgstr "未加载：已禁用"
+
+msgid "Not played for a month"
+msgstr "一个月未播放"
+
+msgid "Not set"
+msgstr "未设置"
+
+msgid "Note (optional)"
+msgstr "备注（可选）"
+
+msgid "Notes: {}"
+msgstr "备注：{}"
+
+msgid "Nothing"
+msgstr "无"
+
+msgid "Nothing found"
+msgstr "未找到任何内容"
+
+msgid "Nothing found. Try other words, another genre or fewer filters."
+msgstr "未找到结果。请尝试其他关键词、流派或减少筛选条件。"
+
+msgid "Nothing here yet"
+msgstr "这里还是空的"
+
+msgid "Nothing here yet. It fills in as you use Vivi."
+msgstr "这里还是空的。随着你使用 Vivi，内容会自动填充。"
+
+msgid "Nothing in the library matches “{}”. Try another search, or add more folders."
+msgstr "媒体库中没有匹配“{}”的内容。请尝试其他搜索词，或添加更多文件夹。"
+
+msgid "Nothing is playing"
+msgstr "当前未播放内容"
+
+msgid "Nothing matches yet"
+msgstr "暂无匹配项"
+
+msgid "Nothing on Home"
+msgstr "主页上没有内容"
+
+msgid "Nothing playing"
+msgstr "未在播放"
+
+msgid "Nothing selected to change"
+msgstr "未选择要更改的项"
+
+msgid "Nothing to change: tags already match"
+msgstr "无需更改：标签已匹配"
+
+msgid "Nothing to skip here"
+msgstr "此处无可跳过内容"
+
+msgid "Nothing to undo"
+msgstr "无可撤销操作"
+
+msgid "Nothing was written"
+msgstr "未写入任何内容"
+
+msgid "Nothing yet"
+msgstr "暂无内容"
+
+msgid "Now playing: {}"
+msgstr "正在播放：{}"
+
+msgid "Now playing: {}, {}"
+msgstr "正在播放：{}，{}"
+
+msgid "OK"
+msgstr "确定"
+
+msgid "OLED"
+msgstr "OLED"
+
+msgid "Off"
+msgstr "关"
+
+msgid "Off (decode on the processor)"
+msgstr "关（使用处理器解码）"
+
+msgid "Off hides lyrics, Text is the overlay on the player, Karaoke is the full-screen view. L cycles the three."
+msgstr "“关”隐藏歌词，“文本”在播放器上叠加显示，“卡拉 OK”为全屏视图。按 L 在三者间切换。"
+
+msgid "Off hides the controls of a paused video too."
+msgstr "关闭时，暂停的视频也会隐藏控制栏。"
+
+msgid "Off plays only the sound of video files."
+msgstr "关闭时仅播放视频文件的声音。"
+
+msgid "Off plays video without sound."
+msgstr "关闭时静音播放视频。"
+
+msgid "Off, repeat the current file, or repeat the whole queue."
+msgstr "关、单文件循环或播放队列循环。"
+
+msgid "Off: files open paused, ready to play."
+msgstr "关闭：文件打开时保持暂停，等待播放。"
+
+msgid "Offer to always skip for a show"
+msgstr "询问是否始终跳过本剧片头/片尾"
+
+msgid "Offline Downloads is not enabled; using the built-in downloader."
+msgstr "未启用离线下载插件；已改用内置下载器。"
+
+msgid "Offline Downloads queue"
+msgstr "离线下载队列"
+
+msgid "Offset"
+msgstr "偏移"
+
+msgid "Oldest First"
+msgstr "最早优先"
+
+msgid "One"
+msgstr "单曲"
+
+msgid "One Skip button for intros, credits and the segments extensions such as SponsorBlock find: from chapter names, your per-show ranges or the extension. Skip, ask or off per category, Undo after automatic skips, Alt+K / Alt+Shift+K."
+msgstr "为片头、片尾及 SponsorBlock 等扩展标记的片段提供统一的“跳过”按钮：支持从章节名称、每剧范围或扩展获取。可按类别设为跳过、询问或关闭，自动跳过后支持撤销，快捷键 Alt+K / Alt+Shift+K。"
+
+msgid "One frame back / forward (paused; 1 s while playing)"
+msgstr "后退 / 前进一帧（暂停时；播放时步进 1 秒）"
+
+msgid "Online video"
+msgstr "在线视频"
+
+msgid "Only in fullscreen"
+msgstr "仅全屏时"
+
+msgid "Opacity of the text color."
+msgstr "文字颜色的不透明度。"
+
+msgid "Open"
+msgstr "打开"
+
+msgid "Open Advanced Settings"
+msgstr "打开高级设置"
+
+msgid "Open Equalizer"
+msgstr "展开均衡器"
+
+msgid "Open Extensions"
+msgstr "打开扩展"
+
+msgid "Open File(s)"
+msgstr "打开文件"
+
+msgid "Open Folder"
+msgstr "打开文件夹"
+
+msgid "Open Media"
+msgstr "打开媒体"
+
+msgid "Open Music"
+msgstr "打开音乐"
+
+msgid "Open Network Stream"
+msgstr "打开网络流"
+
+msgid "Open Recent"
+msgstr "打开最近播放"
+
+msgid "Open Source"
+msgstr "打开来源"
+
+msgid "Open Stream / URL…"
+msgstr "打开流 / URL…"
+
+msgid "Open Vivi at the size and place it had when it was closed."
+msgstr "按上次关闭时的大小和位置打开 Vivi。"
+
+msgid "Open Vivi at the size it had when it was closed. Wayland compositors choose where windows open."
+msgstr "按上次关闭时的大小打开 Vivi。Wayland 合成器会自行决定窗口位置。"
+
+msgid "Open a file first"
+msgstr "请先打开一个文件"
+
+msgid "Open a file, or add folders in Settings → Library (Ctrl+,). Drop files anywhere to play."
+msgstr "打开文件，或在 设置 → 媒体库 (Ctrl+,) 中添加文件夹。拖放文件到任意位置即可播放。"
+
+msgid "Open a local control socket for vivi-mcp (MCP server for AI agents). Off: agents and scripts are refused at once."
+msgstr "为 vivi-mcp（面向 AI 智能体的 MCP 服务）打开本地控制套接字。关闭后将立即拒绝智能体和脚本的连接。"
+
+msgid "Open a local file or click the folder bar to choose a folder."
+msgstr "打开本地文件，或点击文件夹栏选择文件夹。"
+
+msgid "Open catalog"
+msgstr "打开目录"
+
+msgid "Open file"
+msgstr "打开文件"
+
+msgid "Open files or add them to the queue"
+msgstr "打开文件或添加到播放队列"
+
+msgid "Open folder"
+msgstr "打开文件夹"
+
+msgid "Open it first, then favorite a stream"
+msgstr "请先打开网络流，再添加收藏"
+
+msgid "Open media"
+msgstr "打开媒体"
+
+msgid "Open on Internet Archive"
+msgstr "在 Internet Archive 打开"
+
+msgid "Open on Jamendo"
+msgstr "在 Jamendo 打开"
+
+msgid "Open release page"
+msgstr "打开发布页面"
+
+msgid "Open stream"
+msgstr "打开流"
+
+msgid "Open {}"
+msgstr "打开 {}"
+
+msgid "Open {} ({})"
+msgstr "打开 {} ({})"
+
+msgid "OpenSubtitles API key"
+msgstr "OpenSubtitles API 密钥"
+
+msgid "OpenSubtitles Pick"
+msgstr "OpenSubtitles 选择"
+
+msgid "OpenSubtitles did not answer in time; try again"
+msgstr "OpenSubtitles 响应超时；请重试"
+
+msgid "OpenSubtitles error {}"
+msgstr "OpenSubtitles 错误 {}"
+
+msgid "OpenSubtitles needs an API key. Get a free one at opensubtitles.com/consumers and enter it in Settings → Extensions → Subtitle Search."
+msgstr "OpenSubtitles 需要 API 密钥。请在 opensubtitles.com/consumers 免费获取并填写至 设置 → 扩展 → 字幕搜索。"
+
+msgid "OpenSubtitles rejected the API key or login"
+msgstr "OpenSubtitles 拒绝了 API 密钥或登录信息"
+
+msgid "OpenSubtitles sent an empty subtitle file"
+msgstr "OpenSubtitles 返回了空的字幕文件"
+
+msgid "OpenSubtitles: answer too large"
+msgstr "OpenSubtitles：响应内容过大"
+
+msgid "OpenSubtitles: daily download limit reached"
+msgstr "OpenSubtitles：已达每日下载上限"
+
+msgid "OpenSubtitles: login failed"
+msgstr "OpenSubtitles：登录失败"
+
+msgid "OpenSubtitles: network error"
+msgstr "OpenSubtitles：网络错误"
+
+msgid "OpenSubtitles: too many requests, try again later"
+msgstr "OpenSubtitles：请求过于频繁，请稍后重试"
+
+msgid "OpenSubtitles: unexpected redirect"
+msgstr "OpenSubtitles：意外的重定向"
+
+msgid "OpenSubtitles: unreadable answer"
+msgstr "OpenSubtitles：无法解析响应"
+
+msgid "OpenSubtitles: {} (check the API key and login)"
+msgstr "OpenSubtitles：{}（请检查 API 密钥和登录信息）"
+
+msgid "Opening. {}"
+msgstr "正在打开。{}"
+
+msgid "Opening…"
+msgstr "正在打开…"
+
+msgid "Opens a prefilled GitHub issue"
+msgstr "打开预填内容的 GitHub Issue"
+
+msgid "Opens submenu"
+msgstr "打开子菜单"
+
+msgid "Opens the preview dialog for the current file."
+msgstr "打开当前文件的预览对话框。"
+
+msgid "Opens the search and browse dialog."
+msgstr "打开搜索与浏览对话框。"
+
+msgid "Optional XMLTV guide URL(s) (.xml or .xml.gz) for channels with a tvg-id, in addition to the playlist's own url-tvg. Only the next 12 hours are kept."
+msgstr "适用于带 tvg-id 频道的可选 XMLTV 节目单 URL（.xml 或 .xml.gz），作为播放列表自带 url-tvg 的补充。仅保留未来 12 小时的数据。"
+
+msgid "Optional. Genre from Last.fm's top tags; create a free key at last.fm/api/account/create."
+msgstr "可选。从 Last.fm 热门标签获取流派；请在 last.fm/api/account/create 免费创建密钥。"
+
+msgid "Optional. Register a free application at acoustid.org/new-application for audio fingerprint matching; without it songs are matched by tags or file name."
+msgstr "可选。在 acoustid.org/new-application 免费注册应用以启用音频指纹匹配；不填写时将按标签或文件名匹配歌曲。"
+
+msgid "Optional. Year, genre/style and cover from Discogs; personal access token from discogs.com/settings/developers."
+msgstr "可选。从 Discogs 获取年份、流派/风格和封面；请在 discogs.com/settings/developers 获取个人访问令牌。"
+
+msgid "Order"
+msgstr "播放顺序"
+
+msgid "Original tags restored"
+msgstr "已恢复原始标签"
+
+msgid "Other codes…"
+msgstr "其他代码…"
+
+msgid "Other colors can be set as #RRGGBB in config.toml."
+msgstr "其他颜色可在 config.toml 中以 #RRGGBB 格式设置。"
+
+msgid "Outline Color"
+msgstr "描边颜色"
+
+msgid "Outline color"
+msgstr "描边颜色"
+
+msgid "Outline thickness"
+msgstr "描边粗细"
+
+msgid "Output"
+msgstr "输出"
+
+msgid "Output Device"
+msgstr "输出设备"
+
+msgid "Output device"
+msgstr "输出设备"
+
+msgid "Over 6 min"
+msgstr "6 分钟以上"
+
+msgid "Over the video, together with the bars."
+msgstr "与控制栏一起叠加在视频上方。"
+
+msgid "Override Embedded Style"
+msgstr "覆盖内嵌样式"
+
+msgid "PNG keeps every pixel; JPG and WebP files are smaller."
+msgstr "PNG 保留每个像素；JPG 和 WebP 文件更小。"
+
+msgid "Pan & scan to fill"
+msgstr "平移并缩放以填充"
+
+msgid "Panel transparency"
+msgstr "面板透明度"
+
+msgid "Particles"
+msgstr "粒子"
+
+msgid "Party"
+msgstr "派对"
+
+msgid "Passthrough"
+msgstr "直通"
+
+msgid "Password (optional)"
+msgstr "密码（可选）"
+
+msgid "Paste a URL or search"
+msgstr "粘贴 URL 或搜索"
+
+msgid "Paste a link to download"
+msgstr "粘贴要下载的链接"
+
+msgid "Paste a playlist URL or path (.m3u / .m3u8), or Choose file…"
+msgstr "粘贴播放列表 URL 或路径 (.m3u / .m3u8)，或点击“选择文件…”"
+
+msgid "Paste a stream or video URL, or type to search"
+msgstr "粘贴流或视频 URL，或输入关键词搜索"
+
+msgid "Pause"
+msgstr "暂停"
+
+msgid "Paused"
+msgstr "已暂停"
+
+msgid "Paused · {done} of {total}"
+msgstr "已暂停 · {done} / {total}"
+
+msgid "Pausing after {n} file (this one included)"
+msgid_plural "Pausing after {n} files (this one included)"
+msgstr[0] "将在播放 {n} 个文件后暂停（含当前项）"
+
+msgid "Pausing at the end of this chapter"
+msgstr "将在本章节结束时暂停"
+
+msgid "Pausing at the end of this file"
+msgstr "将在本文件结束时暂停"
+
+msgid "Pausing in {}"
+msgstr "将在 {} 后暂停"
+
+msgid "Per category or source"
+msgstr "按类别或来源"
+
+msgid "Per-show presets"
+msgstr "剧集专属预设"
+
+msgid "Per-show ranges"
+msgstr "剧集片段范围"
+
+msgid "Percent"
+msgstr "百分比"
+
+msgid "Performance"
+msgstr "性能"
+
+msgid "Phone or tablet"
+msgstr "手机或平板"
+
+msgid "Phone remote control"
+msgstr "手机远程控制"
+
+msgid "Pick the download folder with a dialog."
+msgstr "通过对话框选择下载文件夹。"
+
+msgid "Pick up scripts added since Vivi started."
+msgstr "重新加载自 Vivi 启动以来新增的脚本。"
+
+msgid "Picture"
+msgstr "画面"
+
+msgid "Pitch"
+msgstr "音高"
+
+msgid "Pitch +1 semitone"
+msgstr "音高 +1 半音"
+
+msgid "Pitch +1 semitone (tempo unchanged)"
+msgstr "音高 +1 半音（速度不变）"
+
+msgid "Pitch Shift"
+msgstr "变调"
+
+msgid "Pitch {} (double-click to reset)"
+msgstr "音高 {}（双击重置）"
+
+msgid "Pitch −1 semitone"
+msgstr "音高 −1 半音"
+
+msgid "Pitch −1 semitone (tempo unchanged)"
+msgstr "音高 −1 半音（速度不变）"
+
+msgid "Pitch: {}"
+msgstr "音高：{}"
+
+msgid "Plain"
+msgstr "纯文本"
+
+msgid "Plain lyrics"
+msgstr "纯文本歌词"
+
+msgid "Plain lyrics have no timing to shift"
+msgstr "纯文本歌词没有可偏移的时间轴"
+
+msgid "Plain thin"
+msgstr "简约细条"
+
+msgid "Plain, {count}: {first}"
+msgstr "纯文本，{count}：{first}"
+
+msgid "Play"
+msgstr "播放"
+
+msgid "Play / pause"
+msgstr "播放 / 暂停"
+
+msgid "Play / pause (default, Settings → Controls → Mouse)"
+msgstr "播放 / 暂停（默认，设置 → 控制 → 鼠标）"
+
+msgid "Play a local file first"
+msgstr "请先播放一个本地文件"
+
+msgid "Play backwards (mpv play-direction)"
+msgstr "倒放（mpv play-direction）"
+
+msgid "Play controls"
+msgstr "播放控制"
+
+msgid "Play from Here"
+msgstr "从此处播放"
+
+msgid "Play music tracks back to back without a gap. Video and streams are not affected."
+msgstr "连续无缝播放音乐曲目。视频和网络流不受影响。"
+
+msgid "Play now"
+msgstr "立即播放"
+
+msgid "Play {}"
+msgstr "播放 {}"
+
+msgid "Playback"
+msgstr "播放"
+
+msgid "Playback by libmpv (mpv.io) · Interface by Slint (slint.dev)"
+msgstr "播放引擎：libmpv (mpv.io) · 界面框架：Slint (slint.dev)"
+
+msgid "Playback controls"
+msgstr "播放控制"
+
+msgid "Playback speed"
+msgstr "播放速度"
+
+msgid "Playback speed down / up"
+msgstr "降低 / 提高播放速度"
+
+msgid "Played tracks are sent by the Scrobbler extension (Last.fm, ListenBrainz). It is installed but off."
+msgstr "已播放曲目由“听歌记录同步”扩展发送（Last.fm、ListenBrainz）。该扩展已安装但未启用。"
+
+msgid "Played tracks are sent by the Scrobbler extension (Last.fm, ListenBrainz). It is not installed: Install opens it in Extensions, where it asks for its permissions first."
+msgstr "已播放曲目由“听歌记录同步”扩展发送（Last.fm、ListenBrainz）。该扩展未安装：点击“安装”将在扩展中打开，并先请求所需权限。"
+
+msgid "Player"
+msgstr "播放器"
+
+msgid "Player bar icons"
+msgstr "控制栏图标"
+
+msgid "Player side drawer"
+msgstr "播放器侧抽屉"
+
+msgid "Playing at {}"
+msgstr "当前倍速 {}"
+
+msgid "Playing {artist} — {title}"
+msgstr "正在播放：{artist} — {title}"
+
+msgid "Playing {artist} — {title} (downloaded copy)"
+msgstr "正在播放：{artist} — {title}（本地下载副本）"
+
+msgid "Playing {}"
+msgstr "正在播放 {}"
+
+msgid "Playlist"
+msgstr "播放列表"
+
+msgid "Playlist Details"
+msgstr "播放列表详情"
+
+msgid "Playlist Name"
+msgstr "播放列表名称"
+
+msgid "Playlist name"
+msgstr "播放列表名称"
+
+msgid "Playlist path or URL (.m3u / .m3u8), Choose file…, or a TV channel name"
+msgstr "播放列表路径或 URL (.m3u / .m3u8)、选择文件… 或电视频道名称"
+
+msgid "Playlist thumbnail"
+msgstr "播放列表缩略图"
+
+msgid "Playlists"
+msgstr "播放列表"
+
+msgid "Plugin"
+msgstr "插件"
+
+msgid "Plugin catalog"
+msgstr "插件目录"
+
+msgid "Plugin catalog on the web"
+msgstr "网页版插件目录"
+
+msgid "Plugin updates available: {} (Settings → Extensions)"
+msgstr "有可用插件更新：{}（设置 → 扩展）"
+
+msgid "Plugins"
+msgstr "插件"
+
+msgid "Plugins that can notify (for example when a download finishes) show a system notification. Off: the message shows in the player instead."
+msgstr "支持通知的插件（例如下载完成时）会发送系统通知。关闭后消息将改为在播放器内显示。"
+
+msgid "Poland"
+msgstr "波兰"
+
+msgid "Polish"
+msgstr "波兰语"
+
+msgid "Pop"
+msgstr "流行"
+
+msgid "Pop-up slider"
+msgstr "弹出滑块"
+
+msgid "Popular"
+msgstr "热门"
+
+msgid "Popup"
+msgstr "弹出"
+
+msgid "Portugal"
+msgstr "葡萄牙"
+
+msgid "Portuguese (BR)"
+msgstr "葡萄牙语（巴西）"
+
+msgid "Position"
+msgstr "位置"
+
+msgid "Position in Sources"
+msgstr "在“来源”中的位置"
+
+msgid "Position on Home"
+msgstr "在主页中的位置"
+
+msgid "Posterize"
+msgstr "色调分离"
+
+msgid "Power"
+msgstr "增强"
+
+msgid "Preamp"
+msgstr "前级增益"
+
+msgid "Preamp (dB)"
+msgstr "前级增益 (dB)"
+
+msgid "Preferred audio language"
+msgstr "首选音频语言"
+
+msgid "Preferred language"
+msgstr "首选语言"
+
+msgid "Preferred video quality"
+msgstr "首选视频画质"
+
+msgid "Preset name"
+msgstr "预设名称"
+
+msgid "Preset saved for “{}”"
+msgstr "已为“{}”保存预设"
+
+msgid "Press ? or Esc to close · also in Settings → Controls → Keyboard Shortcuts"
+msgstr "按 ? 或 Esc 关闭 · 也可在 设置 → 控制 → 键盘快捷键 查看"
+
+msgid "Press Go for the most popular stations"
+msgstr "点击“前往”查看最受欢迎的电台"
+
+msgid "Press Go to show favorites"
+msgstr "点击“前往”显示收藏"
+
+msgid "Press Go to show recently played streams"
+msgstr "点击“前往”显示最近播放的网络流"
+
+msgid "Press once at the start of the intro (or credits) and again at its end."
+msgstr "在片头（或片尾）开始处按一次，结束处再按一次。"
+
+msgid "Prevent clipping"
+msgstr "防止削波"
+
+msgid "Preview only"
+msgstr "仅试听"
+
+msgid "Preview ready{}"
+msgstr "预览就绪{}"
+
+msgid "Preview text (uses one download)"
+msgstr "预览文本（消耗一次下载次数）"
+
+msgid "Previous"
+msgstr "上一个"
+
+msgid "Previous Item"
+msgstr "上一项"
+
+msgid "Previous in queue"
+msgstr "播放队列上一项"
+
+msgid "Previous tags, cover and name restored"
+msgstr "已恢复先前的标签、封面和名称"
+
+msgid "Previous tags, covers and file names restored"
+msgstr "已恢复先前的标签、封面和文件名"
+
+msgid "Previous visualizer mode"
+msgstr "上一个可视化模式"
+
+msgid "Privacy"
+msgstr "隐私"
+
+msgid "Profile"
+msgstr "配置方案"
+
+msgid "Profile: {}"
+msgstr "配置方案：{}"
+
+msgid "Program guide (XMLTV)"
+msgstr "节目单 (XMLTV)"
+
+msgid "Progress bar"
+msgstr "进度条"
+
+msgid "Progress bar: {}"
+msgstr "进度条：{}"
+
+msgid "Properties & Metadata"
+msgstr "属性与元数据"
+
+msgid "Properties: {}"
+msgstr "属性：{}"
+
+msgid "Proposed"
+msgstr "建议值"
+
+msgid "Proxy"
+msgstr "代理"
+
+msgid "Public Domain Mark"
+msgstr "公共领域标记"
+
+msgid "Public domain"
+msgstr "公共领域"
+
+msgid "Puts back the tags of the playing file from before the first auto-tag."
+msgstr "将当前播放文件的标签恢复到首次自动标签之前的状态。"
+
+msgid "QR code"
+msgstr "二维码"
+
+msgid "Quality picked for online videos (links and streams played with yt-dlp)."
+msgstr "在线视频的画质选择（通过 yt-dlp 播放的链接和流）。"
+
+msgid "Queue"
+msgstr "队列"
+
+msgid "Queue is empty"
+msgstr "播放队列为空"
+
+msgid "Queue {}"
+msgstr "加入队列 {}"
+
+msgid "Queued"
+msgstr "已入队"
+
+msgid "Queued {}"
+msgstr "已加入队列 {}"
+
+msgid "Queued {}."
+msgstr "已将 {} 加入播放队列。"
+
+msgid "Quit"
+msgstr "退出"
+
+msgid "Quit Vivi"
+msgstr "退出 Vivi"
+
+msgid "RELEASE NOTES"
+msgstr "发行说明"
+
+msgid "RMS / Peak"
+msgstr "RMS / 峰值"
+
+msgid "Radial"
+msgstr "放射"
+
+msgid "Radio"
+msgstr "电台"
+
+msgid "Radio & TV"
+msgstr "电台与电视"
+
+msgid "Radio lyrics"
+msgstr "电台歌词"
+
+msgid "Radio: by country"
+msgstr "电台：按国家/地区"
+
+msgid "Radio: by genre"
+msgstr "电台：按流派"
+
+msgid "Radio: search"
+msgstr "电台：搜索"
+
+msgid "Radio: top voted"
+msgstr "电台：得票最高"
+
+msgid "Range starts at {}; mark again at its end"
+msgstr "范围起始于 {}；请在结束处再次标记"
+
+msgid "Rating: {rating} / 10 ({votes})"
+msgstr "评分：{rating} / 10 ({votes})"
+
+msgid "Ratio"
+msgstr "比率"
+
+msgid "Rays"
+msgstr "射线"
+
+msgid "Read ahead (s)"
+msgstr "预读时长（秒）"
+
+msgid "Recent"
+msgstr "最近播放"
+
+msgid "Recent files cleared"
+msgstr "已清除最近文件"
+
+msgid "Recent streams"
+msgstr "最近网络流"
+
+msgid "Recently Added"
+msgstr "最近添加"
+
+msgid "Recently Played"
+msgstr "最近播放"
+
+msgid "Recently played"
+msgstr "最近播放"
+
+msgid "Recommended"
+msgstr "推荐"
+
+msgid "Record"
+msgstr "录制"
+
+msgid "Recording"
+msgstr "录制"
+
+msgid "Recording stopped · saved to {}"
+msgstr "录制已停止 · 已保存至 {}"
+
+msgid "Recording to {path} · press {key} to stop"
+msgstr "正在录制至 {path} · 按 {key} 停止"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Refresh my playlists"
+msgstr "刷新我的播放列表"
+
+msgid "Refreshed. {}."
+msgstr "已刷新。{}。"
+
+msgid "Refreshing your playlists…"
+msgstr "正在刷新你的播放列表…"
+
+msgid "Refreshing…"
+msgstr "正在刷新…"
+
+msgid "Refuse HTTPS streams whose certificate the system does not trust."
+msgstr "拒绝系统不信任证书的 HTTPS 网络流。"
+
+msgid "Reggae"
+msgstr "雷鬼"
+
+msgid "Relaxing"
+msgstr "放松"
+
+msgid "Release"
+msgstr "释放时间"
+
+msgid "Release: {}"
+msgstr "发布：{}"
+
+msgid "Remember the playback position"
+msgstr "记住播放位置"
+
+msgid "Remember window size and position"
+msgstr "记住窗口大小和位置"
+
+msgid "Remix allowed"
+msgstr "允许混音改编"
+
+msgid "Remote Control is on: pair a phone, change the port or the PIN in its settings."
+msgstr "远程控制已开启：可在其设置中配对手机、修改端口或 PIN 码。"
+
+msgid "Remote control: agent socket and phone remote are on"
+msgstr "远程控制：智能体套接字和手机远程控制均已开启"
+
+msgid "Remote control: the agent socket (vivi-mcp) is on"
+msgstr "远程控制：智能体套接字 (vivi-mcp) 已开启"
+
+msgid "Remote control: the agent socket is on; the phone remote is turned off and stops after restart"
+msgstr "远程控制：智能体套接字已开启；手机远程控制已关闭，重启后停止"
+
+msgid "Remote control: the phone remote is on"
+msgstr "远程控制：手机远程控制已开启"
+
+msgid "Remote control: the phone remote is turned off and stops after restart"
+msgstr "远程控制：手机远程控制已关闭，重启后停止"
+
+msgid "Remotes"
+msgstr "远程控制"
+
+msgid "Remove"
+msgstr "移除"
+
+msgid "Remove from Favorites"
+msgstr "取消收藏"
+
+msgid "Remove from Recent"
+msgstr "从最近播放中移除"
+
+msgid "Remove from Recent: {}"
+msgstr "从最近播放中移除：{}"
+
+msgid "Remove from bar"
+msgstr "从控制栏移除"
+
+msgid "Remove from favorites"
+msgstr "取消收藏"
+
+msgid "Remove from list"
+msgstr "从列表中移除"
+
+msgid "Remove from queue"
+msgstr "从播放队列中移除"
+
+msgid "Remove from the library"
+msgstr "从媒体库中移除"
+
+msgid "Remove selected"
+msgstr "移除所选"
+
+msgid "Remove the comb-like lines of interlaced video (TV recordings, DVDs). Automatic only does it for interlaced video."
+msgstr "消除隔行扫描视频（电视录制、DVD）的梳状条纹。“自动”仅对隔行视频启用。"
+
+msgid "Remove {}"
+msgstr "移除 {}"
+
+msgid "Removed playlist {}"
+msgstr "已移除播放列表 {}"
+
+msgid "Removed {}"
+msgstr "已移除 {}"
+
+msgid "Removed {} from favorites"
+msgstr "已将 {} 从收藏中移除"
+
+msgid "Rename"
+msgstr "重命名"
+
+msgid "Rename {}"
+msgstr "重命名 {}"
+
+msgid "Rendering"
+msgstr "渲染"
+
+msgid "Reorder {}"
+msgstr "重新排序 {}"
+
+msgid "Repeat"
+msgstr "循环"
+
+msgid "Repeat Queue"
+msgstr "播放队列循环"
+
+msgid "Replace"
+msgstr "替换"
+
+msgid "Replace cover"
+msgstr "替换封面"
+
+msgid "Replay"
+msgstr "重播"
+
+msgid "ReplayGain"
+msgstr "ReplayGain"
+
+msgid "ReplayGain ({}) and loudness normalization are on"
+msgstr "ReplayGain ({}) 和响度均衡已开启"
+
+msgid "ReplayGain ({}) is on"
+msgstr "ReplayGain ({}) 已开启"
+
+msgid "Report a bug"
+msgstr "报告错误"
+
+msgid "Required. Create a free consumer key at opensubtitles.com/consumers."
+msgstr "必填。请在 opensubtitles.com/consumers 免费创建消费者密钥。"
+
+msgid "Rescan"
+msgstr "重新扫描"
+
+msgid "Rescan scripts"
+msgstr "重新扫描脚本"
+
+msgid "Reset"
+msgstr "重置"
+
+msgid "Reset Home Widgets"
+msgstr "重置主页小组件"
+
+msgid "Reset Home widgets to the defaults?"
+msgstr "将主页小组件重置为默认设置？"
+
+msgid "Reset offset"
+msgstr "重置偏移"
+
+msgid "Reset pick"
+msgstr "重置选择"
+
+msgid "Reset picture"
+msgstr "重置画面"
+
+msgid "Reset pitch to 0 st"
+msgstr "将音高重置为 0 st"
+
+msgid "Reset playback speed (1×)"
+msgstr "重置播放速度 (1×)"
+
+msgid "Reset to default"
+msgstr "恢复默认"
+
+msgid "Reset {} to default"
+msgstr "将 {} 恢复为默认"
+
+msgid "Resize window to fit video"
+msgstr "调整窗口大小以适配视频"
+
+msgid "Restarts the timer"
+msgstr "重置计时器"
+
+msgid "Restore"
+msgstr "恢复"
+
+msgid "Restore original tags"
+msgstr "恢复原始标签"
+
+msgid "Results"
+msgstr "结果"
+
+msgid "Results for “{}”"
+msgstr "“{}”的结果"
+
+msgid "Results, grid"
+msgstr "结果，网格"
+
+msgid "Resume"
+msgstr "继续"
+
+msgid "Resume positions cleared"
+msgstr "已清除续播位置"
+
+msgid "Resume {}"
+msgstr "续播 {}"
+
+msgid "Resume ▸"
+msgstr "续播 ▸"
+
+msgid "Resumed from {}"
+msgstr "已从 {} 续播"
+
+msgid "Resync"
+msgstr "重新同步"
+
+msgid "Retry"
+msgstr "重试"
+
+msgid "Reverb"
+msgstr "混响"
+
+msgid "Reverse"
+msgstr "倒放"
+
+msgid "Reverse scroll direction"
+msgstr "反转滚轮方向"
+
+msgid "Review all files…"
+msgstr "审核全部文件…"
+
+msgid "Review changes…"
+msgstr "预览更改…"
+
+msgid "Review tags"
+msgstr "审核标签"
+
+msgid "Right"
+msgstr "右"
+
+msgid "Right-click"
+msgstr "右键单击"
+
+msgid "Right-click on a library item"
+msgstr "右键点击媒体库项目"
+
+msgid "Right-click on the player"
+msgstr "右键点击播放器"
+
+msgid "Rock"
+msgstr "摇滚"
+
+msgid "Roll back"
+msgstr "回滚"
+
+msgid "Rolled back to {}. Restart Vivi to use it"
+msgstr "已回滚至 {}。重启 Vivi 后生效"
+
+msgid "Romania"
+msgstr "罗马尼亚"
+
+msgid "Romantic"
+msgstr "浪漫"
+
+msgid "Rotate"
+msgstr "旋转"
+
+msgid "Rotate 90°"
+msgstr "旋转 90°"
+
+msgid "Run"
+msgstr "运行"
+
+msgid "Russian"
+msgstr "俄语"
+
+msgid "S is ⅓ of the row, M is ⅔, L is full width."
+msgstr "S 占一行的 ⅓，M 占 ⅔，L 占整行宽。"
+
+msgid "Sad"
+msgstr "伤感"
+
+msgid "Same name as the video"
+msgstr "与视频同名"
+
+msgid "Saturation"
+msgstr "饱和度"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Save .lrc"
+msgstr "保存 .lrc"
+
+msgid "Save .lrc next to the song"
+msgstr "在歌曲旁保存 .lrc"
+
+msgid "Save a log"
+msgstr "保存日志"
+
+msgid "Save as .lrc"
+msgstr "另存为 .lrc"
+
+msgid "Save as Playlist"
+msgstr "另存为播放列表"
+
+msgid "Save bookmarks as chapters"
+msgstr "将书签保存为章节"
+
+msgid "Save chapters…"
+msgstr "保存章节…"
+
+msgid "Save next to the video"
+msgstr "保存到视频旁"
+
+msgid "Save preset for this show"
+msgstr "为此剧保存预设"
+
+msgid "Save queue as playlist"
+msgstr "将播放队列另存为播放列表"
+
+msgid "Save recordings to"
+msgstr "录制保存至"
+
+msgid "Save snapshots to"
+msgstr "截图保存至"
+
+msgid "Save the current queue as a playlist to see it here."
+msgstr "将当前播放队列另存为播放列表后即可在此显示。"
+
+msgid "Save the queue from the side panel, or create a playlist to see it here."
+msgstr "可在侧边栏将播放队列保存为播放列表，或新建播放列表以在此显示。"
+
+msgid "Saved per file"
+msgstr "按文件保存"
+
+msgid "Saved per track · [ ] ±0.1 s, Shift ±0.5 s"
+msgstr "按曲目保存 · [ ] ±0.1 秒，Shift ±0.5 秒"
+
+msgid "Saved the queue as a playlist"
+msgstr "已将播放队列另存为播放列表"
+
+msgid "Saved to {}"
+msgstr "已保存至 {}"
+
+msgid "Saved {start}–{end} for “{show}”"
+msgstr "已为“{show}”保存 {start}–{end}"
+
+msgid "Saved {}"
+msgstr "已保存 {}"
+
+msgid "Saved “{}”"
+msgstr "已保存“{}”"
+
+msgid "Saved “{}” to Playlists"
+msgstr "已将“{}”保存到播放列表"
+
+msgid "Saves delays, subtitle size/position and track languages for “{}”. Applied automatically to other episodes."
+msgstr "为“{}”保存延迟、字幕大小/位置和音轨/字幕语言设置，并自动应用到其他剧集。"
+
+msgid "Scanned for video and music, sub-folders included. Vivi also rescans on start."
+msgstr "扫描视频和音乐（包括子文件夹）。Vivi 启动时也会重新扫描。"
+
+msgid "Scanning folder…"
+msgstr "正在扫描文件夹…"
+
+msgid "Scanning…"
+msgstr "正在扫描…"
+
+msgid "Scope"
+msgstr "示波器"
+
+msgid "Scripts folder"
+msgstr "脚本文件夹"
+
+msgid "Scrobbling"
+msgstr "听歌记录同步"
+
+msgid "Scroll wheel"
+msgstr "鼠标滚轮"
+
+msgid "Scrolling down raises the volume or speed and seeks forward."
+msgstr "向下滚动时提高音量或倍速，以及向前跳转。"
+
+msgid "Search"
+msgstr "搜索"
+
+msgid "Search (Ctrl+F)"
+msgstr "搜索 (Ctrl+F)"
+
+msgid "Search all (TV + radio)"
+msgstr "全部搜索（电视 + 电台）"
+
+msgid "Search and browse Creative Commons and public-domain music from Jamendo, the Internet Archive and the Free Music Archive: genres, moods, licence filters, album and artist pages, play similar, the licence on every track and on the now-playing card, and Internet Archive downloads with tags, cover and licence attribution that play from disk once saved (Jamendo tracks link to jamendo.com for downloading)."
+msgstr "搜索并浏览来自 Jamendo、Internet Archive 和 Free Music Archive 的知识共享及公共领域音乐：按流派、情绪和许可协议筛选，支持专辑与艺术家页面、播放相似曲目，每首曲目和正在播放卡片均显示许可信息，支持下载 Internet Archive 曲目（附带标签、封面与许可署名，保存后本地播放；Jamendo 曲目提供跳转 jamendo.com 下载的链接）。"
+
+msgid "Search failed: {}"
+msgstr "搜索失败：{}"
+
+msgid "Search library"
+msgstr "搜索媒体库"
+
+msgid "Search lyrics online (LRCLIB)"
+msgstr "在线搜索歌词 (LRCLIB)"
+
+msgid "Search lyrics…"
+msgstr "搜索歌词…"
+
+msgid "Search online…"
+msgstr "在线搜索…"
+
+msgid "Search settings"
+msgstr "搜索设置"
+
+msgid "Search songs, artists, albums, genres…"
+msgstr "搜索歌曲、艺术家、专辑、流派…"
+
+msgid "Search subtitles online"
+msgstr "在线搜索字幕"
+
+msgid "Search the library"
+msgstr "搜索媒体库"
+
+msgid "Searching"
+msgstr "正在搜索"
+
+msgid "Searching LRCLIB…"
+msgstr "正在搜索 LRCLIB…"
+
+msgid "Searching MusicBrainz…"
+msgstr "正在搜索 MusicBrainz…"
+
+msgid "Searching OpenSubtitles by file hash…"
+msgstr "正在按文件哈希搜索 OpenSubtitles…"
+
+msgid "Searching OpenSubtitles…"
+msgstr "正在搜索 OpenSubtitles…"
+
+msgid "Searching TV and radio…"
+msgstr "正在搜索电视和电台…"
+
+msgid "Searching iptv-org channels…"
+msgstr "正在搜索 iptv-org 频道…"
+
+msgid "Searching radio-browser.info…"
+msgstr "正在搜索 radio-browser.info…"
+
+msgid "Searching {a} and {b}…"
+msgstr "正在搜索 {a} 和 {b}…"
+
+msgid "Searching {}…"
+msgstr "正在搜索 {}…"
+
+msgid "Search…"
+msgstr "搜索…"
+
+msgid "Seconds of a stream to load ahead."
+msgstr "网络流预读秒数。"
+
+msgid "Security"
+msgstr "安全"
+
+msgid "Seek"
+msgstr "跳转"
+
+msgid "Seek (Shift: long skip)"
+msgstr "跳转（Shift：长步进）"
+
+msgid "Seek and volume keys, briefly"
+msgstr "仅快进/快退与音量键（短暂显示）"
+
+msgid "Seek back (Shift: long skip)"
+msgstr "后退（Shift：长步进）"
+
+msgid "Seek forward (Shift: long skip)"
+msgstr "前进（Shift：长步进）"
+
+msgid "Seek precisely"
+msgstr "精确跳转"
+
+msgid "Seek step for Shift + ← and →."
+msgstr "Shift + ← / → 的跳转步长。"
+
+msgid "Seek step for ← and →."
+msgstr "← / → 的跳转步长。"
+
+msgid "Seekbar"
+msgstr "进度条"
+
+msgid "Seeking"
+msgstr "跳转"
+
+msgid "Seeking & Steps"
+msgstr "跳转与步长"
+
+msgid "Select Files"
+msgstr "选择文件"
+
+msgid "Select a match first"
+msgstr "请先选择一个匹配项"
+
+msgid "Select a result to preview its lyrics."
+msgstr "请选择一条结果以预览歌词。"
+
+msgid "Select a result to see its details. Exact matches were made for this very file and need no syncing."
+msgstr "请选择一条结果以查看详情。精确匹配专为此文件制作，无需同步调整。"
+
+msgid "Select a result to see the details."
+msgstr "请选择一条结果以查看详情。"
+
+msgid "Select a stream first"
+msgstr "请先选择一个网络流"
+
+msgid "Select a subtitle first"
+msgstr "请先选择一条字幕"
+
+msgid "Select a track first"
+msgstr "请先选择一首曲目"
+
+msgid "Select at least one subtitle file"
+msgstr "请至少选择一个字幕文件"
+
+msgid "Select your preferred theme and color."
+msgstr "选择你喜欢的主题和颜色。"
+
+msgid "Sends artist, title, album and duration to lrclib.net (radio: the stream title). Results are cached; songs not found are asked again after a week."
+msgstr "向 lrclib.net 发送艺术家、标题、专辑和时长（电台发送流标题）。结果会被缓存；未找到的歌曲会在一周后重新查询。"
+
+msgid "Sensitivity"
+msgstr "灵敏度"
+
+msgid "Sent “{}” to Offline Downloads (credit: Copy credit)"
+msgstr "已将“{}”发送到离线下载（署名信息：点击“复制署名”）"
+
+msgid "Sepia Intensity"
+msgstr "怀旧色调强度"
+
+msgid "Series"
+msgstr "剧集"
+
+msgid "Set A / B"
+msgstr "设置 A / B"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Settings (Ctrl+,)"
+msgstr "设置 (Ctrl+,)"
+
+msgid "Settings category"
+msgstr "设置分类"
+
+msgid "Settings…"
+msgstr "设置…"
+
+msgid "Shadow"
+msgstr "阴影"
+
+msgid "Sharpen Sigma"
+msgstr "锐化强度 (Sigma)"
+
+msgid "Shift the sound of every file by this much; per-show presets can override it."
+msgstr "全局偏移所有文件的音频时间；剧集专属预设可覆盖此设置。"
+
+msgid "Shifts all colors around the color wheel."
+msgstr "沿色轮旋转所有颜色。"
+
+msgid "Short skip"
+msgstr "短步进"
+
+msgid "Short skip backward"
+msgstr "小幅快退"
+
+msgid "Short skip forward"
+msgstr "小幅快进"
+
+msgid "Shortest"
+msgstr "最短"
+
+msgid "Show"
+msgstr "显示"
+
+msgid "Show Preset"
+msgstr "剧集预设"
+
+msgid "Show Queue"
+msgstr "显示播放队列"
+
+msgid "Show Statistics"
+msgstr "显示统计信息"
+
+msgid "Show UI"
+msgstr "显示界面"
+
+msgid "Show all streams"
+msgstr "显示全部网络流"
+
+msgid "Show all {n} item"
+msgid_plural "Show all {n} items"
+msgstr[0] "显示全部 {n} 项"
+
+msgid "Show all: {}"
+msgstr "显示全部：{}"
+
+msgid "Show in File Explorer"
+msgstr "在文件资源管理器中显示"
+
+msgid "Show in Sources"
+msgstr "在“来源”中显示"
+
+msgid "Show in folder"
+msgstr "在文件夹中显示"
+
+msgid "Show on Home"
+msgstr "在主页显示"
+
+msgid "Show preset"
+msgstr "剧集预设"
+
+msgid "Show stations as a list or as a grid of logos. The buttons in the browser's header switch it too."
+msgstr "以列表或台标网格显示电台。浏览器顶部的按钮也可切换。"
+
+msgid "Show subtitles when a file has them."
+msgstr "当文件包含字幕时显示字幕。"
+
+msgid "Show the first-run introduction again."
+msgstr "重新显示首次启动介绍。"
+
+msgid "Show the picture in this shape. Automatic uses the video's own."
+msgstr "按此比例显示画面。“自动”使用视频原始比例。"
+
+msgid "Show this plugin's widgets on the Home screen."
+msgstr "在主页上显示此插件的小组件。"
+
+msgid "Show window"
+msgstr "显示窗口"
+
+msgid "Show with the keyboard"
+msgstr "通过键盘唤醒控制栏"
+
+msgid "Show with the mouse"
+msgstr "通过鼠标唤醒控制栏"
+
+msgid "Show {}"
+msgstr "显示 {}"
+
+msgid "Shows skipped automatically"
+msgstr "自动跳过的剧集"
+
+msgid "Shows the now-playing title, codec, bitrate and buffer of the current stream."
+msgstr "显示当前网络流的正在播放标题、编码、码率和缓冲状态。"
+
+msgid "Shuffle"
+msgstr "随机播放"
+
+msgid "Shuffle Queue"
+msgstr "随机排序播放队列"
+
+msgid "Side drawer"
+msgstr "侧抽屉"
+
+msgid "Side drawer: {}"
+msgstr "侧抽屉：{}"
+
+msgid "Sidebar"
+msgstr "侧边栏"
+
+msgid "Sidebar → Sources"
+msgstr "侧边栏 → 来源"
+
+msgid "Similar"
+msgstr "相似曲目"
+
+msgid "Similar to This Track"
+msgstr "与此曲目相似"
+
+msgid "Similar to {}"
+msgstr "与 {} 相似"
+
+msgid "Similarity"
+msgstr "相似度"
+
+msgid "Single-tone"
+msgstr "单色"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Size of {}"
+msgstr "{} 的大小"
+
+msgid "Ska"
+msgstr "斯卡"
+
+msgid "Skip"
+msgstr "跳过"
+
+msgid "Skip Intro & Credits"
+msgstr "跳过片头与片尾"
+
+msgid "Skip automatically"
+msgstr "自动跳过"
+
+msgid "Skip intro, credits or segment (the Skip button)"
+msgstr "跳过片头、片尾或片段（跳过按钮）"
+
+msgid "Skip segment"
+msgstr "跳过片段"
+
+msgid "Skip the H.264 loop filter"
+msgstr "跳过 H.264 环路滤波"
+
+msgid "Skip undone: playing the {}"
+msgstr "已撤销跳过：继续播放{}"
+
+msgid "Skip {}"
+msgstr "跳过{}"
+
+msgid "Skipped"
+msgstr "已跳过"
+
+msgid "Skipped {}"
+msgstr "已跳过{}"
+
+msgid "Skipped {} · Undo"
+msgstr "已跳过{} · 撤销"
+
+msgid "Sleep Timer"
+msgstr "睡眠定时器"
+
+msgid "Sleep after items"
+msgstr "指定项数后休眠"
+
+msgid "Sleep minutes"
+msgstr "定时分钟数"
+
+msgid "Sleep timer"
+msgstr "睡眠定时器"
+
+msgid "Sleep timer — {}"
+msgstr "睡眠定时器 — {}"
+
+msgid "Sleep timer: paused"
+msgstr "睡眠定时器：已暂停"
+
+msgid "Slide"
+msgstr "滑动"
+
+msgid "Slightly transparent"
+msgstr "轻微透明"
+
+msgid "Slovakia"
+msgstr "斯洛伐克"
+
+msgid "Slow"
+msgstr "慢"
+
+msgid "Small"
+msgstr "小"
+
+msgid "Smart"
+msgstr "智能"
+
+msgid "Smart playlists fill themselves from what you play. Play a few songs and come back."
+msgstr "智能播放列表会根据你的播放记录自动生成。先播放几首歌曲再来看看。"
+
+msgid "Smooth playback"
+msgstr "流畅播放"
+
+msgid "Snapshot"
+msgstr "截图"
+
+msgid "Snapshot saved"
+msgstr "截图已保存"
+
+msgid "Snapshots"
+msgstr "截图"
+
+msgid "Soft"
+msgstr "柔和"
+
+msgid "Soft rock"
+msgstr "轻摇滚"
+
+msgid "Solid"
+msgstr "实色"
+
+msgid "Song title"
+msgstr "歌曲标题"
+
+msgid "Songs"
+msgstr "歌曲"
+
+msgid "Sort"
+msgstr "排序"
+
+msgid "Sort by name"
+msgstr "按名称排序"
+
+msgid "Soundtrack"
+msgstr "原声"
+
+msgid "Source"
+msgstr "来源"
+
+msgid "Source code"
+msgstr "源代码"
+
+msgid "Source: {}"
+msgstr "来源：{}"
+
+msgid "Sources"
+msgstr "来源"
+
+msgid "Sources: {} · lyrics embedding off"
+msgstr "来源：{} · 已关闭歌词嵌入"
+
+msgid "Sources: {} · lyrics: LRCLIB"
+msgstr "来源：{} · 歌词：LRCLIB"
+
+msgid "Spain"
+msgstr "西班牙"
+
+msgid "Spanish"
+msgstr "西班牙语"
+
+msgid "Spectrometer"
+msgstr "频谱仪"
+
+msgid "Spectrum"
+msgstr "频谱"
+
+msgid "Spectrum, Bars style: the falling peak caps as glowing LED blocks instead of thin lines."
+msgstr "频谱柱状条样式：下落的峰值帽显示为发光 LED 方块，而非细线。"
+
+msgid "Speed"
+msgstr "倍速"
+
+msgid "Speed & Chapters…"
+msgstr "倍速与章节…"
+
+msgid "Speed change for < and >, the side panel's speed slider, and the scroll wheel when it is set to Speed (Mouse)."
+msgstr "< 和 >、侧边栏倍速滑块，以及鼠标滚轮设为“倍速”时的每次调节步长。"
+
+msgid "Speed of every file when it opens."
+msgstr "每个文件打开时的初始播放速度。"
+
+msgid "Speed step"
+msgstr "倍速步长"
+
+msgid "Speed {}×"
+msgstr "倍速 {}×"
+
+msgid "Sports"
+msgstr "体育"
+
+msgid "Stage"
+msgstr "舞台"
+
+msgid "Stage centres the current line and scrolls smoothly; Classic shows two lines with word or line fill; Neon pulses with the music."
+msgstr "“舞台”将当前行居中并平滑滚动；“经典”显示两行并逐词或逐行填充；“霓虹”随音乐脉动。"
+
+msgid "Star a stream (★ on its card or in the now-playing card) to keep it here."
+msgstr "点击网络流卡片或正在播放卡片上的 ★ 即可将其收藏到这里。"
+
+msgid "Start / stop recording"
+msgstr "开始 / 停止录制"
+
+msgid "Start over"
+msgstr "重新开始"
+
+msgid "Start playing as soon as a file opens"
+msgstr "打开文件后立即开始播放"
+
+msgid "Starting values for every video. 0 leaves the picture as it is."
+msgstr "每个视频的初始画面参数。0 表示保持原始画面不变。"
+
+msgid "Startup"
+msgstr "启动"
+
+msgid "Startup volume"
+msgstr "启动音量"
+
+msgid "Station name, e.g. jazz fm"
+msgstr "电台名称，例如 jazz fm"
+
+msgid "Station name; the filters narrow it down"
+msgstr "电台名称；筛选器可缩小范围"
+
+msgid "Station: {}"
+msgstr "电台：{}"
+
+msgid "Stay in front of other windows. The miniplayer always does."
+msgstr "保持在其他窗口前方。迷你播放器始终置顶。"
+
+msgid "Stereo"
+msgstr "立体声"
+
+msgid "Stereo Mode"
+msgstr "立体声模式"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Stop Recording"
+msgstr "停止录制"
+
+msgid "Stop and close the miniplayer"
+msgstr "停止并关闭迷你播放器"
+
+msgid "Stop recording"
+msgstr "停止录制"
+
+msgid "Stop the screensaver during playback"
+msgstr "播放时阻止屏幕保护程序"
+
+msgid "Stream"
+msgstr "网络流"
+
+msgid "Stream URL or search"
+msgstr "流 URL 或搜索"
+
+msgid "Stream info"
+msgstr "流信息"
+
+msgid "Streams"
+msgstr "网络流"
+
+msgid "Streams hub → Music"
+msgstr "网络流中心 → 音乐"
+
+msgid "Streams you play show here: radio, TV, links you paste and music services."
+msgstr "你播放过的网络流会显示在这里：电台、电视、粘贴的链接以及音乐服务。"
+
+msgid "Streams: Music → {}"
+msgstr "网络流：音乐 → {}"
+
+msgid "Streams: open a URL"
+msgstr "网络流：打开 URL"
+
+msgid "Streams: {}"
+msgstr "网络流：{}"
+
+msgid "Strong (all but keyframes)"
+msgstr "强力（除关键帧外全部跳过）"
+
+msgid "Style"
+msgstr "样式"
+
+msgid "Submit played tracks to Last.fm / ListenBrainz"
+msgstr "将已播放曲目提交至 Last.fm / ListenBrainz"
+
+msgid "Subtitle"
+msgstr "字幕"
+
+msgid "Subtitle Search"
+msgstr "字幕搜索"
+
+msgid "Subtitle Settings…"
+msgstr "字幕设置…"
+
+msgid "Subtitle Timeline on Seekbar"
+msgstr "在进度条上显示字幕时间线"
+
+msgid "Subtitle and audio adjustments saved for a show from the side panel → Subtitles."
+msgstr "在 侧边栏 → 字幕 中为某剧集保存的字幕和音频调整。"
+
+msgid "Subtitle delay +{} s"
+msgstr "字幕延迟 +{} 秒"
+
+msgid "Subtitle delay {sub_delay} s · audio delay {audio_delay} s · subtitle size {sub_scale} · subtitle position {sub_pos} · subtitle language {sub_lang} · audio language {audio_lang}"
+msgstr "字幕延迟 {sub_delay} 秒 · 音频延迟 {audio_delay} 秒 · 字幕大小 {sub_scale} · 字幕位置 {sub_pos} · 字幕语言 {sub_lang} · 音频语言 {audio_lang}"
+
+msgid "Subtitle delay {} (double-click to reset)"
+msgstr "字幕延迟 {}（双击重置）"
+
+msgid "Subtitle delay {} s"
+msgstr "字幕延迟 {} 秒"
+
+msgid "Subtitle download failed (HTTP {})"
+msgstr "字幕下载失败 (HTTP {})"
+
+msgid "Subtitle font"
+msgstr "字幕字体"
+
+msgid "Subtitle offset reset"
+msgstr "字幕偏移已重置"
+
+msgid "Subtitle offset {}"
+msgstr "字幕偏移 {}"
+
+msgid "Subtitle offset {} · saved for this file"
+msgstr "字幕偏移 {} · 已为此文件保存"
+
+msgid "Subtitle offset ±0.1 s (Alt+Shift: 1 s), per file"
+msgstr "字幕偏移 ±0.1 秒（Alt+Shift：1 秒），按文件保存"
+
+msgid "Subtitle offset ±0.1 s (Shift: 1 s), per file"
+msgstr "字幕偏移 ±0.1 秒（Shift：1 秒），按文件保存"
+
+msgid "Subtitle pick forgotten for this file"
+msgstr "已清除此文件的字幕选择记录"
+
+msgid "Subtitles"
+msgstr "字幕"
+
+msgid "Subtitles assigned to {n} video"
+msgid_plural "Subtitles assigned to {n} videos"
+msgstr[0] "已为 {n} 个视频分配字幕"
+
+msgid "Subtitles loaded{}"
+msgstr "字幕已加载{}"
+
+msgid "Subtitles menu"
+msgstr "字幕菜单"
+
+msgid "Suggest file names"
+msgstr "建议文件名"
+
+msgid "Suggest seek-bar frame previews"
+msgstr "推荐进度条帧预览"
+
+msgid "Swap L/R"
+msgstr "交换左右声道"
+
+msgid "Sweden"
+msgstr "瑞典"
+
+msgid "Switzerland"
+msgstr "瑞士"
+
+msgid "Sync"
+msgstr "同步"
+
+msgid "Sync lyrics to this line: "
+msgstr "将歌词同步至此行："
+
+msgid "Synced"
+msgstr "同步"
+
+msgid "Synced lyrics as a karaoke overlay, a full-screen karaoke view with word highlight or a side-drawer list, from your pick, a .lrc file, the file's tags or LRCLIB; click a line to jump there, per-track timing offset, save as .lrc or embed, radio lyrics by stream title, instrumental tracks recognised."
+msgstr "将同步歌词显示为卡拉 OK 浮层、带逐词高亮的全屏卡拉 OK 视图或侧抽屉列表；支持从手动选择、.lrc 文件、文件标签或 LRCLIB 获取；点击歌词行即可跳转，支持单曲时间偏移、另存为 .lrc 或嵌入标签、按流标题获取电台歌词，并能识别纯音乐曲目。"
+
+msgid "Synced, {count}: {first}"
+msgstr "同步歌词，{count}：{first}"
+
+msgid "Synchronization"
+msgstr "同步"
+
+msgid "Syncing “{}”…"
+msgstr "正在同步“{}”…"
+
+msgid "System"
+msgstr "跟随系统"
+
+msgid "System default"
+msgstr "跟随系统"
+
+msgid "System proxy"
+msgstr "系统代理"
+
+msgid "System, Light, Dark or OLED (pure black) interface colors. System follows the desktop color scheme when it can be detected, and Light when it cannot (for example a bare session with no portal)."
+msgstr "界面配色可选跟随系统、浅色、深色或 OLED（纯黑）。跟随系统会在支持检测时自动匹配桌面配色，否则回退为浅色（例如没有 portal 的精简会话）。"
+
+msgid "TV"
+msgstr "电视"
+
+msgid "TV channels"
+msgstr "电视频道"
+
+msgid "TV channels named “{}” from iptv-org. Paste a URL or use Choose file… to import a playlist."
+msgstr "来自 iptv-org 且名称包含“{}”的电视频道。可粘贴 URL 或点击“选择文件…”导入播放列表。"
+
+msgid "TV: by category"
+msgstr "电视：按分类"
+
+msgid "TV: by country"
+msgstr "电视：按国家/地区"
+
+msgid "Tag file…"
+msgstr "标记文件…"
+
+msgid "Tag folder…"
+msgstr "标记文件夹…"
+
+msgid "Tag library folder"
+msgstr "标记媒体库文件夹"
+
+msgid "Tag the playing file"
+msgstr "标记当前播放文件"
+
+msgid "Tagged"
+msgstr "已标记"
+
+msgid "Tagged + renamed"
+msgstr "已标记并重命名"
+
+msgid "Tags / group"
+msgstr "标签 / 分组"
+
+msgid "Tags already match."
+msgstr "标签已匹配。"
+
+msgid "Tags not written: {}"
+msgstr "未写入标签：{}"
+
+msgid "Tags: {}"
+msgstr "标签：{}"
+
+msgid "Take Snapshot"
+msgstr "截图"
+
+msgid "Target"
+msgstr "目标平台"
+
+msgid "Techno"
+msgstr "电子舞曲 (Techno)"
+
+msgid "Text"
+msgstr "文本"
+
+msgid "Text Color"
+msgstr "文字颜色"
+
+msgid "Text color"
+msgstr "文字颜色"
+
+msgid "Text encoding"
+msgstr "文本编码"
+
+msgid "Text opacity"
+msgstr "文字不透明度"
+
+msgid "Text size"
+msgstr "文字大小"
+
+msgid "Text subtitles only; styled (ASS) subtitles keep their own look."
+msgstr "仅对文本字幕生效；ASS 等特效字幕保留原有样式。"
+
+msgid "The Scrobbler extension is on: accounts, filters and the offline queue are in its settings."
+msgstr "听歌记录同步扩展已开启：账号、筛选规则和离线队列均可在其设置中调整。"
+
+msgid "The artist allows streaming only, no download."
+msgstr "艺术家仅允许在线播放，不支持下载。"
+
+msgid "The artist does not allow downloads of this track (preview only)"
+msgstr "艺术家不允许下载此曲目（仅试听）"
+
+msgid "The bar with the title, Open, Library and Settings. Pointing at the top edge still shows it."
+msgstr "包含标题、打开、媒体库和设置的顶栏。指针移至顶部边缘时仍会显示。"
+
+msgid "The bars stay while you read the seek bar or a button's tooltip."
+msgstr "查看进度条或按钮提示时保持控制栏显示。"
+
+msgid "The catalog has not been downloaded yet. Press Check now."
+msgstr "尚未下载插件目录。请点击“立即检查”。"
+
+msgid "The end must be after the start"
+msgstr "结束时间必须晚于开始时间"
+
+msgid "The extension that made this download is off"
+msgstr "创建此下载的扩展已关闭"
+
+msgid "The extension that made this playlist is off"
+msgstr "创建此播放列表的扩展已关闭"
+
+msgid "The file is gone"
+msgstr "文件不存在"
+
+msgid "The play history is empty"
+msgstr "播放历史为空"
+
+msgid "The playlist will be saved and displayed with this title and thumbnail."
+msgstr "此播放列表将以该标题和缩略图保存并显示。"
+
+msgid "The playlist will be saved and displayed with this title."
+msgstr "此播放列表将以该标题保存并显示。"
+
+msgid "The seek bar and the playback buttons."
+msgstr "进度条与播放控制按钮。"
+
+msgid "The side buttons of mice that have them."
+msgstr "带有侧键的鼠标上的前进/后退侧键。"
+
+msgid "The side panel, the library, a plugin drawer or a menu."
+msgstr "侧边栏、媒体库、插件抽屉或菜单。"
+
+msgid "The sleep timer (side panel → Playback) lowers the volume over this many seconds, then pauses and restores it. Off pauses at once."
+msgstr "睡眠定时器（侧边栏 → 播放）会在此秒数内逐渐降低音量，随后暂停并恢复音量。设为关闭则立即暂停。"
+
+msgid "The visualizer shows while music or radio (no video) plays"
+msgstr "仅在播放音乐或电台（无视频画面）时显示可视化"
+
+msgid "The {kind} of “{show}” will be skipped automatically (Settings → Skip Intro & Credits)"
+msgstr "以后将自动跳过“{show}”的{kind}（设置 → 跳过片头与片尾）"
+
+msgid "The {name} plugin is deprecated: built into Vivi {version}"
+msgstr "{name} 插件已弃用：已内置于 Vivi {version}"
+
+msgid "The {} plugin is deprecated"
+msgstr "{} 插件已弃用"
+
+msgid "Theme"
+msgstr "主题"
+
+msgid "Theme accent"
+msgstr "主题强调色"
+
+msgid "These files will be added to the playlist."
+msgstr "以下文件将被添加到播放列表。"
+
+msgid "They are saved with the file and shown on the seek bar. Press + or Ctrl+B."
+msgstr "书签随文件保存并显示在进度条上。按 + 或 Ctrl+B 添加。"
+
+msgid "Thick"
+msgstr "粗"
+
+msgid "Thin"
+msgstr "细"
+
+msgid "This file has no bookmarks"
+msgstr "此文件没有书签"
+
+msgid "This file has no chapter markers."
+msgstr "此文件没有章节标记。"
+
+msgid "This plugin has nothing to configure."
+msgstr "此插件没有可配置项。"
+
+msgid "This plugin is not running yet: restart Vivi"
+msgstr "此插件尚未运行：请重启 Vivi"
+
+msgid "Threshold"
+msgstr "阈值"
+
+msgid "Thumbnails"
+msgstr "缩略图"
+
+msgid "Thumbnails, covers and station logos in ~/.cache/vivi use {used} MB (at most {max} MB; oldest go first). They are made again when needed."
+msgstr "~/.cache/vivi 中的缩略图、封面和电台台标当前占用 {used} MB（上限 {max} MB，超出时优先清理最旧文件）。需要时会重新生成。"
+
+msgid "Time without mouse movement before the controls hide."
+msgstr "鼠标停止移动后自动隐藏控制栏前的等待时间。"
+
+msgid "Timing Offset"
+msgstr "时间偏移"
+
+msgid "Title"
+msgstr "标题"
+
+msgid "Title A-Z"
+msgstr "标题 A-Z"
+
+msgid "Title Z-A"
+msgstr "标题 Z-A"
+
+msgid "Title, episode, or IMDb id (tt0133093)"
+msgstr "标题、集数或 IMDb ID (tt0133093)"
+
+msgid "To This File"
+msgstr "仅此文件"
+
+msgid "To This Folder"
+msgstr "此文件夹"
+
+msgid "Tone mapping"
+msgstr "色调映射"
+
+msgid "Tone-map to SDR"
+msgstr "色调映射至 SDR"
+
+msgid "Toolbar"
+msgstr "工具栏"
+
+msgid "Toolbar profile"
+msgstr "工具栏配置方案"
+
+msgid "Top"
+msgstr "顶部"
+
+msgid "Top this week"
+msgstr "本周热门"
+
+msgid "Top this week, Most played and the other smart playlists start over. Your files and playlists are not touched."
+msgstr "“本周热门”、“最常播放”及其他智能播放列表将重新开始计算。你的文件和播放列表不受影响。"
+
+msgid "Top voted"
+msgstr "得票最高"
+
+msgid "Total length"
+msgstr "总时长"
+
+msgid "Total size"
+msgstr "总大小"
+
+msgid "Total time"
+msgstr "总时间"
+
+msgid "Track"
+msgstr "曲目"
+
+msgid "Track Number Ascending"
+msgstr "按曲目编号升序"
+
+msgid "Track Number Descending"
+msgstr "按曲目编号降序"
+
+msgid "Track downloads"
+msgstr "曲目下载方式"
+
+msgid "Tracks"
+msgstr "轨道"
+
+msgid "Tracks and languages"
+msgstr "轨道与语言"
+
+msgid "Transparent"
+msgstr "透明"
+
+msgid "Tray menu"
+msgstr "托盘菜单"
+
+msgid "Trending"
+msgstr "热门趋势"
+
+msgid "Trusted"
+msgstr "可信上传者"
+
+msgid "Try a different search, or browse a category in the sidebar."
+msgstr "请尝试其他搜索词，或在侧边栏浏览其他分类。"
+
+msgid "Try a different search."
+msgstr "请尝试其他搜索词。"
+
+msgid "Turbo"
+msgstr "Turbo"
+
+msgid "Turkey"
+msgstr "土耳其"
+
+msgid "Turkish"
+msgstr "土耳其语"
+
+msgid "Turn it on with the switch above to use it."
+msgstr "请先打开上方开关以启用此项。"
+
+msgid "Turn on Free Music or install YouTube Music in Extensions (Ctrl+E)."
+msgstr "请在扩展 (Ctrl+E) 中开启免费音乐或安装 YouTube Music。"
+
+msgid "Turn on some widgets, or play something so they can fill in."
+msgstr "请开启部分小组件，或先播放一些内容以便填充。"
+
+msgid "Turn on the Auto-tagger plugin to review AcoustID matches"
+msgstr "请开启自动标签插件以查看 AcoustID 匹配结果"
+
+msgid "Two-tone"
+msgstr "双色"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "Type a command or plugin action"
+msgstr "输入命令或插件操作"
+
+msgid "Type something first"
+msgstr "请先输入内容"
+
+msgid "URI Ascending"
+msgstr "按 URI 升序"
+
+msgid "URI Descending"
+msgstr "按 URI 降序"
+
+msgid "URL history"
+msgstr "URL 历史"
+
+msgid "Ukraine"
+msgstr "乌克兰"
+
+msgid "Ukrainian"
+msgstr "乌克兰语"
+
+msgid "Ukrainian (KOI8-U)"
+msgstr "乌克兰语（KOI8-U）"
+
+msgid "Unchanged"
+msgstr "未更改"
+
+msgid "Under 3 min"
+msgstr "3 分钟以内"
+
+msgid "Undo"
+msgstr "撤销"
+
+msgid "Undo all"
+msgstr "全部撤销"
+
+msgid "Undo failed: {}"
+msgstr "撤销失败：{}"
+
+msgid "Undo last skip"
+msgstr "撤销上次跳过"
+
+msgid "Undo the last skip or mute"
+msgstr "撤销上次跳过或静音"
+
+msgid "Undone"
+msgstr "已撤销"
+
+msgid "Unfavorite"
+msgstr "取消收藏"
+
+msgid "Unicode (UTF-8)"
+msgstr "Unicode（UTF-8）"
+
+msgid "Uninstall"
+msgstr "卸载"
+
+msgid "Uninstall {}?"
+msgstr "卸载 {}？"
+
+msgid "Uninstalled {}. If it is running, it stops when Vivi restarts"
+msgstr "已卸载 {}。如正在运行，将在重启 Vivi 后停止"
+
+msgid "Uninstalled. A running script stops when Vivi restarts"
+msgstr "已卸载。正在运行的脚本将在重启 Vivi 后停止"
+
+msgid "Uninstall…"
+msgstr "卸载…"
+
+msgid "United Kingdom"
+msgstr "英国"
+
+msgid "United States"
+msgstr "美国"
+
+msgid "Unknown licence"
+msgstr "未知许可"
+
+msgid "Unmute {}"
+msgstr "取消静音 {}"
+
+msgid "Unmuted: the segment plays with sound"
+msgstr "已取消静音：该片段将有声播放"
+
+msgid "Unticked in the review"
+msgstr "在预览中未勾选"
+
+msgid "Unwatched First"
+msgstr "未观看优先"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Updated {name} to {version}. Restart Vivi to use the new version"
+msgstr "已将 {name} 更新至 {version}。重启 Vivi 后使用新版本"
+
+msgid "Updates"
+msgstr "更新"
+
+msgid "Updates available: {}"
+msgstr "有可用更新：{}"
+
+msgid "Uploaded by {user} on {date}"
+msgstr "由 {user} 上传于 {date}"
+
+msgid "Uploaded by {}"
+msgstr "上传者：{}"
+
+msgid "Uploaded on {}"
+msgstr "上传于 {}"
+
+msgid "Use as chapters"
+msgstr "用作章节"
+
+msgid "Use lyrics"
+msgstr "使用歌词"
+
+msgid "Use plain text"
+msgstr "使用纯文本"
+
+msgid "User agent"
+msgstr "用户代理"
+
+msgid "Username (optional)"
+msgstr "用户名（可选）"
+
+msgid "VA-API (Linux)"
+msgstr "VA-API（Linux）"
+
+msgid "VU Meter"
+msgstr "VU 表"
+
+msgid "Verify certificates against the system trust store"
+msgstr "使用系统信任库验证证书"
+
+msgid "Version"
+msgstr "版本"
+
+msgid "Version {}"
+msgstr "版本 {}"
+
+msgid "Version {} available"
+msgstr "有可用新版本 {}"
+
+msgid "Vertical"
+msgstr "垂直"
+
+msgid "Vertical position"
+msgstr "垂直位置"
+
+msgid "Video"
+msgstr "视频"
+
+msgid "Video Adjustments…"
+msgstr "视频画面调整…"
+
+msgid "Video menu"
+msgstr "视频菜单"
+
+msgid "Video: {}"
+msgstr "视频：{}"
+
+msgid "VideoToolbox (macOS)"
+msgstr "VideoToolbox（macOS）"
+
+msgid "Videos"
+msgstr "视频"
+
+msgid "View"
+msgstr "视图"
+
+msgid "Viridis"
+msgstr "Viridis"
+
+msgid "Visualizer"
+msgstr "可视化"
+
+msgid "Visualizer style"
+msgstr "可视化样式"
+
+msgid "Vivi Media Player"
+msgstr "Vivi 媒体播放器"
+
+msgid "Vocal"
+msgstr "人声"
+
+msgid "Volume"
+msgstr "音量"
+
+msgid "Volume Boost"
+msgstr "音量增强"
+
+msgid "Volume and speed"
+msgstr "音量与倍速"
+
+msgid "Volume change for ↑ and ↓."
+msgstr "↑ 和 ↓ 的音量调节步长。"
+
+msgid "Volume control: {}"
+msgstr "音量控制：{}"
+
+msgid "Volume down"
+msgstr "降低音量"
+
+msgid "Volume leveling"
+msgstr "音量均衡"
+
+msgid "Volume step"
+msgstr "音量步长"
+
+msgid "Volume up"
+msgstr "提高音量"
+
+msgid "Volume when Vivi starts."
+msgstr "Vivi 启动时的音量。"
+
+msgid "Vulkan"
+msgstr "Vulkan"
+
+msgid "Warnings"
+msgstr "警告"
+
+msgid "Watched"
+msgstr "已观看"
+
+msgid "Watched First"
+msgstr "已观看优先"
+
+msgid "Waterfall speed"
+msgstr "瀑布图滚动速度"
+
+msgid "Waveform"
+msgstr "波形图"
+
+msgid "Waveform (audio)"
+msgstr "波形图（音频）"
+
+msgid "Wayland does not let apps keep themselves on top: use your compositor's pin or always-on-top rule instead. Works on X11, Windows and macOS."
+msgstr "Wayland 不允许应用自行置顶：请改用合成器的固定或置顶窗口规则。在 X11、Windows 和 macOS 上可正常工作。"
+
+msgid "Web"
+msgstr "网络"
+
+msgid "Web video"
+msgstr "网络视频"
+
+msgid "Website"
+msgstr "网站"
+
+msgid "Welcome to Vivi!"
+msgstr "欢迎使用 Vivi！"
+
+msgid "Welcome to vivi"
+msgstr "欢迎使用 Vivi"
+
+msgid "Welcome tour"
+msgstr "欢迎导览"
+
+msgid "Western (ISO-8859-1)"
+msgstr "西欧（ISO-8859-1）"
+
+msgid "Western (Windows-1252)"
+msgstr "西欧（Windows-1252）"
+
+msgid "Wet"
+msgstr "湿声"
+
+msgid "What brings hidden controls back. Ignoring small bumps helps with a shaky desk or touchpad."
+msgstr "触发重新显示控制栏的方式。忽略轻微抖动可防止桌面或触控板误触。"
+
+msgid "What keeps the video in time: the sound, or the display's refresh rate."
+msgstr "保持画面同步的基准：音频时钟或显示器刷新率。"
+
+msgid "What turning the wheel over the video does: volume by the volume step, speed by the speed step, seeking by the short skip (Seeking & Steps)."
+msgstr "在视频上滚动滚轮时的操作：按音量步长调音量、按倍速步长调倍速、按短步进跳转（跳转与步长）。"
+
+msgid "What's new"
+msgstr "更新内容"
+
+msgid "What's new: {}"
+msgstr "更新内容：{}"
+
+msgid "When a local song without title / artist tags starts, identify it in the background by its audio fingerprint (AcoustID). When the match is at least 70% sure, the player, the now-playing card, MPRIS and extensions show its title, artist and album; the file is not changed until you review and apply the tags."
+msgstr "当播放没有标题 / 艺术家标签的本地歌曲时，在后台通过音频指纹 (AcoustID) 识别。当匹配可信度至少为 70% 时，播放器、正在播放卡片、MPRIS 和扩展会显示其标题、艺术家和专辑；在你预览并应用之前不会修改文件。"
+
+msgid "When a local video opens without subtitles in your languages, load the most downloaded subtitle made for that exact file (hash match). Uses one download per new file."
+msgstr "当本地视频打开且缺少首选语言字幕时，自动加载专为此文件制作的下载量最高的字幕（哈希匹配）。每个新文件消耗一次下载次数。"
+
+msgid "When a video starts, size the window to the video (at most 90 % of the screen). Not while full screen or maximized, and not for windows your window manager tiles."
+msgstr "视频开始播放时自动调整窗口大小以适配视频（最大为屏幕的 90%）。全屏、最大化或处于平铺式窗口管理器中时不生效。"
+
+msgid "When the audio fingerprint identifies a song, the review offers a new file name (unticked: renaming is opt-in). Never overwrites a file; characters not allowed in file names become _."
+msgstr "当音频指纹识别出歌曲后，预览会建议新文件名（默认不勾选：需手动开启重命名）。绝不覆盖已有文件；文件名不允许的字符将替换为 _。"
+
+msgid "When the bars and the mouse pointer get out of the way of the video. Never keeps them on screen."
+msgstr "控制栏和鼠标指针自动让出视频画面的时机。“从不”会使其始终显示。"
+
+msgid "Where downloads go (one folder per artist). Add it to the library to see them there."
+msgstr "下载保存位置（每位艺术家一个文件夹）。将其添加到媒体库后即可在其中查看。"
+
+msgid "Where it shows up"
+msgstr "显示位置"
+
+msgid "Where recordings of live streams (R) are saved. Empty: your Videos folder."
+msgstr "直播流录制 (R) 的保存位置。留空则保存到你的“视频”文件夹。"
+
+msgid "Where the log is written."
+msgstr "日志写入位置。"
+
+msgid "Where the sound plays. System default follows your desktop's choice."
+msgstr "音频输出位置。“跟随系统”沿用桌面环境的默认选择。"
+
+msgid "Which buttons appear in the bottom bar. Minimal, Default and Power are built in; Custom is your own layout."
+msgstr "底部栏显示的按钮方案。精简、默认和增强为内置方案；自定义为你的个人布局。"
+
+msgid "Widgets on the Home screen, in order. Customize Home on the Home screen edits the same list."
+msgstr "主页上显示的小组件及顺序。在主页点击“自定义主页”可编辑同一列表。"
+
+msgid "Width"
+msgstr "宽度"
+
+msgid "Window"
+msgstr "窗口"
+
+msgid "Write a log of the player to a file, for bug reports (mpv log-file)."
+msgstr "将播放器日志写入文件以便提交错误报告 (mpv log-file)。"
+
+msgid "Writing tags {i}/{total}…"
+msgstr "正在写入标签 {i}/{total}…"
+
+msgid "Writing tags…"
+msgstr "正在写入标签…"
+
+msgid "Year"
+msgstr "年份"
+
+msgid "You can change this later in Settings → Interface."
+msgstr "你稍后可以在 设置 → 界面 中更改。"
+
+msgid "You can enter multiple links to load. http(s), HLS/DASH, .m3u, rtsp, rtmp, udp… Install yt-dlp to play YouTube and other sites."
+msgstr "可输入多个链接加载。支持 http(s)、HLS/DASH、.m3u、rtsp、rtmp、udp… 安装 yt-dlp 后可播放 YouTube 及其他网站。"
+
+msgid "You can enter multiple links to load. http(s), HLS/DASH, .m3u, rtsp, rtmp, udp… YouTube and other sites play through yt-dlp."
+msgstr "可输入多个链接加载。支持 http(s)、HLS/DASH、.m3u、rtsp、rtmp、udp… YouTube 及其他网站通过 yt-dlp 播放。"
+
+msgid "You have v{}."
+msgstr "当前版本为 v{}。"
+
+msgid "Your Mixes"
+msgstr "为你混音"
+
+msgid "Your custom layout, sizes and widths go back to the defaults. This cannot be undone."
+msgstr "你的自定义布局、尺寸和宽度将恢复为默认值。此操作无法撤销。"
+
+msgid "Your library is empty"
+msgstr "你的媒体库是空的"
+
+msgid "Your pattern"
+msgstr "你的格式"
+
+msgid "Your pick"
+msgstr "你的选择"
+
+msgid "Z / X or Alt+Z / X ±0.1 s, Shift ±1 s"
+msgstr "Z / X 或 Alt+Z / X ±0.1 秒，Shift ±1 秒"
+
+msgid "Zoom"
+msgstr "缩放"
+
+msgid "album"
+msgstr "专辑"
+
+msgid "ambient"
+msgstr "氛围"
+
+msgid "any length"
+msgstr "任意时长"
+
+msgid "artist"
+msgstr "艺术家"
+
+msgid "audio"
+msgstr "音频"
+
+msgid "blues"
+msgstr "布鲁斯"
+
+msgid "cannot create a tag"
+msgstr "无法创建标签"
+
+msgid "chillout"
+msgstr "驰放"
+
+msgid "classical"
+msgstr "古典"
+
+msgid "commercial use OK"
+msgstr "可商用"
+
+msgid "connect to the internet"
+msgstr "连接互联网"
+
+msgid "country"
+msgstr "乡村"
+
+msgid "credits"
+msgstr "片尾"
+
+msgid "czech"
+msgstr "捷克语"
+
+msgid "dB · preamp 12 dB = unity"
+msgstr "dB · 前级增益 12 dB = 单位增益"
+
+msgid "dB · preamp 12 dB = unity · auto pre-amp {} dB"
+msgstr "dB · 前级增益 12 dB = 单位增益 · 自动前级增益 {} dB"
+
+msgid "dance"
+msgstr "舞曲"
+
+msgid "download failed ({})"
+msgstr "下载失败（{}）"
+
+msgid "dutch"
+msgstr "荷兰语"
+
+msgid "e.g. http://host:3128. Empty uses no proxy."
+msgstr "例如 http://host:3128。留空则不使用代理。"
+
+msgid "e.g. uk,en"
+msgstr "例如 uk,en"
+
+msgid "e.g., Favorite TV Channels"
+msgstr "例如：收藏的电视频道"
+
+msgid "e.g., Favorite Videos"
+msgstr "例如：收藏的视频"
+
+msgid "e.g., https://www.example.com/stream.avi"
+msgstr "例如：https://www.example.com/stream.avi"
+
+msgid "electronic"
+msgstr "电子"
+
+msgid "empty download"
+msgstr "下载内容为空"
+
+msgid "end"
+msgstr "结尾"
+
+msgid "english"
+msgstr "英语"
+
+msgid "folder"
+msgstr "文件夹"
+
+msgid "folk"
+msgstr "民谣"
+
+msgid "french"
+msgstr "法语"
+
+msgid "full"
+msgstr "全宽"
+
+msgid "genre"
+msgstr "流派"
+
+msgid "german"
+msgstr "德语"
+
+msgid "group"
+msgstr "分组"
+
+msgid "hearing impaired (sound descriptions)"
+msgstr "听障（声音描述）"
+
+msgid "hiphop"
+msgstr "嘻哈"
+
+msgid "in the cache"
+msgstr "缓存中"
+
+msgid "instrumental"
+msgstr "纯音乐"
+
+msgid "intro"
+msgstr "片头"
+
+msgid "italian"
+msgstr "意大利语"
+
+msgid "japanese"
+msgstr "日语"
+
+msgid "jazz"
+msgstr "爵士"
+
+msgid "just now"
+msgstr "刚刚"
+
+msgid "like {}"
+msgstr "类似于 {}"
+
+msgid "local files"
+msgstr "本地文件"
+
+msgid "longer than {}"
+msgstr "长于 {}"
+
+msgid "lounge"
+msgstr "酒廊"
+
+msgid "machine translated"
+msgstr "机器翻译"
+
+msgid "matches this exact file (hash)"
+msgstr "与此文件完全匹配（哈希）"
+
+msgid "metal"
+msgstr "金属"
+
+msgid "mpv Scripts"
+msgstr "mpv 脚本"
+
+msgid "mpv cannot unload scripts: restart Vivi to stop it"
+msgstr "mpv 无法卸载脚本：请重启 Vivi 以停止它"
+
+msgid "mpv script"
+msgstr "mpv 脚本"
+
+msgid "mpv scripts"
+msgstr "mpv 脚本"
+
+msgid "mpv stats overlay"
+msgstr "mpv 统计浮层"
+
+msgid "never"
+msgstr "从不"
+
+msgid "never played"
+msgstr "从未播放"
+
+msgid "news"
+msgstr "新闻"
+
+msgid "no remixes / edits"
+msgstr "禁止混音 / 改编"
+
+msgid "non-commercial use only"
+msgstr "仅限非商用"
+
+msgid "not played for {days} days"
+msgstr "{days} 天未播放"
+
+msgid "not renamed: {}"
+msgstr "未重命名：{}"
+
+msgid "oldies"
+msgstr "经典老歌"
+
+msgid "pacman package"
+msgstr "pacman 包"
+
+msgid "plain"
+msgstr "纯文本"
+
+msgid "played in the last {days} days"
+msgstr "近 {days} 天播放过"
+
+msgid "played this month"
+msgstr "本月播放过"
+
+msgid "played this week"
+msgstr "本周播放过"
+
+msgid "played {times}+ times"
+msgstr "已播放 {times}+ 次"
+
+msgid "playlist"
+msgstr "播放列表"
+
+msgid "polish"
+msgstr "波兰语"
+
+msgid "pop"
+msgstr "流行"
+
+msgid "portuguese"
+msgstr "葡萄牙语"
+
+msgid "previous {}"
+msgstr "上一版本 {}"
+
+msgid "read and write files outside its own folder"
+msgstr "读写自身文件夹以外的文件"
+
+msgid "reggae"
+msgstr "雷鬼"
+
+msgid "remixes OK"
+msgstr "允许混音改编"
+
+msgid "remixes must use the same licence"
+msgstr "改编作品须使用相同许可协议"
+
+msgid "request failed (check the client ID)"
+msgstr "请求失败（请检查客户端 ID）"
+
+msgid "rock"
+msgstr "摇滚"
+
+msgid "run other programs"
+msgstr "运行其他程序"
+
+msgid "saved next to the video"
+msgstr "已保存至视频旁"
+
+msgid "shorter than {}"
+msgstr "短于 {}"
+
+msgid "skip, ask or off; overrides the rest. Categories: intro, credits and the ones extensions send (sponsor, selfpromo, outro, filler, …). Sources: chapters, show, or an extension id (sponsorblock). Both: sponsorblock:intro=off."
+msgstr "可设为 skip、ask 或 off；将覆盖其他规则。类别包括 intro、credits 及扩展发送的类别（sponsor、selfpromo、outro、filler…）。来源包括 chapters、show 或扩展 ID（sponsorblock）。组合写法：sponsorblock:intro=off。"
+
+msgid "songs"
+msgstr "歌曲"
+
+msgid "spanish"
+msgstr "西班牙语"
+
+msgid "streams"
+msgstr "网络流"
+
+msgid "synced"
+msgstr "同步"
+
+msgid "talk"
+msgstr "脱口秀"
+
+msgid "tarball"
+msgstr "压缩包"
+
+msgid "the stream did not respond"
+msgstr "网络流未响应"
+
+msgid "track"
+msgstr "曲目"
+
+msgid "trusted uploader"
+msgstr "可信上传者"
+
+msgid "turkish"
+msgstr "土耳其语"
+
+msgid "ukrainian"
+msgstr "乌克兰语"
+
+msgid "unknown"
+msgstr "未知"
+
+msgid "video"
+msgstr "视频"
+
+msgid "videos"
+msgstr "视频"
+
+msgid "vivi icon"
+msgstr "Vivi 图标"
+
+msgid "vivi is up to date"
+msgstr "Vivi 已是最新版本"
+
+msgid "vivi-mcp is already in {path}."
+msgstr "vivi-mcp 已存在于 {path} 中。"
+
+msgid "v{current} is the latest release ({latest})."
+msgstr "v{current} 已是最新版本 ({latest})。"
+
+msgid "when the plugin offers it"
+msgstr "当插件提供时"
+
+msgid "word-synced"
+msgstr "逐词同步"
+
+msgid "{channels} · updated {when}"
+msgstr "{channels} · 更新于 {when}"
+
+msgid "{done} of {total}"
+msgstr "{done} / {total}"
+
+msgid "{favs} · {recents}"
+msgstr "{favs} · {recents}"
+
+msgid "{field}: {value}"
+msgstr "{field}：{value}"
+
+msgid "{files}: {matches} to review, {skipped} unchanged or not found"
+msgstr "{files}：{matches} 项待预览，{skipped} 项未更改或未找到"
+
+msgid "{h}h {m}m left"
+msgstr "剩余 {h} 小时 {m} 分"
+
+msgid "{items} · {desc}"
+msgstr "{items} · {desc}"
+
+msgid "{items} · {h}h {m}m"
+msgstr "{items} · {h} 小时 {m} 分"
+
+msgid "{items} · {m}m"
+msgstr "{items} · {m} 分"
+
+msgid "{lang} · {where}"
+msgstr "{lang} · {where}"
+
+msgid "{line} ({when})"
+msgstr "{line} ({when})"
+
+msgid "{m}m {s}s left"
+msgstr "剩余 {m} 分 {s} 秒"
+
+msgid "{name} already has vivi-mcp ({path})"
+msgstr "{name} 中已存在 vivi-mcp ({path})"
+
+msgid "{name} is deprecated: built into Vivi since {version}."
+msgstr "{name} 已弃用：自 Vivi {version} 起已内置。"
+
+msgid "{name} needs Vivi {version}"
+msgstr "{name} 需要 Vivi {version}"
+
+msgid "{name}: {count}. Type to filter, Go to go back."
+msgstr "{name}：{count}。输入以筛选，点击“前往”返回。"
+
+msgid "{n} Bookmark"
+msgid_plural "{n} Bookmarks"
+msgstr[0] "{n} 个书签"
+
+msgid "{n} Item in Queue"
+msgid_plural "{n} Items in Queue"
+msgstr[0] "播放队列中有 {n} 项"
+
+msgid "{n} audio file"
+msgid_plural "{n} audio files"
+msgstr[0] "{n} 个音频文件"
+
+msgid "{n} bookmark added as chapters"
+msgid_plural "{n} bookmarks added as chapters"
+msgstr[0] "已将 {n} 个书签添加为章节"
+
+msgid "{n} bookmark cleared"
+msgid_plural "{n} bookmarks cleared"
+msgstr[0] "已清除 {n} 个书签"
+
+msgid "{n} candidate"
+msgid_plural "{n} candidates"
+msgstr[0] "{n} 个候选结果"
+
+msgid "{n} channel"
+msgid_plural "{n} channels"
+msgstr[0] "{n} 个频道"
+
+msgid "{n} confident match"
+msgid_plural "{n} confident matches"
+msgstr[0] "{n} 个高可信度匹配"
+
+msgid "{n} country"
+msgid_plural "{n} countries"
+msgstr[0] "{n} 个国家/地区"
+
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} 天前"
+
+msgid "{n} download"
+msgid_plural "{n} downloads"
+msgstr[0] "{n} 个下载"
+
+msgid "{n} download left today"
+msgid_plural "{n} downloads left today"
+msgstr[0] "今日剩余 {n} 次下载"
+
+msgid "{n} exact match for this file · searching by name…"
+msgid_plural "{n} exact matches for this file · searching by name…"
+msgstr[0] "找到 {n} 个完全匹配此文件的字幕 · 正在按名称搜索…"
+
+msgid "{n} favorite"
+msgid_plural "{n} favorites"
+msgstr[0] "{n} 个收藏"
+
+msgid "{n} favorite stream"
+msgid_plural "{n} favorite streams"
+msgstr[0] "{n} 个收藏的网络流"
+
+msgid "{n} field"
+msgid_plural "{n} fields"
+msgstr[0] "{n} 个字段"
+
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} 个文件"
+
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} 项"
+
+msgid "{n} line"
+msgid_plural "{n} lines"
+msgstr[0] "{n} 行"
+
+msgid "{n} matches this exact file"
+msgid_plural "{n} match this exact file"
+msgstr[0] "{n} 条与此文件完全匹配"
+
+msgid "{n} mpv script found"
+msgid_plural "{n} mpv scripts found"
+msgstr[0] "找到 {n} 个 mpv 脚本"
+
+msgid "{n} play forgotten"
+msgid_plural "{n} plays forgotten"
+msgstr[0] "已清除 {n} 条播放记录"
+
+msgid "{n} playlist"
+msgid_plural "{n} playlists"
+msgstr[0] "{n} 个播放列表"
+
+msgid "{n} plugin update available"
+msgid_plural "{n} plugin updates available"
+msgstr[0] "有 {n} 个插件更新可用"
+
+msgid "{n} recent stream"
+msgid_plural "{n} recent streams"
+msgstr[0] "{n} 个最近播放的网络流"
+
+msgid "{n} result"
+msgid_plural "{n} results · synced first, then closest duration"
+msgstr[0] "{n} 条结果 · 同步歌词优先，其次按时长最接近排序"
+
+msgid "{n} similar track"
+msgid_plural "{n} similar tracks"
+msgstr[0] "{n} 首相似曲目"
+
+msgid "{n} song"
+msgid_plural "{n} songs"
+msgstr[0] "{n} 首歌曲"
+
+msgid "{n} station"
+msgid_plural "{n} stations"
+msgstr[0] "{n} 个电台"
+
+msgid "{n} stream"
+msgid_plural "{n} streams"
+msgstr[0] "{n} 个网络流"
+
+msgid "{n} subtitle"
+msgid_plural "{n} subtitles"
+msgstr[0] "{n} 条字幕"
+
+msgid "{n} subtitle file added"
+msgid_plural "{n} subtitle files added"
+msgstr[0] "已添加 {n} 个字幕文件"
+
+msgid "{n} subtitle found"
+msgid_plural "{n} subtitles found"
+msgstr[0] "找到 {n} 条字幕"
+
+msgid "{n} track"
+msgid_plural "{n} tracks"
+msgstr[0] "{n} 首曲目"
+
+msgid "{n} video"
+msgid_plural "{n} videos"
+msgstr[0] "{n} 个视频"
+
+msgid "{n} vote"
+msgid_plural "{n} votes"
+msgstr[0] "{n} 票"
+
+msgid "{pct}% · identifying {i}/{total}: {name} · {found} matched, {skipped} skipped"
+msgstr "{pct}% · 正在识别 {i}/{total}：{name} · {found} 个已匹配，{skipped} 个已跳过"
+
+msgid "{point}: {label}"
+msgstr "{point}：{label}"
+
+msgid "{selected} of {total} files selected · {changes} changes · ⇄ switches to another source's value · 🔍 enlarges a cover"
+msgstr "已选 {selected}/{total} 个文件 · {changes} 处更改 · ⇄ 切换其他来源的值 · 🔍 放大封面"
+
+msgid "{shown} of {total}"
+msgstr "{shown} / {total}"
+
+msgid "{source} · {kind}"
+msgstr "{source} · {kind}"
+
+msgid "{total} · {matched}"
+msgstr "{total} · {matched}"
+
+msgid "{}  ·  click to close"
+msgstr "{}  ·  点击关闭"
+
+msgid "{} (scroll for more). Double-click plays; Download saves with tags and the licence."
+msgstr "{}（滚动加载更多）。双击播放；下载时会保存标签和许可信息。"
+
+msgid "{} + cover"
+msgstr "{} + 封面"
+
+msgid "{} Settings"
+msgstr "{}设置"
+
+msgid "{} asks for permissions: review and allow"
+msgstr "{} 请求权限：请审核并允许"
+
+msgid "{} available"
+msgstr "{} 可用"
+
+msgid "{} d ago"
+msgstr "{} 天前"
+
+msgid "{} down"
+msgstr "减少 {}"
+
+msgid "{} downloading"
+msgstr "{} 下载中"
+
+msgid "{} exists again"
+msgstr "{} 已再次存在"
+
+msgid "{} failed"
+msgstr "{} 失败"
+
+msgid "{} fps"
+msgstr "{} fps"
+
+msgid "{} h ago"
+msgstr "{} 小时前"
+
+msgid "{} hex"
+msgstr "{} 十六进制"
+
+msgid "{} is already running"
+msgstr "{} 已在运行"
+
+msgid "{} is deprecated."
+msgstr "{} 已弃用。"
+
+msgid "{} is not in the plugin catalog"
+msgstr "{} 不在插件目录中"
+
+msgid "{} is not running"
+msgstr "{} 未在运行"
+
+msgid "{} min"
+msgstr "{} 分钟"
+
+msgid "{} min ago"
+msgstr "{} 分钟前"
+
+msgid "{} more queued"
+msgstr "另有 {} 项已加入队列"
+
+msgid "{} of {}"
+msgstr "{} / {}"
+
+msgid "{} paused"
+msgstr "{} 已暂停"
+
+msgid "{} queued"
+msgstr "{} 已入队"
+
+msgid "{} renamed"
+msgstr "{} 已重命名"
+
+msgid "{} s"
+msgstr "{} 秒"
+
+msgid "{} saved"
+msgstr "已保存 {}"
+
+msgid "{} settings"
+msgstr "{}设置"
+
+msgid "{} skipped"
+msgstr "{} 已跳过"
+
+msgid "{} tagged"
+msgstr "{} 已标记"
+
+msgid "{} undone"
+msgstr "{} 已撤销"
+
+msgid "{} up"
+msgstr "增加 {}"
+
+msgid "{} {}"
+msgstr "{} {}"
+
+msgid "{} · Resume ▸"
+msgstr "{} · 续播 ▸"
+
+msgid "{} — open Audio settings"
+msgstr "{} — 打开音频设置"
+
+msgid "{}, favorite"
+msgstr "{}，已收藏"
+
+msgid "{}, smart playlist, {}"
+msgstr "{}，智能播放列表，{}"
+
+msgid "{}, {}"
+msgstr "{}，{}"
+
+msgid "{}, {}% played"
+msgstr "{}，已播放 {}%"
+
+msgid "{}, {}% played, favorite"
+msgstr "{}，已播放 {}%，已收藏"
+
+msgid "{}, {}, downloaded"
+msgstr "{}，{}，已下载"
+
+msgid "{}. Double-click plays; Download saves with tags and the licence."
+msgstr "{}。双击播放；下载时会保存标签和许可信息。"
+
+msgid "{}. Double-click to play."
+msgstr "{}。双击播放。"
+
+msgid "{}. Pick one, or use the filters."
+msgstr "{}。请选择一项，或使用筛选器。"
+
+msgid "{}. Plugins run as mpv scripts with your user's rights; install only ones you trust."
+msgstr "{}。插件以 mpv 脚本形式运行，拥有你的用户权限；请仅安装你信任的插件。"
+
+msgid "{}. Select one to preview the changes."
+msgstr "{}。请选择一项以预览更改。"
+
+msgid "{}/s"
+msgstr "{}/s"
+
+msgid "{}: {}"
+msgstr "{}：{}"
+
+msgid "{}s left"
+msgstr "剩余 {} 秒"
+
+msgid "— Playing —"
+msgstr "— 正在播放 —"
+
+msgid "— Program guide —"
+msgstr "— 节目单 —"
+
+msgid "“{title}” failed: {err}"
+msgstr "“{title}”失败：{err}"
+
+msgid "“{}” is already downloaded"
+msgstr "“{}”已下载"
+
+msgid "“{}” is empty"
+msgstr "“{}”为空"
+
+msgid "‹ Back"
+msgstr "‹ 返回"
+
+msgid "↑ ↓ select  ·  Enter run  ·  Esc close  ·  {n} command"
+msgid_plural "↑ ↓ select  ·  Enter run  ·  Esc close  ·  {n} commands"
+msgstr[0] "↑ ↓ 选择  ·  Enter 运行  ·  Esc 关闭  ·  共 {n} 条命令"
+
+msgid "− / = ±1 st, 0 reset · tempo unchanged"
+msgstr "− / = ±1 半音，0 重置 · 速度不变"
+
+msgid "★ {} added to favorites"
+msgstr "★ {} 已添加到收藏"
+
+msgid "✓ Exact match"
+msgstr "✓ 精确匹配"
+
+msgctxt "panel"
+msgid "Track"
+msgstr "轨道"
+
+msgctxt "subtitle"
+msgid "HI"
+msgstr "听障"
+
+msgctxt "toolbar"
+msgid "Elapsed"
+msgstr "已播"
+
+msgctxt "toolbar"
+msgid "Space"
+msgstr "间距"
+
+msgctxt "toolbar"
+msgid "Speed"
+msgstr "倍速"
+
+msgctxt "toolbar"
+msgid "Total"
+msgstr "总长"
+
+#~ msgid "Click a line to jump there   ·   [  ]  offset ±0.1 s   ·   Shift  ±0.5 s   ·   L  Off / Text / Karaoke   ·   Ctrl L  search"
+#~ msgstr "点击歌词行跳转至该处   ·   [  ]  偏移 ±0.1 秒   ·   Shift  ±0.5 秒   ·   L  关 / 文本 / 卡拉 OK   ·   Ctrl L  搜索"
+
+#~ msgid "L  Off / Text / Karaoke   ·   Ctrl L  search"
+#~ msgstr "L  关 / 文本 / 卡拉 OK   ·   Ctrl L  搜索"

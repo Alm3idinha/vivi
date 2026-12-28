@@ -13,6 +13,7 @@ pub enum Error {
     Json(serde_json::Error),
 }
 
+#[cfg_attr(not(unix), allow(dead_code))]
 pub type Result<T, E = Error> = std::result::Result<T, E>;
 
 impl fmt::Display for Error {

@@ -53,7 +53,7 @@ component HeaderButton inherits Rectangle {
 }
 
 export component ExtensionsDialog inherits Modal {
-    label: "Extensions";
+    label: @tr("Extensions");
     callback changed(string, string);   // a settings row changed (routed like Settings)
     callback close();
     property <bool> market: Extensions.tab == "";
@@ -83,13 +83,13 @@ export component ExtensionsDialog inherits Modal {
                 Flickable {
                     VerticalLayout {
                         padding: 8px; spacing: 2px; alignment: start;
-                        Text { height: 40px; text: "Extensions"; color: Theme.fg-1; font-size: Metrics.font-lg; font-weight: 600; vertical-alignment: center; x: 10px; }
-                        TabRow { label: "All / Marketplace"; icon: @image-url("../assets/icons/plugins.svg"); selected: root.market; clicked => { tabs.focus(); Extensions.select("", false); } }
-                        Text { height: 30px; text: "Sources"; color: Theme.fg-a3; font-size: Metrics.font-sm; vertical-alignment: bottom; }
+                        Text { height: 40px; text: @tr("Extensions"); color: Theme.fg-1; font-size: Metrics.font-lg; font-weight: 600; vertical-alignment: center; x: 10px; }
+                        TabRow { label: @tr("All / Marketplace"); icon: @image-url("../assets/icons/plugins.svg"); selected: root.market; clicked => { tabs.focus(); Extensions.select("", false); } }
+                        Text { height: 30px; text: @tr("Sources"); color: Theme.fg-a3; font-size: Metrics.font-sm; vertical-alignment: bottom; }
                         for t in Extensions.tabs: VerticalLayout {
                             if t.source: TabRow { label: t.name; icon: Icons.plugin(t.icon); dim: !t.on; selected: t.id == Extensions.tab; clicked => { tabs.focus(); Extensions.select(t.id, false); } }
                         }
-                        Text { height: 30px; text: "Features"; color: Theme.fg-a3; font-size: Metrics.font-sm; vertical-alignment: bottom; }
+                        Text { height: 30px; text: @tr("Features"); color: Theme.fg-a3; font-size: Metrics.font-sm; vertical-alignment: bottom; }
                         for t in Extensions.tabs: VerticalLayout {
                             if !t.source: TabRow { label: t.name; icon: Icons.plugin(t.icon); dim: !t.on; selected: t.id == Extensions.tab; clicked => { tabs.focus(); Extensions.select(t.id, false); } }
                         }
@@ -113,14 +113,14 @@ export component ExtensionsDialog inherits Modal {
                     }
                     VerticalLayout {
                         horizontal-stretch: 1; alignment: center; spacing: 2px;
-                        Text { text: root.market ? "All / Marketplace" : Extensions.title + (Extensions.gear ? " Settings" : ""); color: Theme.fg-1; font-size: Metrics.font-lg; overflow: elide; }
-                        Text { text: root.market ? "Install, update, enable and disable plugins" : Extensions.meta; color: Theme.fg-a3; font-size: Metrics.font-xs; font-family: "DM Mono"; overflow: elide; }
+                        Text { text: root.market ? @tr("All / Marketplace") : (Extensions.gear ? @tr("{} Settings", Extensions.title) : Extensions.title); color: Theme.fg-1; font-size: Metrics.font-lg; overflow: elide; }
+                        Text { text: root.market ? @tr("Install, update, enable and disable plugins") : Extensions.meta; color: Theme.fg-a3; font-size: Metrics.font-xs; font-family: "DM Mono"; overflow: elide; }
                     }
                     if !root.market: VerticalLayout { alignment: center;
-                        Toggle { on: Extensions.on; label: "Enable " + Extensions.title; toggled => { root.changed("plugin." + Extensions.tab, Extensions.on ? "false" : "true"); } } }
+                        Toggle { on: Extensions.on; label: @tr("Enable {}", Extensions.title); toggled => { root.changed("plugin." + Extensions.tab, Extensions.on ? "false" : "true"); } } }
                     if !root.market: VerticalLayout { alignment: center;
                         HeaderButton {
-                            label: Extensions.gear ? "Back to " + Extensions.title : Extensions.title + " settings";
+                            label: Extensions.gear ? @tr("Back to {}", Extensions.title) : @tr("{} settings", Extensions.title);
                             active: Extensions.gear;
                             base: @image-url("../assets/icons/layers/settings-twotone-b.svg"); accent: @image-url("../assets/icons/layers/settings-twotone-a.svg"); dim: @image-url("../assets/icons/layers/settings-twotone-d.svg");
                             clicked => { Extensions.select(Extensions.tab, !Extensions.gear); }
@@ -130,7 +130,7 @@ export component ExtensionsDialog inherits Modal {
                             width: 32px; height: 32px; border-radius: Metrics.radius-sm;
                             background: xta.has-hover ? Theme.bg-a1 : transparent;
                             Icon { source: @image-url("../assets/icons/close.svg"); width: 18px; height: 18px; }
-                            xta := TouchArea { accessible-role: button; accessible-label: "Close extensions"; mouse-cursor: pointer; clicked => { root.close(); } }
+                            xta := TouchArea { accessible-role: button; accessible-label: @tr("Close extensions"); mouse-cursor: pointer; clicked => { root.close(); } }
                         } }
                 }
             }
@@ -143,7 +143,7 @@ export component ExtensionsDialog inherits Modal {
                         border-radius: Metrics.radius-md; background: Theme.accent-bg;
                         HorizontalLayout {
                             padding: 12px; spacing: 12px;
-                            Text { text: "Deprecated — " + Extensions.deprecated; color: Theme.fg-a1; font-size: Metrics.font-md; wrap: word-wrap; horizontal-stretch: 1; vertical-alignment: center; }
+                            Text { text: @tr("Deprecated — {}", Extensions.deprecated); color: Theme.fg-a1; font-size: Metrics.font-md; wrap: word-wrap; horizontal-stretch: 1; vertical-alignment: center; }
                             if Extensions.replacement-label != "": VerticalLayout { alignment: center;
                                 SecondaryButton { text: Extensions.replacement-label; clicked => { Extensions.open-replacement(Extensions.replacement); } } }
                         }
@@ -151,11 +151,11 @@ export component ExtensionsDialog inherits Modal {
                     Text { text: Extensions.info; color: Theme.fg-a1; font-size: Metrics.font-md; wrap: word-wrap; }
                     if Extensions.status != "": Text { text: Extensions.status; color: Theme.fg-a3; font-size: Metrics.font-sm; wrap: word-wrap; }
                     if Extensions.source && Extensions.on: HorizontalLayout { alignment: start;
-                        PrimaryButton { text: "Open " + Extensions.title; icon: Icons.plugin(Extensions.icon); clicked => { Extensions.open-browser(); } } }
-                    if !Extensions.on: Text { text: "Turn it on with the switch above to use it."; color: Theme.fg-a3; font-size: Metrics.font-sm; }
-                    if Extensions.places.length > 0: SectionHeader { text: "Where it shows up"; }
+                        PrimaryButton { text: @tr("Open {}", Extensions.title); icon: Icons.plugin(Extensions.icon); clicked => { Extensions.open-browser(); } } }
+                    if !Extensions.on: Text { text: @tr("Turn it on with the switch above to use it."); color: Theme.fg-a3; font-size: Metrics.font-sm; }
+                    if Extensions.places.length > 0: SectionHeader { text: @tr("Where it shows up"); }
                     for p in Extensions.places: Text { text: "•  " + p; color: Theme.fg-a1; font-size: Metrics.font-md; wrap: word-wrap; }
-                    if Extensions.actions.length > 0 && Extensions.on: SectionHeader { text: "Actions"; }
+                    if Extensions.actions.length > 0 && Extensions.on: SectionHeader { text: @tr("Actions"); }
                     if Extensions.on: VerticalLayout { spacing: 6px;
                         for a in Extensions.actions: HorizontalLayout {
                             spacing: 12px;
@@ -166,8 +166,8 @@ export component ExtensionsDialog inherits Modal {
                     // Downloaded plugins can be uninstalled here (asks first); built-ins only
                     // turn on and off.
                     if Extensions.has-settings || Extensions.removable: HorizontalLayout { alignment: start; padding-top: 6px; spacing: 8px;
-                        if Extensions.has-settings: SecondaryButton { text: "Settings"; icon: @image-url("../assets/icons/settings.svg"); clicked => { Extensions.select(Extensions.tab, true); } }
-                        if Extensions.removable: SecondaryButton { text: "Uninstall…"; clicked => { Extensions.uninstall(); } } }
+                        if Extensions.has-settings: SecondaryButton { text: @tr("Settings"); icon: @image-url("../assets/icons/settings.svg"); clicked => { Extensions.select(Extensions.tab, true); } }
+                        if Extensions.removable: SecondaryButton { text: @tr("Uninstall…"); clicked => { Extensions.uninstall(); } } }
                 }
             }
             // Gear view (plugin settings) or All / Marketplace
@@ -176,8 +176,8 @@ export component ExtensionsDialog inherits Modal {
                 VerticalLayout {
                     alignment: start; padding-left: 24px; padding-right: 24px; padding-bottom: 24px;
                     if Extensions.rows.length == 0: EmptyState {
-                        icon: "plugins"; title: "No settings";
-                        sentence: "This plugin has nothing to configure.";
+                        icon: "plugins"; title: @tr("No settings");
+                        sentence: @tr("This plugin has nothing to configure.");
                     }
                     for r in Extensions.rows: Row { setting: r; changed(id, v) => { root.changed(id, v); } }
                 }
