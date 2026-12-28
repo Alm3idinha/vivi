@@ -554,6 +554,7 @@ pub trait Plugin {
     fn enable(&mut self, _cx: &Ctx) {}
     fn disable(&mut self, _cx: &Ctx) {}
     fn file_loaded(&mut self, _cx: &Ctx) {}
+    fn playback_restart(&mut self, _cx: &Ctx) {}
     fn tick(&mut self, _cx: &Ctx) {}
     /// Whether [`Plugin::tick`] has anything to do right now. The host starts the
     /// shared [`TICK`] timer only while some enabled plugin returns true, and stops
@@ -1393,6 +1394,16 @@ pub fn file_loaded() {
     // Outside `with`: rebuilding the menu asks for contributions.
     crate::menus::refresh_open();
     arm_ticks();
+}
+
+/// Playback restarted (e.g. after a seek, including while paused).
+pub fn playback_restart() {
+    with(|r| {
+        let Some(a) = r.app.upgrade() else { return };
+        for e in r.entries.iter_mut().filter(|e| e.active) {
+            e.plugin.playback_restart(&ctx!(r, a, e));
+        }
+    });
 }
 
 /// Send a command to one plugin (no-op when it is disabled).

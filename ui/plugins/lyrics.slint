@@ -5,6 +5,7 @@ import { TextField } from "../core/controls.slint";
 import { Modal } from "../core/modal.slint";
 import { FlatButton, PrimaryButton } from "../core/buttons.slint";
 import { EmptyState } from "../core/empty-state.slint";
+import { ListRow } from "../core/rows.slint";
 import { ScrollView } from "std-widgets.slint";
 
 // A clickable lyrics line: on a live stream click it, or focus it (Tab) and press Enter /
@@ -188,12 +189,126 @@ component KPill inherits Rectangle {
     if kf.has-focus: Rectangle { border-width: Metrics.focus-ring-w; border-color: Theme.focus-ring; border-radius: root.border-radius; }
 }
 
+
+// Compact pill dropdown for Karaoke header (Style / Background).
+component KPillSelect inherits Rectangle {
+    in property <string> prefix;
+    in property <[string]> options;
+    in property <[string]> labels;
+    in property <string> value;
+    in property <string> accessible-name;
+    in property <length> popup-w: 176px;
+    callback selected(string);
+    property <bool> has-labels: root.labels.length == root.options.length && root.labels.length > 0;
+    property <string> display-value:
+        !root.has-labels ? root.value
+        : root.options.length > 0 && root.options[0] == root.value ? root.labels[0]
+        : root.options.length > 1 && root.options[1] == root.value ? root.labels[1]
+        : root.options.length > 2 && root.options[2] == root.value ? root.labels[2]
+        : root.options.length > 3 && root.options[3] == root.value ? root.labels[3]
+        : root.options.length > 4 && root.options[4] == root.value ? root.labels[4]
+        : root.options.length > 5 && root.options[5] == root.value ? root.labels[5]
+        : root.options.length > 6 && root.options[6] == root.value ? root.labels[6]
+        : root.options.length > 7 && root.options[7] == root.value ? root.labels[7]
+        : root.options.length > 8 && root.options[8] == root.value ? root.labels[8]
+        : root.options.length > 9 && root.options[9] == root.value ? root.labels[9]
+        : root.value;
+    height: 34px;
+    width: kt.preferred-width + 44px;
+    border-radius: self.height / 2;
+    background: ta.has-hover ? Theme.stage-chip-hover : Theme.stage-chip;
+    border-width: 1px;
+    border-color: Theme.stage-chip-line;
+    animate background { duration: 120ms; }
+    kt := Text {
+        x: 14px; height: parent.height;
+        text: root.prefix != "" ? root.prefix + ": " + root.display-value : root.display-value;
+        color: Theme.stage-fg.with-alpha(0.88);
+        font-size: Metrics.font-md; font-weight: 600;
+        vertical-alignment: center;
+    }
+    Icon {
+        x: parent.width - 24px; y: (parent.height - 14px) / 2;
+        width: 14px; height: 14px;
+        source: @image-url("../../assets/icons/chevron-down.svg");
+        tint: Theme.stage-fg.with-alpha(0.75);
+    }
+    ta := TouchArea {
+        accessible-role: combobox;
+        accessible-label: root.accessible-name;
+        accessible-value: root.display-value;
+        accessible-action-default => { pop.show(); }
+        mouse-cursor: pointer;
+        clicked => { pop.show(); }
+    }
+    pop := PopupWindow {
+        x: parent.width - root.popup-w;
+        y: root.height + 6px;
+        width: root.popup-w;
+        height: min(root.options.length * 36px + 8px, 372px);
+        Rectangle {
+            background: Theme.bar-solid.with-alpha(0.97);
+            border-radius: Metrics.radius-lg;
+            drop-shadow-blur: 15px; drop-shadow-offset-y: 8px; drop-shadow-color: Theme.shadow-soft;
+            Flickable {
+                content-height: root.options.length * 36px + 8px;
+                VerticalLayout {
+                    padding: 4px; alignment: start;
+                    for opt[i] in root.options: ListRow {
+                        property <string> shown: root.has-labels ? root.labels[i] : opt;
+                        label: self.shown;
+                        row-height: 36px;
+                        radius: Metrics.radius-md;
+                        selected: opt == root.value;
+                        hover-bg: Theme.popup; selected-bg: Theme.popup;
+                        clicked => { root.selected(opt); pop.close(); }
+                        Text {
+                            x: 12px; width: parent.width - 42px;
+                            text: parent.shown; color: Theme.fg-a2; font-size: Metrics.font-md;
+                            vertical-alignment: center; overflow: elide;
+                        }
+                        if opt == root.value: Icon {
+                            x: parent.width - 28px; y: (parent.height - 18px) / 2;
+                            width: 18px; height: 18px;
+                            source: @image-url("../../assets/icons/check-active.svg");
+                            tint: Theme.accent;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 // Full-screen karaoke: the current line large and centred in the accent colour (with a
 // word-by-word wipe for enhanced LRC), past lines dimmed above, upcoming lines below;
 // the list glides as lines change. Header: track, source, timing offset, search, save.
 /// What the lyrics plugin currently has for the track (typed, so views never
 /// compare display strings).
 export enum LyricsState { found, searching, missing, instrumental }
+
+// Animated three-dot countdown shown during intros and long instrumental gaps.
+component CountdownDots inherits HorizontalLayout {
+    in property <float> progress;
+    in property <bool> neon;
+    spacing: 14px;
+    alignment: center;
+    height: 16px;
+    for k in [0, 1, 2]: Rectangle {
+        width: 16px; height: 16px;
+        property <float> fill: clamp((root.progress - k * 0.3333) / 0.3333, 0.0, 1.0);
+        property <length> d: 9px + 4px * self.fill;
+        animate d { duration: 140ms; easing: ease-out; }
+        Rectangle {
+            x: (parent.width - parent.d) / 2;
+            y: (parent.height - parent.d) / 2;
+            width: parent.d; height: parent.d;
+            border-radius: self.width / 2;
+            background: Theme.stage-fg.with-alpha(0.24).mix(root.neon ? Theme.accent-bright : Theme.accent, parent.fill);
+            animate background { duration: 140ms; easing: ease-out; }
+        }
+    }
+}
 
 export component KaraokeView inherits Rectangle {
     in property <LyricsState> state: LyricsState.missing;
@@ -217,10 +332,29 @@ export component KaraokeView inherits Rectangle {
     in property <bool> can-save-lrc;
     in property <bool> can-embed;
     in property <bool> manual;
+    in property <string> style: "Classic";
+    in property <string> background-mode: "Cover art";
+    in property <[string]> styles: ["Stage", "Classic", "Neon"];
+    in property <[string]> style-labels;
+    in property <[string]> backgrounds: ["None", "Cover art"];
+    in property <[string]> background-labels;
+    in property <bool> viz-active;
+    in property <bool> playing: true;
+    in property <float> line-progress;
+    in property <bool> countdown-active;
+    in property <float> countdown-progress;
+    in property <image> cover;
+    in property <bool> has-cover;
+    in property <float> level;
+    in property <float> beat;
+    in property <int> pitch-s;
+    in property <string> pitch-label: "0 st";
     in property <length> big: 48px;
     // Player chrome shown (follows the UI auto-hide): header, hint and cursor hide with it.
     in property <bool> chrome: true;
     callback cmd(string, string);
+    callback set-karaoke(string, string);
+    callback step-pitch(int);
     callback activity(); // pointer moved: reset the auto-hide timer
     property <length> small: root.big * 0.55;
     property <length> pitch: root.small * 1.85;
@@ -240,7 +374,22 @@ export component KaraokeView inherits Rectangle {
         text: root.index >= 0 && root.index < root.lines.length ? root.lines[root.index] : "";
         font-size: root.big; font-weight: 800;
     }
-    background: Theme.stage;
+    property <float> neon-pulse: clamp(0.18 + root.level * 0.48 + root.beat * 0.34, 0.18, 1.0);
+    animate neon-pulse { duration: 140ms; easing: ease-out; }
+    property <int> peek-offset: 0;
+    property <int> classic-base: root.index < 0 ? 0 : root.index;
+    property <int> classic-idx: root.lines.length > 0 ? clamp(root.classic-base + root.peek-offset, 0, root.lines.length - 1) : -1;
+    property <bool> peeking: root.peek-offset != 0 && root.style == "Classic";
+    changed style => { root.peek-offset = 0; peek-timer.running = false; }
+    peek-timer := Timer {
+        interval: 3500ms;
+        running: false;
+        triggered => {
+            root.peek-offset = 0;
+            self.running = false;
+        }
+    }
+    background: root.viz-active ? Theme.stage.with-alpha(0.70) : Theme.stage;
     clip: true;
     accessible-role: AccessibleRole.text;
     accessible-label: root.title != "" ? (root.artist != "" ? @tr("Karaoke: {}, {}", root.title, root.artist) : @tr("Karaoke: {}", root.title)) : @tr("Karaoke");
@@ -250,17 +399,44 @@ export component KaraokeView inherits Rectangle {
         changed mouse-x => { root.activity(); }
         changed mouse-y => { root.activity(); }
     }
-    // Soft accent glow behind the current line: full-view radial fade, no hard edges.
-    Rectangle {
+    // Blurred breathing cover art background (freezes cleanly when paused).
+    if root.background-mode == "Cover art" && root.has-cover: Rectangle {
+        width: 100%; height: 100%; clip: true;
+        property <float> breath: root.playing ? (1.08 + 0.045 * sin(mod(animation-tick() / 1ms, 9000) * 0.04deg)) : 1.08;
+        Image {
+            width: parent.width * parent.breath;
+            height: parent.height * parent.breath;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            source: root.cover;
+            image-fit: ImageFit.cover;
+            opacity: 0.72;
+        }
+        Rectangle { width: 100%; height: 100%; background: Theme.stage.with-alpha(0.54); }
+    }
+    // Soft accent glow behind the current line when no custom background is active.
+    if !root.viz-active && !(root.background-mode == "Cover art" && root.has-cover): Rectangle {
         width: 100%; height: 100%;
         background: @radial-gradient(circle, Theme.accent.with-alpha(0.13) 0%, Theme.accent.with-alpha(0.04) 40%, transparent 78%);
+    }
+    // Neon pulsing radial aura rendered full-bleed behind the lyrics area (not clipped at y = 112px).
+    if !root.plain && root.style == "Neon": Rectangle {
+        property <length> d: min(root.width, root.height) * (0.68 + root.neon-pulse * 0.30);
+        animate d { duration: 140ms; easing: ease-out; }
+        x: (root.width - self.d) / 2;
+        y: 112px + (root.height - 112px - 120px) / 2 - self.d / 2;
+        width: self.d; height: self.d;
+        border-radius: self.d / 2;
+        background: @radial-gradient(circle, Theme.accent.with-alpha(root.neon-pulse * 0.36) 0%, Theme.accent.with-alpha(root.neon-pulse * 0.13) 42%, transparent 74%);
     }
 
     area := Rectangle {
         y: 112px; height: root.height - 112px - 120px;
         clip: true;
         property <length> mid: self.height / 2;
-        if !root.plain: Rectangle {
+
+        // Style 1: Stage (existing scrolling full-stage karaoke) and Style 3: Neon.
+        if !root.plain && root.style != "Classic": Rectangle {
             for l[i] in root.lines: Text {
                 property <int> d: i - root.index;
                 property <bool> cur: i == root.index;
@@ -271,15 +447,56 @@ export component KaraokeView inherits Rectangle {
                     : self.d < 0 ? area.mid - root.cur-h / 2 + self.d * root.pitch
                     : area.mid + root.cur-h / 2 + (self.d - 1) * root.pitch;
                 animate y { duration: 480ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
-                text: l == "" ? "♪" : l;
+                text: l == "" ? (self.cur && root.countdown-active ? "" : "♪") : l;
                 font-size: self.cur ? root.fit : root.small;
                 animate font-size { duration: 320ms; easing: ease-out; }
                 font-weight: self.cur ? 800 : 600;
                 wrap: word-wrap; overflow: elide;
                 horizontal-alignment: center; vertical-alignment: center;
-                color: self.cur ? Theme.accent : Theme.stage-fg;
-                opacity: self.cur ? (root.rows > 0 ? 0 : 1) : max(0.07, (self.d < 0 ? 0.30 : 0.58) - (abs(self.d) - 1) * 0.085);
+                color: self.cur ? (root.style == "Neon" ? Theme.accent-bright : Theme.accent) : Theme.stage-fg;
+                opacity: self.cur ? (root.rows > 0 ? 0 : 1) : max(0.09, (self.d < 0 ? 0.36 : 0.60) - (abs(self.d) - 1) * 0.085);
                 animate opacity, color { duration: 260ms; }
+            }
+            // Neon halo bloom on the current line (layered bright halos modulated by PCM level & beat).
+            if root.style == "Neon" && root.index >= 0 && root.index < root.lines.length && root.rows == 0 && !(root.lines[root.index] == "" && root.countdown-active): Rectangle {
+                x: root.side; width: area.width - 2 * root.side;
+                y: area.mid - root.cur-h / 2; height: root.cur-h;
+                Text {
+                    x: -2px; y: 0; width: parent.width; height: parent.height;
+                    text: root.lines[root.index] == "" ? "♪" : root.lines[root.index];
+                    font-size: root.fit; font-weight: 800; wrap: word-wrap; overflow: elide;
+                    horizontal-alignment: center; vertical-alignment: center;
+                    color: Theme.accent; opacity: root.neon-pulse * 0.44;
+                }
+                Text {
+                    x: 2px; y: 0; width: parent.width; height: parent.height;
+                    text: root.lines[root.index] == "" ? "♪" : root.lines[root.index];
+                    font-size: root.fit; font-weight: 800; wrap: word-wrap; overflow: elide;
+                    horizontal-alignment: center; vertical-alignment: center;
+                    color: Theme.accent; opacity: root.neon-pulse * 0.44;
+                }
+                Text {
+                    x: 0; y: -2px; width: parent.width; height: parent.height;
+                    text: root.lines[root.index] == "" ? "♪" : root.lines[root.index];
+                    font-size: root.fit; font-weight: 800; wrap: word-wrap; overflow: elide;
+                    horizontal-alignment: center; vertical-alignment: center;
+                    color: Theme.accent-bright; opacity: root.neon-pulse * 0.38;
+                }
+                Text {
+                    x: 0; y: 2px; width: parent.width; height: parent.height;
+                    text: root.lines[root.index] == "" ? "♪" : root.lines[root.index];
+                    font-size: root.fit; font-weight: 800; wrap: word-wrap; overflow: elide;
+                    horizontal-alignment: center; vertical-alignment: center;
+                    color: Theme.accent-bright; opacity: root.neon-pulse * 0.38;
+                }
+                Text {
+                    x: 0; y: 0; width: parent.width; height: parent.height;
+                    text: root.lines[root.index] == "" ? "♪" : root.lines[root.index];
+                    font-size: root.fit; font-weight: 800; wrap: word-wrap; overflow: elide;
+                    horizontal-alignment: center; vertical-alignment: center;
+                    color: Theme.stage-fg.mix(Theme.accent-bright, 0.65);
+                    opacity: 0.92 + 0.08 * root.neon-pulse;
+                }
             }
             // Word-level wipe of the current line (enhanced LRC).
             if root.rows > 0 && root.index >= 0: VerticalLayout {
@@ -297,6 +514,32 @@ export component KaraokeView inherits Rectangle {
                             text: w.text; font-size: root.fit; font-weight: 800;
                             color: Theme.stage-fg; opacity: 0.4; vertical-alignment: center;
                         }
+                        // Offset neon halo behind the wiped portion of each word.
+                        if root.style == "Neon": Rectangle {
+                            x: -3px; y: -3px; height: root.line-h + 6px; clip: true;
+                            width: w.progress > 0.01 ? base.preferred-width * w.progress + 6px : 0px;
+                            animate width { duration: 110ms; easing: linear; }
+                            Text {
+                                x: 1px; y: 3px; width: base.preferred-width; height: root.line-h;
+                                text: w.text; font-size: root.fit; font-weight: 800;
+                                color: Theme.accent; opacity: 0.26 + root.neon-pulse * 0.36; vertical-alignment: center;
+                            }
+                            Text {
+                                x: 5px; y: 3px; width: base.preferred-width; height: root.line-h;
+                                text: w.text; font-size: root.fit; font-weight: 800;
+                                color: Theme.accent; opacity: 0.26 + root.neon-pulse * 0.36; vertical-alignment: center;
+                            }
+                            Text {
+                                x: 3px; y: 1px; width: base.preferred-width; height: root.line-h;
+                                text: w.text; font-size: root.fit; font-weight: 800;
+                                color: Theme.accent-bright; opacity: 0.22 + root.neon-pulse * 0.32; vertical-alignment: center;
+                            }
+                            Text {
+                                x: 3px; y: 5px; width: base.preferred-width; height: root.line-h;
+                                text: w.text; font-size: root.fit; font-weight: 800;
+                                color: Theme.accent-bright; opacity: 0.22 + root.neon-pulse * 0.32; vertical-alignment: center;
+                            }
+                        }
                         Rectangle {
                             x: 0; y: 0; height: root.line-h; clip: true;
                             width: base.preferred-width * w.progress;
@@ -304,11 +547,21 @@ export component KaraokeView inherits Rectangle {
                             Text {
                                 x: 0; y: 0; width: base.preferred-width; height: root.line-h;
                                 text: w.text; font-size: root.fit; font-weight: 800;
-                                color: Theme.accent; vertical-alignment: center;
+                                color: root.style == "Neon" ? Theme.stage-fg.mix(Theme.accent-bright, 0.65) : Theme.accent;
+                                vertical-alignment: center;
                             }
                         }
                     }
                 }
+            }
+            // Intro / instrumental countdown dots for Stage & Neon.
+            if root.countdown-active: CountdownDots {
+                x: 0; width: area.width;
+                y: (root.index < 0 || (root.index < root.lines.length && root.lines[root.index] == ""))
+                    ? area.mid - 8px
+                    : area.mid + root.cur-h / 2 - 12px;
+                progress: root.countdown-progress;
+                neon: root.style == "Neon";
             }
             // Live stream: click another line to re-sync; a file: click a line to jump
             // there (hit areas over the lines).
@@ -326,6 +579,163 @@ export component KaraokeView inherits Rectangle {
                     name: l == "" ? @tr("instrumental") : l; verb: root.live ? @tr("Sync lyrics to this line: ") : @tr("Jump to this line: ");
                     activated => { root.cmd(root.live ? "sync-line" : "seek-line", i); } moved => { root.activity(); } chrome: root.chrome;
                 }
+            }
+        }
+
+        // Style 2: Classic two-line karaoke (smooth transitions, word/line wipe, countdown dots, mouse-wheel peek).
+        if !root.plain && root.style == "Classic": Rectangle {
+            property <int> display-idx: root.peeking ? root.classic-idx : root.index;
+            property <string> cur-txt: self.display-idx >= 0 && self.display-idx < root.lines.length ? (root.lines[self.display-idx] == "" ? "♪" : root.lines[self.display-idx]) : (root.lines.length > 0 ? "♪" : "");
+            property <string> next-txt: self.display-idx + 1 >= 0 && self.display-idx + 1 < root.lines.length ? (root.lines[self.display-idx + 1] == "" ? "♪" : root.lines[self.display-idx + 1]) : "";
+            property <length> block-h: root.cur-h + root.pitch + 16px;
+            property <length> top-y: area.mid - self.block-h / 2;
+
+            // Mouse-wheel peek in Classic mode.
+            TouchArea {
+                mouse-cursor: root.chrome ? MouseCursor.default : MouseCursor.none;
+                changed mouse-x => { root.activity(); }
+                changed mouse-y => { root.activity(); }
+                scroll-event(e) => {
+                    if (root.lines.length > 1 && e.delta-y != 0px) {
+                        let step = e.delta-y < 0px ? 1 : -1;
+                        let base = root.index < 0 ? 0 : root.index;
+                        root.peek-offset = clamp(base + root.peek-offset + step, 0, root.lines.length - 1) - base;
+                        peek-timer.running = false;
+                        if (root.peek-offset != 0) { peek-timer.restart(); }
+                        root.activity();
+                        return EventResult.accept;
+                    }
+                    EventResult.reject
+                }
+            }
+
+            // Smoothly gliding lines for Classic (upcoming line glides up into current slot on advance or peek).
+            for l[i] in root.lines: Text {
+                property <bool> is-cur: i == display-idx;
+                property <bool> is-next: i == display-idx + 1;
+                visible: i >= display-idx - 1 && i <= display-idx + 2;
+                x: root.side; width: area.width - 2 * root.side;
+                height: self.is-cur ? root.cur-h : root.pitch;
+                y: self.is-cur ? top-y
+                    : self.is-next ? top-y + root.cur-h + 14px
+                    : i < display-idx ? top-y - 26px
+                    : top-y + root.cur-h + 14px + 26px;
+                animate y { duration: 210ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+                text: l == "" ? "♪" : l;
+                font-size: self.is-cur ? root.fit : root.small * 1.1;
+                animate font-size { duration: 200ms; easing: ease-out; }
+                font-weight: self.is-cur ? 800 : 600;
+                wrap: word-wrap; overflow: elide;
+                horizontal-alignment: center; vertical-alignment: center;
+                color: self.is-cur && root.peeking ? Theme.stage-fg : Theme.stage-fg;
+                opacity: self.is-cur ? (root.peeking ? 0.92 : 0) : self.is-next ? 0.54 : 0;
+                animate opacity { duration: 200ms; easing: ease-out; }
+            }
+
+            // Current line via word-level or line-fill-fallback KWord rows (hidden while peeking).
+            if !root.peeking && root.rows > 0 && root.index >= 0: VerticalLayout {
+                x: root.side; width: area.width - 2 * root.side;
+                y: top-y; height: root.cur-h;
+                alignment: center;
+                for r in root.rows: HorizontalLayout {
+                    alignment: center; height: root.line-h;
+                    for w in root.words: Rectangle {
+                        property <bool> on: w.row == r;
+                        visible: self.on;
+                        width: self.on ? cbase.preferred-width + (w.gap ? root.fit * 0.27 : 0px) : 0px;
+                        cbase := Text {
+                            x: 0; y: 0; width: self.preferred-width; height: root.line-h;
+                            text: w.text; font-size: root.fit; font-weight: 800;
+                            color: Theme.stage-fg; opacity: 0.36; vertical-alignment: center;
+                        }
+                        Rectangle {
+                            x: 0; y: 0; height: root.line-h; clip: true;
+                            width: cbase.preferred-width * w.progress;
+                            animate width { duration: 110ms; easing: linear; }
+                            Text {
+                                x: 0; y: 0; width: cbase.preferred-width; height: root.line-h;
+                                text: w.text; font-size: root.fit; font-weight: 800;
+                                color: Theme.accent; vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+            // Fallback smooth single-line wipe (parity-toggled so 1.0 -> 0.0 on line change snaps cleanly instead of animating backwards).
+            if !root.peeking && (root.rows == 0 || root.index < 0) && !(root.countdown-active && (root.index < 0 || (root.index < root.lines.length && root.lines[root.index] == ""))) && cur-txt != "": Rectangle {
+                x: root.side; width: area.width - 2 * root.side;
+                y: top-y; height: root.cur-h;
+                ct := Text {
+                    x: (parent.width - self.preferred-width) / 2;
+                    width: min(parent.width, self.preferred-width);
+                    height: parent.height;
+                    text: cur-txt; font-size: root.fit; font-weight: 800;
+                    color: Theme.stage-fg; opacity: 0.36;
+                    horizontal-alignment: center; vertical-alignment: center; overflow: elide;
+                }
+                for slot in [0, 1]: Rectangle {
+                    if slot == mod(max(0, root.index), 2): Rectangle {
+                        x: ct.x; y: 0; height: parent.height; clip: true;
+                        width: ct.width * (root.index >= 0 ? root.line-progress : 0.0);
+                        animate width { duration: 110ms; easing: linear; }
+                        Text {
+                            x: 0; y: 0; width: ct.width; height: parent.height;
+                            text: cur-txt; font-size: root.fit; font-weight: 800;
+                            color: Theme.accent;
+                            horizontal-alignment: center; vertical-alignment: center; overflow: elide;
+                        }
+                    }
+                }
+            }
+            // Intro / instrumental countdown dots in Classic.
+            if root.countdown-active && !root.peeking: CountdownDots {
+                x: 0; width: area.width;
+                y: (root.index < 0 || (root.index < root.lines.length && root.lines[root.index] == ""))
+                    ? top-y + root.cur-h / 2 - 8px
+                    : top-y + root.cur-h - 2px;
+                progress: root.countdown-progress;
+                neon: false;
+            }
+            // Peek indicator pill (auto-returns after 3.5s, or click to return / click a line to jump).
+            if root.peeking: Rectangle {
+                x: (area.width - self.width) / 2;
+                y: max(8px, top-y - 38px);
+                height: 28px; width: pt.preferred-width + 24px;
+                border-radius: self.height / 2;
+                background: Theme.stage-chip;
+                border-width: 1px; border-color: Theme.stage-chip-line;
+                pt := Text {
+                    text: @tr("Preview · click a line to jump");
+                    color: Theme.stage-fg.with-alpha(0.78); font-size: Metrics.font-sm; font-weight: 600;
+                    horizontal-alignment: center; vertical-alignment: center;
+                }
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.peek-offset = 0; peek-timer.running = false; }
+                }
+            }
+            // Click hit areas for displayed top & bottom lines (works for both live and peeked lines).
+            if (root.live || root.seekable) && display-idx >= 0 && display-idx < root.lines.length: SyncLine {
+                x: root.side - 12px; width: area.width - 2 * root.side + 24px;
+                y: top-y; height: root.cur-h;
+                name: cur-txt; verb: root.live ? @tr("Sync lyrics to this line: ") : @tr("Jump to this line: ");
+                activated => {
+                    let target = display-idx;
+                    root.peek-offset = 0; peek-timer.running = false;
+                    root.cmd(root.live ? "sync-line" : "seek-line", target);
+                }
+                moved => { root.activity(); } chrome: root.chrome;
+            }
+            if (root.live || root.seekable) && display-idx + 1 >= 0 && display-idx + 1 < root.lines.length: SyncLine {
+                x: root.side - 12px; width: area.width - 2 * root.side + 24px;
+                y: top-y + root.cur-h + 14px; height: root.pitch;
+                name: next-txt; verb: root.live ? @tr("Sync lyrics to this line: ") : @tr("Jump to this line: ");
+                activated => {
+                    let target = display-idx + 1;
+                    root.peek-offset = 0; peek-timer.running = false;
+                    root.cmd(root.live ? "sync-line" : "seek-line", target);
+                }
+                moved => { root.activity(); } chrome: root.chrome;
             }
         }
         // Live stream, not synced yet: every line, clickable, under the hint.
@@ -355,9 +765,17 @@ export component KaraokeView inherits Rectangle {
                 }
             }
         }
-        // Fade the list out towards the top and bottom.
-        if !root.plain: Rectangle { y: 0; height: 90px; background: @linear-gradient(180deg, Theme.stage 0%, Theme.stage.with-alpha(0) 100%); }
-        if !root.plain: Rectangle { y: parent.height - 90px; height: 90px; background: @linear-gradient(180deg, Theme.stage.with-alpha(0) 0%, Theme.stage 100%); }
+        // Fade the list out towards the top and bottom (always active, softer over cover art / visualizer).
+        if !root.plain && root.style != "Classic": Rectangle {
+            property <bool> soft: root.viz-active || (root.background-mode == "Cover art" && root.has-cover);
+            y: 0; height: self.soft ? 72px : 90px;
+            background: @linear-gradient(180deg, self.soft ? Theme.stage.with-alpha(0.84) : Theme.stage 0%, Theme.stage.with-alpha(0) 100%);
+        }
+        if !root.plain && root.style != "Classic": Rectangle {
+            property <bool> soft: root.viz-active || (root.background-mode == "Cover art" && root.has-cover);
+            y: parent.height - self.height; height: self.soft ? 72px : 90px;
+            background: @linear-gradient(180deg, Theme.stage.with-alpha(0) 0%, self.soft ? Theme.stage.with-alpha(0.84) : Theme.stage 100%);
+        }
         // No lyrics yet.
         if root.lines.length == 0 && root.state == LyricsState.searching: Text {
             text: @tr("Looking for lyrics…"); color: Theme.stage-fg; font-size: Metrics.font-lg;
@@ -373,51 +791,154 @@ export component KaraokeView inherits Rectangle {
         }
     }
 
-    // Header: track on the left, actions on the right (hidden with the player chrome).
+    // Header: compact source badge on the left (TopBar already shows title/artist), primary actions on the right.
     Rectangle {
         visible: root.chrome;
-        y: 40px; height: 72px;
+        y: 40px; height: 68px;
         background: @linear-gradient(180deg, Theme.stage 0%, Theme.stage.with-alpha(0) 100%);
         HorizontalLayout {
-            padding-left: root.side; padding-right: 20px; spacing: 10px;
-            VerticalLayout {
-                alignment: center; horizontal-stretch: 1; spacing: 2px;
-                Text { text: root.title == "" ? @tr("Lyrics") : root.title; color: Theme.stage-fg; font-size: Metrics.font-xl; font-weight: 700; overflow: elide; }
-                HorizontalLayout { spacing: 8px; alignment: start;
-                    if root.artist != "": Text { text: root.artist; color: Theme.fg-a2; font-size: Metrics.font-base; overflow: elide; vertical-alignment: center; }
-                    if root.artist != "": Text { text: "·"; color: Theme.fg-a3; font-size: Metrics.font-base; vertical-alignment: center; }
-                    Text { text: root.source; color: Theme.accent; font-size: Metrics.font-md; font-weight: 600; vertical-alignment: center; overflow: elide; }
+            padding-left: 20px; padding-right: 20px; spacing: 8px;
+            HorizontalLayout {
+                alignment: start; horizontal-stretch: 1;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        height: 28px;
+                        width: min(badge-t.preferred-width + 22px, 240px);
+                        border-radius: self.height / 2;
+                        background: Theme.stage-chip;
+                        border-width: 1px; border-color: Theme.stage-chip-line;
+                        badge-t := Text {
+                            x: 11px; width: parent.width - 22px; height: parent.height;
+                            text: root.source != "" ? root.source : @tr("Lyrics");
+                            color: Theme.accent; font-size: Metrics.font-sm; font-weight: 600;
+                            vertical-alignment: center; overflow: elide;
+                        }
+                    }
                 }
             }
-            // Timing offset stepper.
+            // Karaoke style & background pickers.
+            VerticalLayout { alignment: center;
+                KPillSelect {
+                    prefix: @tr("Style"); options: root.styles; labels: root.style-labels; value: root.style;
+                    accessible-name: @tr("Karaoke text style"); popup-w: 150px;
+                    selected(v) => { root.set-karaoke(v, ""); }
+                }
+            }
+            VerticalLayout { alignment: center;
+                KPillSelect {
+                    prefix: @tr("Bg"); options: root.backgrounds; labels: root.background-labels; value: root.background-mode;
+                    accessible-name: @tr("Karaoke background"); popup-w: 186px;
+                    selected(v) => { root.set-karaoke("", v); }
+                }
+            }
+            // Pitch shift stepper (-12..+12 st, tempo unchanged).
             VerticalLayout { alignment: center;
                 Rectangle {
-                    height: 34px; width: orow.preferred-width; border-radius: self.height / 2; background: Theme.stage-chip;
-                    opacity: root.can-offset ? 1 : 0.4;
+                    height: 34px; width: prow.preferred-width; border-radius: self.height / 2; background: Theme.stage-chip;
                     border-width: 1px; border-color: Theme.stage-chip-line;
-                    orow := HorizontalLayout {
-                        Rectangle { width: 40px; border-radius: self.height / 2; background: m.has-hover ? Theme.stage-chip-hover : transparent;
+                    prow := HorizontalLayout {
+                        Rectangle { width: 32px; border-radius: self.height / 2; background: pm.has-hover ? Theme.stage-chip-hover : transparent;
                             Text { text: "−"; color: Theme.stage-fg; font-size: Metrics.font-h3; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
-                            m := TouchArea { enabled: root.can-offset; accessible-role: button; accessible-label: @tr("Lyrics offset −0.1 s"); mouse-cursor: pointer; clicked => { root.cmd("offset", "-0.1"); } } }
-                        Rectangle { width: 76px;
-                            Text { text: root.offset; color: root.offset-s == 0 ? Theme.stage-fg.with-alpha(0.69) : Theme.accent; font-family: "DM Mono"; font-size: Metrics.font-md; horizontal-alignment: center; vertical-alignment: center; }
-                            TouchArea { enabled: root.can-offset; accessible-role: button; accessible-label: @tr("Lyrics offset {} (double-click to reset)", root.offset); accessible-action-default => { root.cmd("offset", "reset"); } mouse-cursor: pointer; double-clicked => { root.cmd("offset", "reset"); } } }
-                        Rectangle { width: 40px; border-radius: self.height / 2; background: p.has-hover ? Theme.stage-chip-hover : transparent;
+                            pm := TouchArea { accessible-role: button; accessible-label: @tr("Pitch −1 semitone"); mouse-cursor: pointer; clicked => { root.step-pitch(-1); } } }
+                        Rectangle { width: 54px;
+                            Text { text: root.pitch-label; color: root.pitch-s == 0 ? Theme.stage-fg.with-alpha(0.69) : Theme.accent; font-family: "DM Mono"; font-size: Metrics.font-md; horizontal-alignment: center; vertical-alignment: center; }
+                            TouchArea { accessible-role: button; accessible-label: @tr("Pitch {} (double-click to reset)", root.pitch-label); accessible-action-default => { root.step-pitch(-root.pitch-s); } mouse-cursor: pointer; double-clicked => { root.step-pitch(-root.pitch-s); } } }
+                        Rectangle { width: 32px; border-radius: self.height / 2; background: pp.has-hover ? Theme.stage-chip-hover : transparent;
                             Text { text: "+"; color: Theme.stage-fg; font-size: Metrics.font-h3; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
-                            p := TouchArea { enabled: root.can-offset; accessible-role: button; accessible-label: @tr("Lyrics offset +0.1 s"); mouse-cursor: pointer; clicked => { root.cmd("offset", "0.1"); } } }
+                            pp := TouchArea { accessible-role: button; accessible-label: @tr("Pitch +1 semitone"); mouse-cursor: pointer; clicked => { root.step-pitch(1); } } }
                     }
                 }
             }
             VerticalLayout { alignment: center;
                 KPill { text: @tr("Search"); has-icon: true; icon: @image-url("../../assets/icons/search.svg"); clicked => { root.cmd("search-open", ""); } } }
-            if root.manual: VerticalLayout { alignment: center;
-                KPill { text: @tr("Reset pick"); has-icon: true; icon: @image-url("../../assets/icons/refresh.svg"); clicked => { root.cmd("forget", ""); } } }
-            if root.can-save-lrc: VerticalLayout { alignment: center;
-                KPill { text: @tr("Save .lrc"); has-icon: true; icon: @image-url("../../assets/icons/save.svg"); clicked => { root.cmd("save-lrc", ""); } } }
-            if root.can-embed: VerticalLayout { alignment: center;
-                KPill { text: @tr("Embed"); clicked => { root.cmd("embed", ""); } } }
+            // Secondary actions popover (Offset, Save .lrc, Embed, Reset pick).
+            VerticalLayout { alignment: center;
+                more-btn := Rectangle {
+                    width: 34px; height: 34px; border-radius: self.height / 2;
+                    background: ma.has-hover ? Theme.stage-chip-hover : Theme.stage-chip;
+                    border-width: 1px; border-color: Theme.stage-chip-line;
+                    animate background { duration: 120ms; }
+                    Icon { width: 16px; height: 16px; source: @image-url("../../assets/icons/more.svg"); tint: Theme.stage-fg; }
+                    ma := TouchArea {
+                        accessible-role: button; accessible-label: @tr("More karaoke actions");
+                        accessible-action-default => { more-pop.show(); }
+                        mouse-cursor: pointer;
+                        clicked => { more-pop.show(); }
+                    }
+                    more-pop := PopupWindow {
+                        property <int> action-count: (root.can-save-lrc ? 1 : 0) + (root.can-embed ? 1 : 0) + (root.manual ? 1 : 0);
+                        x: parent.width - 252px;
+                        y: parent.height + 6px;
+                        width: 252px;
+                        height: 50px + (self.action-count > 0 ? 9px + self.action-count * 38px : 0px);
+                        Rectangle {
+                            background: Theme.bar-solid.with-alpha(0.97);
+                            border-radius: Metrics.radius-lg;
+                            border-width: 1px; border-color: Theme.bg-a1;
+                            drop-shadow-blur: 15px; drop-shadow-offset-y: 8px; drop-shadow-color: Theme.shadow-soft;
+                            VerticalLayout {
+                                padding: 6px; spacing: 2px; alignment: start;
+                                // Timing offset stepper row.
+                                Rectangle {
+                                    height: 38px;
+                                    opacity: root.can-offset ? 1 : 0.4;
+                                    HorizontalLayout {
+                                        padding-left: 8px; padding-right: 4px; spacing: 8px;
+                                        Text {
+                                            text: @tr("Offset"); color: Theme.fg-a2; font-size: Metrics.font-md; font-weight: 600;
+                                            vertical-alignment: center; horizontal-stretch: 1;
+                                        }
+                                        VerticalLayout {
+                                            alignment: center;
+                                            Rectangle {
+                                                height: 28px; width: orow.preferred-width; border-radius: self.height / 2;
+                                                background: Theme.bg-a1;
+                                                orow := HorizontalLayout {
+                                                    Rectangle { width: 30px; border-radius: self.height / 2; background: m.has-hover ? Theme.popup-hover : transparent;
+                                                        Text { text: "−"; color: Theme.fg-1; font-size: Metrics.font-lg; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
+                                                        m := TouchArea { enabled: root.can-offset; accessible-role: button; accessible-label: @tr("Lyrics offset −0.1 s"); mouse-cursor: pointer; clicked => { root.cmd("offset", "-0.1"); } } }
+                                                    Rectangle { width: 64px;
+                                                        Text { text: root.offset; color: root.offset-s == 0 ? Theme.fg-a2 : Theme.accent; font-family: "DM Mono"; font-size: Metrics.font-sm; horizontal-alignment: center; vertical-alignment: center; }
+                                                        TouchArea { enabled: root.can-offset; accessible-role: button; accessible-label: @tr("Lyrics offset {} (double-click to reset)", root.offset); accessible-action-default => { root.cmd("offset", "reset"); } mouse-cursor: pointer; double-clicked => { root.cmd("offset", "reset"); } } }
+                                                    Rectangle { width: 30px; border-radius: self.height / 2; background: p.has-hover ? Theme.popup-hover : transparent;
+                                                        Text { text: "+"; color: Theme.fg-1; font-size: Metrics.font-lg; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
+                                                        p := TouchArea { enabled: root.can-offset; accessible-role: button; accessible-label: @tr("Lyrics offset +0.1 s"); mouse-cursor: pointer; clicked => { root.cmd("offset", "0.1"); } } }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                if more-pop.action-count > 0: Rectangle { height: 1px; background: Theme.bg-a1; }
+                                if root.can-save-lrc: ListRow {
+                                    label: @tr("Save .lrc"); row-height: 36px; radius: Metrics.radius-md;
+                                    hover-bg: Theme.popup; selected-bg: Theme.popup;
+                                    clicked => { root.cmd("save-lrc", ""); more-pop.close(); }
+                                    Icon { x: 10px; y: (parent.height - 16px) / 2; width: 16px; height: 16px; source: @image-url("../../assets/icons/save.svg"); tint: Theme.fg-a2; }
+                                    Text { x: 34px; width: parent.width - 44px; text: @tr("Save .lrc"); color: Theme.fg-1; font-size: Metrics.font-md; vertical-alignment: center; overflow: elide; }
+                                }
+                                if root.can-embed: ListRow {
+                                    label: @tr("Embed"); row-height: 36px; radius: Metrics.radius-md;
+                                    hover-bg: Theme.popup; selected-bg: Theme.popup;
+                                    clicked => { root.cmd("embed", ""); more-pop.close(); }
+                                    Icon { x: 10px; y: (parent.height - 16px) / 2; width: 16px; height: 16px; source: @image-url("../../assets/icons/music.svg"); tint: Theme.fg-a2; }
+                                    Text { x: 34px; width: parent.width - 44px; text: @tr("Embed"); color: Theme.fg-1; font-size: Metrics.font-md; vertical-alignment: center; overflow: elide; }
+                                }
+                                if root.manual: ListRow {
+                                    label: @tr("Reset pick"); row-height: 36px; radius: Metrics.radius-md;
+                                    hover-bg: Theme.popup; selected-bg: Theme.popup;
+                                    clicked => { root.cmd("forget", ""); more-pop.close(); }
+                                    Icon { x: 10px; y: (parent.height - 16px) / 2; width: 16px; height: 16px; source: @image-url("../../assets/icons/refresh.svg"); tint: Theme.fg-a2; }
+                                    Text { x: 34px; width: parent.width - 44px; text: @tr("Reset pick"); color: Theme.fg-1; font-size: Metrics.font-md; vertical-alignment: center; overflow: elide; }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             VerticalLayout { alignment: center;
                 Rectangle { width: 34px; height: 34px; border-radius: self.height / 2; background: xa.has-hover ? Theme.stage-chip-hover : Theme.stage-chip;
+                    border-width: 1px; border-color: Theme.stage-chip-line;
                     Icon { width: 16px; height: 16px; source: @image-url("../../assets/icons/close.svg"); tint: Theme.stage-fg; }
                     xa := TouchArea { accessible-role: button; accessible-label: @tr("Close karaoke"); mouse-cursor: pointer; clicked => { root.cmd("karaoke", "off"); } } } }
         }
@@ -428,8 +949,8 @@ export component KaraokeView inherits Rectangle {
         y: root.height - 72px - 34px; x: 0; width: root.width; horizontal-alignment: center;
         text: root.live && root.plain ? @tr("Click or Enter on the line being sung to sync   ·   L  Off / Text / Karaoke   ·   Ctrl L  search")
             : root.live ? @tr("Click a line to re-sync   ·   [  ]  fine-tune ±0.1 s   ·   Shift  ±0.5 s   ·   L  Off / Text / Karaoke")
-            : root.seekable ? @tr("Click a line to jump there   ·   [  ]  offset ±0.1 s   ·   Shift  ±0.5 s   ·   L  Off / Text / Karaoke   ·   Ctrl L  search")
-            : @tr("L  Off / Text / Karaoke   ·   Ctrl L  search");
+            : root.seekable ? @tr("Click a line to jump   ·   [  ]  offset ±0.1 s   ·   - / =  pitch ±1 st   ·   0  reset   ·   L  mode   ·   Ctrl L  search")
+            : @tr("- / =  pitch ±1 st   ·   0  reset   ·   L  Off / Text / Karaoke   ·   Ctrl L  search");
         color: Theme.stage-fg.with-alpha(0.33); font-size: Metrics.font-sm;
     }
 }

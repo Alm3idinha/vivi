@@ -17,6 +17,9 @@ msgstr " · збережено як {}"
 msgid "(optional)"
 msgstr "(необов’язково)"
 
+msgid "- / =  pitch ±1 st   ·   0  reset   ·   L  Off / Text / Karaoke   ·   Ctrl L  search"
+msgstr "- / =  тон ±1 пт   ·   0  скинути   ·   L  Вимк. / Текст / Караоке   ·   Ctrl L  пошук"
+
 msgid ".lrc file"
 msgstr "файл .lrc"
 
@@ -581,6 +584,9 @@ msgstr "Назад до плеєра"
 msgid "Back to {}"
 msgstr "Назад до {}"
 
+msgid "Background"
+msgstr "Фон"
+
 msgid "Backups kept in ~/.local/share/vivi/tag-backups · Undo restores tags, covers and names"
 msgstr "Резервні копії зберігаються в ~/.local/share/vivi/tag-backups · Скасування відновлює теги, обкладинки й назви"
 
@@ -602,6 +608,9 @@ msgstr "Стовпчики"
 msgid "Bass"
 msgstr "Баси"
 
+msgid "Behind the lyrics: None, blurred breathing Cover art, or any music visualizer mode dimmed under the text."
+msgstr "За текстом: Немає, розмита рухома Обкладинка або будь-який приглушений режим музичного візуалізатора."
+
 msgid "Belgium"
 msgstr "Бельгія"
 
@@ -613,6 +622,9 @@ msgstr "Найкращий збіг"
 
 msgid "Between tracks"
 msgstr "Між треками"
+
+msgid "Bg"
+msgstr "Фон"
 
 msgid "Bitrate: {} kbps"
 msgstr "Бітрейт: {} кбіт/с"
@@ -884,8 +896,8 @@ msgstr "Очистити пошук"
 msgid "Clears its marked ranges and automatic skipping."
 msgstr "Очищає позначені діапазони та автоматичний пропуск для цього серіалу."
 
-msgid "Click a line to jump there   ·   [  ]  offset ±0.1 s   ·   Shift  ±0.5 s   ·   L  Off / Text / Karaoke   ·   Ctrl L  search"
-msgstr "Клацніть рядок, щоб перейти туди   ·   [  ]  зсув ±0.1 с   ·   Shift  ±0.5 с   ·   L  Вимк. / Текст / Караоке   ·   Ctrl L  пошук"
+msgid "Click a line to jump   ·   [  ]  offset ±0.1 s   ·   - / =  pitch ±1 st   ·   0  reset   ·   L  mode   ·   Ctrl L  search"
+msgstr "Клацніть рядок для переходу   ·   [  ]  зсув ±0.1 с   ·   - / =  тон ±1 пт   ·   0  скинути   ·   L  режим   ·   Ctrl L  пошук"
 
 msgid "Click a line to re-sync   ·   [  ]  fine-tune ±0.1 s   ·   Shift  ±0.5 s   ·   L  Off / Text / Karaoke"
 msgstr "Клацніть рядок, щоб синхронізувати знову   ·   [  ]  точно ±0.1 с   ·   Shift  ±0.5 с   ·   L  Вимк. / Текст / Караоке"
@@ -2358,8 +2370,32 @@ msgstr "Перейти до {}, {}"
 msgid "Karaoke"
 msgstr "Караоке"
 
+msgid "Karaoke Background"
+msgstr "Фон караоке"
+
+msgid "Karaoke Style"
+msgstr "Стиль караоке"
+
+msgid "Karaoke background"
+msgstr "Фон караоке"
+
+msgid "Karaoke background: {}"
+msgstr "Фон караоке: {}"
+
 msgid "Karaoke lyrics view"
 msgstr "Караоке-перегляд тексту"
+
+msgid "Karaoke style: {}"
+msgstr "Стиль караоке: {}"
+
+msgid "Karaoke text style"
+msgstr "Стиль тексту караоке"
+
+msgid "Karaoke: Next background"
+msgstr "Караоке: наступний фон"
+
+msgid "Karaoke: Next text style"
+msgstr "Караоке: наступний стиль тексту"
 
 msgid "Karaoke: {}"
 msgstr "Караоке: {}"
@@ -2385,6 +2421,9 @@ msgstr "Зберігати завантажені субтитри як <video>.
 msgid "Keep its data"
 msgstr "Зберегти його дані"
 
+msgid "Keep pitch shift across tracks"
+msgstr "Зберігати зсув тону між треками"
+
 msgid "Keep shown for audio only"
 msgstr "Не ховати для лише аудіо"
 
@@ -2396,6 +2435,9 @@ msgstr "Не ховати під час паузи"
 
 msgid "Keep shown while the pointer is over a bar"
 msgstr "Не ховати, поки вказівник над панеллю"
+
+msgid "Keep the current semitone pitch shift when opening the next track instead of resetting to 0 st."
+msgstr "Зберігати поточний зсув висоти тону в півтонах під час переходу до наступного треку замість скидання до 0 st."
 
 msgid "Keep the screen on while a video plays."
 msgstr "Не вимикати екран під час відтворення відео."
@@ -2420,9 +2462,6 @@ msgstr "Радіус коліна"
 
 msgid "Korean"
 msgstr "Корейська"
-
-msgid "L  Off / Text / Karaoke   ·   Ctrl L  search"
-msgstr "L  Вимк. / Текст / Караоке   ·   Ctrl L  пошук"
 
 msgid "L cycles Off, Text and Karaoke"
 msgstr "L перемикає Вимк., Текст і Караоке"
@@ -2930,6 +2969,9 @@ msgstr "Потрібна Vivi {} або новіша"
 
 msgid "Negate Colors"
 msgstr "Інвертувати кольори"
+
+msgid "Neon"
+msgstr "Неон"
 
 msgid "Netherlands"
 msgstr "Нідерланди"
@@ -3591,6 +3633,27 @@ msgstr "Зображення"
 msgid "Pitch"
 msgstr "Висота тону"
 
+msgid "Pitch +1 semitone"
+msgstr "Висота тону +1 півтон"
+
+msgid "Pitch +1 semitone (tempo unchanged)"
+msgstr "Висота тону +1 півтон (темп без змін)"
+
+msgid "Pitch Shift"
+msgstr "Зсув висоти тону"
+
+msgid "Pitch {} (double-click to reset)"
+msgstr "Висота тону {} (подвійний клік — скинути)"
+
+msgid "Pitch −1 semitone"
+msgstr "Висота тону −1 півтон"
+
+msgid "Pitch −1 semitone (tempo unchanged)"
+msgstr "Висота тону −1 півтон (темп без змін)"
+
+msgid "Pitch: {}"
+msgstr "Тон: {}"
+
 msgid "Plain"
 msgstr "Звичайний текст"
 
@@ -4139,6 +4202,9 @@ msgstr "Скинути вибір"
 
 msgid "Reset picture"
 msgstr "Скинути зображення"
+
+msgid "Reset pitch to 0 st"
+msgstr "Скинути висоту тону до 0 st"
 
 msgid "Reset playback speed (1×)"
 msgstr "Скинути швидкість відтворення (1×)"
@@ -4829,6 +4895,12 @@ msgstr "Швидкість {}×"
 
 msgid "Sports"
 msgstr "Спорт"
+
+msgid "Stage"
+msgstr "Сцена"
+
+msgid "Stage centres the current line and scrolls smoothly; Classic shows two lines with word or line fill; Neon pulses with the music."
+msgstr "«Сцена» центрує поточний рядок із плавною прокруткою; «Класичний» показує два рядки із заповненням слів або рядка; «Неон» пульсує в ритмі музики."
 
 msgid "Star a stream (★ on its card or in the now-playing card) to keep it here."
 msgstr "Позначте стрім зірочкою (★ на його картці або на картці поточного відтворення), щоб зберегти його тут."
@@ -6468,6 +6540,9 @@ msgstr[0] "↑ ↓ вибір  ·  Enter виконати  ·  Esc закрит�
 msgstr[1] "↑ ↓ вибір  ·  Enter виконати  ·  Esc закрити  ·  {n} команди"
 msgstr[2] "↑ ↓ вибір  ·  Enter виконати  ·  Esc закрити  ·  {n} команд"
 
+msgid "− / = ±1 st, 0 reset · tempo unchanged"
+msgstr "− / = ±1 пт, 0 скинути · темп без змін"
+
 msgid "★ {} added to favorites"
 msgstr "★ {} додано до обраного"
 
@@ -6497,3 +6572,21 @@ msgstr "Швидкість"
 msgctxt "toolbar"
 msgid "Total"
 msgstr "Усього"
+
+#~ msgid "Click a line to jump there   ·   [  ]  offset ±0.1 s   ·   Shift  ±0.5 s   ·   L  Off / Text / Karaoke   ·   Ctrl L  search"
+#~ msgstr "Клацніть рядок, щоб перейти туди   ·   [  ]  зсув ±0.1 с   ·   Shift  ±0.5 с   ·   L  Вимк. / Текст / Караоке   ·   Ctrl L  пошук"
+
+#~ msgid "L  Off / Text / Karaoke   ·   Ctrl L  search"
+#~ msgstr "L  Вимк. / Текст / Караоке   ·   Ctrl L  пошук"
+
+msgid "Controlled by Karaoke background"
+msgstr "Керується фоном караоке"
+
+msgid "More karaoke actions"
+msgstr "Інші дії караоке"
+
+msgid "Paused while Karaoke is open"
+msgstr "Призупинено, поки відкрито караоке"
+
+msgid "Preview · click a line to jump"
+msgstr "Перегляд · натисніть рядок для переходу"

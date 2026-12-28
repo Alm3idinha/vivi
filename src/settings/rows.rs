@@ -1047,6 +1047,29 @@ fn all_rows_with_search(c: &Config, devices: &[String]) -> Vec<(SettingRow, bool
             (0.0, 120.0, 5.0),
             &sleep_label_refs,
         )
+        .header(i18n::tr_mark("Karaoke"))
+        .choice_labeled(
+            "karaoke.style",
+            i18n::tr_mark("Karaoke text style"),
+            i18n::tr_mark("Stage centres the current line and scrolls smoothly; Classic shows two lines with word or line fill; Neon pulses with the music."),
+            config::normalize_karaoke_style(&c.karaoke.style),
+            &config::KARAOKE_STYLES,
+            &config::KARAOKE_STYLES.map(i18n::tr),
+        )
+        .choice_labeled(
+            "karaoke.background",
+            i18n::tr_mark("Karaoke background"),
+            i18n::tr_mark("Behind the lyrics: None, blurred breathing Cover art, or any music visualizer mode dimmed under the text."),
+            config::normalize_karaoke_background(&c.karaoke.background),
+            &config::KARAOKE_BACKGROUNDS,
+            &config::KARAOKE_BACKGROUNDS.map(i18n::tr),
+        )
+        .toggle(
+            "karaoke.keep_pitch",
+            i18n::tr_mark("Keep pitch shift across tracks"),
+            i18n::tr_mark("Keep the current semitone pitch shift when opening the next track instead of resetting to 0 st."),
+            c.karaoke.keep_pitch,
+        )
         .section(
             i18n::tr_mark("Per-show presets"),
             i18n::tr_mark("Subtitle and audio adjustments saved for a show from the side panel → Subtitles."),
