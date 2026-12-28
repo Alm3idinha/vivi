@@ -255,7 +255,7 @@ impl Player {
     /// as soon as a file opens* is off ([`AUTOPLAY`]), then it opens paused.
     pub fn open(&self, path: &str) {
         self.save_position();
-        let (mpv, path) = (self.mpv.clone(), path.to_string());
+        let (mpv, path) = (self.mpv.clone(), mpv_filename(path));
         crate::render::when_ready(move || {
             if let Err(e) = mpv.command("loadfile", &[&quote(&path)]) {
                 eprintln!("vivi: open {path}: {e:?}");
@@ -412,7 +412,7 @@ impl Player {
 
     /// Append to the queue (mpv playlist); starts playing if idle.
     pub fn enqueue(&self, path: &str) {
-        let (mpv, path) = (self.mpv.clone(), path.to_string());
+        let (mpv, path) = (self.mpv.clone(), mpv_filename(path));
         crate::render::when_ready(move || {
             if let Err(e) = mpv.command("loadfile", &[&quote(&path), "append-play"]) {
                 eprintln!("vivi: enqueue {path}: {e:?}");
@@ -472,6 +472,38 @@ impl Player {
 }
 
 /// Quote one argument for mpv's command parser (C-style escapes in double quotes).
+/// The file name to hand mpv for `path`.
+///
+/// mpv treats only `scheme://` as a URL, so it takes `magnet:?xt=…` for a relative file
+/// name and makes it absolute against the working directory
+/// (`/home/user/magnet:?xt=…`) before a plugin's `on_load` hook sees it. Passing it as
+/// `magnet:///magnet:?xt=…` keeps it a URL; the magnet URI itself stays intact after the
+/// last `/`. A magnet that mpv already turned into a path (reopened from the queue or
+/// Recent) is unwrapped the same way. Anything else is returned unchanged.
+pub fn mpv_filename(path: &str) -> String {
+    match magnet_uri(path) {
+        Some(m) => format!("magnet:///{m}"),
+        None => path.to_string(),
+    }
+}
+
+/// The `magnet:` URI in `path`: `path` itself, or the tail of a path mpv prefixed with a
+/// directory (`/home/user/magnet:?xt=…`, `C:\\dir\\magnet:?…`). `None` otherwise.
+pub fn magnet_uri(path: &str) -> Option<&str> {
+    let p = path.trim();
+    let lower = p.to_ascii_lowercase();
+    if lower.starts_with("magnet:?") {
+        return Some(p);
+    }
+    let i = lower.rfind("magnet:?")?;
+    let before = &p[..i];
+    // Only a directory prefix, and not a URL that merely contains the text.
+    (before.ends_with('/') || before.ends_with('\\'))
+        .then_some(())
+        .filter(|_| !before.contains("://") || before.to_ascii_lowercase().starts_with("file://"))
+        .map(|_| &p[i..])
+}
+
 fn quote(path: &str) -> String {
     format!(
         "\"{}\"",
@@ -559,5 +591,49 @@ mod tests {
     #[test]
     fn quoting() {
         assert_eq!(super::quote(r#"/a b/"x"\y"#), r#""/a b/\"x\"\\y""#);
+    }
+
+    #[test]
+    fn magnet_links_stay_urls_for_mpv() {
+        let m = "magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Big+Buck+Bunny";
+        let f = super::mpv_filename(m);
+        assert_eq!(f, format!("magnet:///{m}"));
+        assert!(
+            f.contains("://"),
+            "mpv only skips path normalization for scheme://"
+        );
+        assert!(f.ends_with(m), "the magnet URI is preserved verbatim");
+        // Case-insensitive scheme.
+        assert_eq!(
+            super::mpv_filename("MAGNET:?xt=urn:btih:abc"),
+            "magnet:///MAGNET:?xt=urn:btih:abc"
+        );
+        // Already absolutized by mpv (queue / Recent): unwrapped, then kept as a URL.
+        assert_eq!(
+            super::mpv_filename("/home/user/magnet:?xt=urn:btih:abc"),
+            "magnet:///magnet:?xt=urn:btih:abc"
+        );
+        assert_eq!(
+            super::mpv_filename(r"C:\Users\u\magnet:?xt=urn:btih:abc"),
+            "magnet:///magnet:?xt=urn:btih:abc"
+        );
+        // Idempotent.
+        assert_eq!(super::mpv_filename(&f), f);
+    }
+
+    #[test]
+    fn other_paths_are_passed_unchanged() {
+        for p in [
+            "/home/user/video.mkv",
+            "relative/file.mp4",
+            "https://example.com/v?magnet:?x",
+            "magnet",
+            "magnet:",
+            "/home/user/magnet.txt",
+            "",
+        ] {
+            assert_eq!(super::mpv_filename(p), p);
+            assert_eq!(super::magnet_uri(p), None, "{p}");
+        }
     }
 }

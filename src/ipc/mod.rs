@@ -746,6 +746,8 @@ mod tests {
             home: Default::default(),
             name_l10n: Default::default(),
             label_l10n: Default::default(),
+            schemes: Vec::new(),
+            extensions: Vec::new(),
         };
         let v = plugin_commands(&[
             (

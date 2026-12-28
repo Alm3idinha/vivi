@@ -136,6 +136,17 @@ pub struct Contribution {
     pub span: u8,
     #[serde(default)]
     pub template: String,
+    /// `downloads.url`: URI schemes this entry handles, lower-case, without `:`
+    /// (`schemes = ["magnet"]`, or `schemes = "magnet"`). A pasted input whose scheme
+    /// is listed goes to this plugin instead of the catch-all (the first `downloads.url`
+    /// entry without `schemes` / `extensions`). Empty = catch-all.
+    #[serde(default, deserialize_with = "one_or_many")]
+    pub schemes: Vec<String>,
+    /// `downloads.url`: file extensions this entry handles, lower-case, without the dot
+    /// (`extensions = ["torrent"]`): a local path, or a `file://` URL, ending in one of
+    /// them goes to this plugin. Empty = none.
+    #[serde(default, deserialize_with = "one_or_many")]
+    pub extensions: Vec<String>,
 }
 
 /// How a plugin's Home widget may be laid out (from its `home.widget` entry).

@@ -775,6 +775,20 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: crate::app::state::AppSt
         } else {
             vec![arg.to_string()]
         };
+        // The "paste a link" field: send the input to the plugin that handles its
+        // scheme / extension (`schemes`, `extensions`), else to the catch-all.
+        if !arg.is_empty() {
+            let urls = crate::plugins::contributions(crate::plugins::contrib::DOWNLOADS_URL);
+            if urls
+                .iter()
+                .any(|e| e.id == plugin.as_str() && e.command == cmd.as_str())
+            {
+                if let Some(t) = route_url(&urls, &arg) {
+                    crate::plugins::run(&t.id, &t.command, &args);
+                    return;
+                }
+            }
+        }
         crate::plugins::run(&plugin, &cmd, &args);
     });
     refresh();
@@ -995,9 +1009,10 @@ pub fn refresh() {
             })
             .collect();
     g.set_actions(ModelRc::new(VecModel::from(acts)));
-    let url = crate::plugins::contributions(crate::plugins::contrib::DOWNLOADS_URL)
-        .into_iter()
-        .next();
+    let urls = crate::plugins::contributions(crate::plugins::contrib::DOWNLOADS_URL);
+    // The field shows while any plugin offers it; its placeholder comes from the
+    // catch-all plugin when there is one (the pasted input is routed in `on_run`).
+    let url = url_bar_owner(&urls);
     g.set_url_plugin(url.as_ref().map_or("".into(), |e| e.id.as_str().into()));
     g.set_url_command(
         url.as_ref()
@@ -1020,6 +1035,66 @@ pub fn refresh() {
             crate::plugins::toast(&a, &crate::notify::toast_text(t.as_ref(), &b));
         }
     }
+}
+
+/// The URI scheme of `input` (`magnet:?…` → `magnet`, `HTTPS://…` → `https`), lower-case.
+/// `None` for plain paths, and for Windows drive paths (`C:\…`, `C:/…`).
+fn uri_scheme(input: &str) -> Option<String> {
+    let (scheme, rest) = input.trim().split_once(':')?;
+    let mut chars = scheme.chars();
+    if !chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+        || !chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'))
+    {
+        return None;
+    }
+    if scheme.len() == 1 && (rest.starts_with('\\') || rest.starts_with('/')) {
+        return None;
+    }
+    Some(scheme.to_ascii_lowercase())
+}
+
+/// Lower-case file extension of `input` (a path or URL, query and fragment ignored).
+fn input_extension(input: &str) -> Option<String> {
+    let s = input.trim().trim_matches(['"', '\'']);
+    let s = s.split(['?', '#']).next().unwrap_or(s);
+    let name = s.rsplit(['/', '\\']).next().unwrap_or(s);
+    let (stem, ext) = name.rsplit_once('.')?;
+    (!stem.is_empty() && !ext.is_empty()).then(|| ext.to_ascii_lowercase())
+}
+
+/// Whether a `downloads.url` entry takes only the schemes / extensions it lists.
+fn is_specific(e: &crate::plugins::Contributed) -> bool {
+    !e.schemes.is_empty() || !e.extensions.is_empty()
+}
+
+/// The `downloads.url` entry whose placeholder the "paste a link" field shows: the first
+/// catch-all (no `schemes` / `extensions`), else the first entry.
+fn url_bar_owner(urls: &[crate::plugins::Contributed]) -> Option<&crate::plugins::Contributed> {
+    urls.iter()
+        .find(|e| !is_specific(e))
+        .or_else(|| urls.first())
+}
+
+/// Which `downloads.url` plugin gets `input` pasted into the Downloads panel:
+/// the first entry listing its URI scheme (`schemes = ["magnet"]`) or its file
+/// extension (`extensions = ["torrent"]`), else the first catch-all, else the first entry.
+fn route_url<'a>(
+    urls: &'a [crate::plugins::Contributed],
+    input: &str,
+) -> Option<&'a crate::plugins::Contributed> {
+    let scheme = uri_scheme(input);
+    let ext = input_extension(input);
+    let specific = urls.iter().filter(|e| is_specific(e)).find(|e| {
+        scheme
+            .as_deref()
+            .is_some_and(|s| e.schemes.iter().any(|x| x.trim_end_matches(':') == s))
+            || ext
+                .as_deref()
+                .is_some_and(|x| e.extensions.iter().any(|y| y.trim_start_matches('.') == x))
+    });
+    specific
+        .or_else(|| urls.iter().find(|e| !is_specific(e)))
+        .or_else(|| urls.first())
 }
 
 /// The notification heading of a finished job: its `done_title`, else "Download finished".
@@ -1459,5 +1534,153 @@ mod tests {
             ..Job::default()
         };
         assert_eq!(detail(&j), "Discarded");
+    }
+
+    fn url_entry(
+        id: &str,
+        cmd: &str,
+        schemes: &[&str],
+        extensions: &[&str],
+    ) -> crate::plugins::Contributed {
+        crate::plugins::Contributed {
+            id: id.into(),
+            name: id.into(),
+            icon: String::new(),
+            label: id.into(),
+            command: cmd.into(),
+            origin: crate::plugins::Origin::Package,
+            when: Default::default(),
+            home: Default::default(),
+            name_l10n: Default::default(),
+            label_l10n: Default::default(),
+            schemes: schemes.iter().map(|s| s.to_string()).collect(),
+            extensions: extensions.iter().map(|s| s.to_string()).collect(),
+        }
+    }
+
+    fn routed<'a>(urls: &'a [crate::plugins::Contributed], input: &str) -> &'a str {
+        route_url(urls, input).map(|e| e.id.as_str()).unwrap_or("")
+    }
+
+    const MAGNET: &str =
+        "magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Big+Buck+Bunny";
+
+    #[test]
+    fn scheme_match_wins_over_catch_all() {
+        let offline = url_entry("offline-downloads", "enqueue", &[], &[]);
+        let torrent = url_entry("torrent-streaming", "open", &["magnet"], &["torrent"]);
+        // Either order: the scheme-specific entry wins for its scheme.
+        for urls in [
+            vec![offline.clone(), torrent.clone()],
+            vec![torrent.clone(), offline.clone()],
+        ] {
+            assert_eq!(routed(&urls, MAGNET), "torrent-streaming");
+            assert_eq!(
+                routed(&urls, "https://example.com/watch?v=1"),
+                "offline-downloads"
+            );
+            assert_eq!(routed(&urls, "/home/user/movie.mkv"), "offline-downloads");
+            // The field shows the catch-all's placeholder.
+            assert_eq!(url_bar_owner(&urls).unwrap().id, "offline-downloads");
+        }
+    }
+
+    #[test]
+    fn scheme_match_is_case_insensitive_and_trims() {
+        let urls = vec![
+            url_entry("offline-downloads", "enqueue", &[], &[]),
+            url_entry("torrent-streaming", "open", &["magnet"], &[]),
+        ];
+        assert_eq!(
+            routed(&urls, "MAGNET:?xt=urn:btih:abc"),
+            "torrent-streaming"
+        );
+        assert_eq!(
+            routed(&urls, "  Magnet:?xt=urn:btih:abc "),
+            "torrent-streaming"
+        );
+        assert_eq!(uri_scheme("MAGNET:?x").as_deref(), Some("magnet"));
+        assert_eq!(uri_scheme("HTTPS://x").as_deref(), Some("https"));
+        assert_eq!(uri_scheme("/tmp/a:b.mkv"), None);
+        // Windows drive paths are not a scheme.
+        assert_eq!(uri_scheme(r"C:\Users\u\a.torrent"), None);
+        assert_eq!(uri_scheme("C:/Users/u/a.torrent"), None);
+    }
+
+    #[test]
+    fn torrent_files_route_by_extension() {
+        let urls = vec![
+            url_entry("offline-downloads", "enqueue", &[], &[]),
+            url_entry("torrent-streaming", "open", &["magnet"], &["torrent"]),
+        ];
+        assert_eq!(
+            routed(&urls, "/home/user/Downloads/big.torrent"),
+            "torrent-streaming"
+        );
+        assert_eq!(
+            routed(&urls, r"C:\Users\u\Big.TORRENT"),
+            "torrent-streaming"
+        );
+        assert_eq!(
+            routed(&urls, "file:///home/user/big.torrent"),
+            "torrent-streaming"
+        );
+        assert_eq!(
+            routed(&urls, "\"/home/user/big.torrent\""),
+            "torrent-streaming"
+        );
+        assert_eq!(
+            routed(&urls, "/home/user/big.torrent.txt"),
+            "offline-downloads"
+        );
+    }
+
+    #[test]
+    fn falls_back_to_catch_all_and_keeps_old_plugins_working() {
+        // Only the catch-all (today's offline-downloads): everything goes there.
+        let only_offline = vec![url_entry("offline-downloads", "enqueue", &[], &[])];
+        for input in [MAGNET, "https://example.com", "/x/y.torrent"] {
+            assert_eq!(routed(&only_offline, input), "offline-downloads");
+        }
+        // Two catch-alls: the first one, as before.
+        let two = vec![
+            url_entry("offline-downloads", "enqueue", &[], &[]),
+            url_entry("other", "add", &[], &[]),
+        ];
+        assert_eq!(routed(&two, "https://example.com"), "offline-downloads");
+        assert!(route_url(&[], MAGNET).is_none());
+    }
+
+    #[test]
+    fn single_scheme_specific_contributor_still_gets_the_field() {
+        // Only torrent-streaming installed: the field is shown (owner is Some) and
+        // inputs it does not claim still go to it rather than nowhere.
+        let urls = vec![url_entry(
+            "torrent-streaming",
+            "open",
+            &["magnet"],
+            &["torrent"],
+        )];
+        assert_eq!(url_bar_owner(&urls).unwrap().id, "torrent-streaming");
+        assert_eq!(routed(&urls, MAGNET), "torrent-streaming");
+        assert_eq!(routed(&urls, "/x/y.torrent"), "torrent-streaming");
+        assert_eq!(routed(&urls, "https://example.com"), "torrent-streaming");
+        assert!(url_bar_owner(&[]).is_none());
+    }
+
+    #[test]
+    fn manifest_schemes_and_extensions_parse() {
+        #[derive(serde::Deserialize)]
+        struct M {
+            contributes: Vec<crate::plugins::contrib::Contribution>,
+        }
+        let m: M = toml::from_str(
+            "[[contributes]]\npoint = \"downloads.url\"\ncommand = \"open\"\nschemes = \"Magnet\"\nextensions = [\"torrent\", \".TORRENT\"]\n\
+             [[contributes]]\npoint = \"downloads.url\"\ncommand = \"enqueue\"\n",
+        )
+        .unwrap();
+        assert_eq!(m.contributes[0].schemes, ["magnet"]);
+        assert_eq!(m.contributes[0].extensions, ["torrent", ".torrent"]);
+        assert!(m.contributes[1].schemes.is_empty() && m.contributes[1].extensions.is_empty());
     }
 }
