@@ -122,7 +122,9 @@ fn drain() {
                         if !vid.is_empty() && vid != "no" {
                             let mpv = d.player.mpv.clone();
                             crate::render::when_ready(move || {
-                                if mpv.get_property::<String>("vo-configured").as_deref() != Ok("yes") {
+                                if mpv.get_property::<String>("vo-configured").as_deref()
+                                    != Ok("yes")
+                                {
                                     let _ = mpv.set_property("vid", "no");
                                     let _ = mpv.set_property("vid", vid.as_str());
                                 }
