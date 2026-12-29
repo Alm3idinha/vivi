@@ -111,6 +111,7 @@ fn drain() {
                     activity = true;
                     d.fit = true;
                     a.global::<crate::Playback>().set_has_media(true);
+                    a.global::<crate::Playback>().set_opening(false);
                     {
                         // Local files only: streams and web videos have no library row.
                         let w = d.plays.end();
@@ -200,6 +201,11 @@ fn drain() {
                 }
                 PlayerEvent::Buffering(b) => d.load.cache(b),
                 PlayerEvent::EndFile(err) => {
+                    // A file that failed before it loaded (bad path on the command
+                    // line) leaves the player view and goes back to Home (#150).
+                    if !a.global::<crate::Playback>().get_has_media() {
+                        a.global::<crate::Playback>().set_opening(false);
+                    }
                     let w = d.plays.end();
                     record(&mut d.plays, w);
                     hide = true;

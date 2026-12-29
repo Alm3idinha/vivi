@@ -11,6 +11,8 @@ import { StatusChip } from "status-chip.slint";
 export component TopBar inherits Rectangle {
     in property <float> reveal;
     in property <bool> fullscreen;
+    // The window's own close button: only when no native title bar shows one (#152).
+    in property <bool> show-close: true;
     callback close-window();
     callback activity();
     callback hovered(bool);
@@ -59,7 +61,7 @@ if root.reveal > 0: Rectangle {
         IconButton { tab-focus: false; bar: true; duo: "settings"; tip: @tr("Settings (Ctrl+,)"); active: Overlays.settings-open; clicked => { Overlays.settings-open = !Overlays.settings-open; Settings.refresh(Settings.category, "", false); } }
         IconButton { tab-focus: false; bar: true; duo: "fullscreen"; tip: root.fullscreen ? @tr("Exit fullscreen (F)") : @tr("Fullscreen (F)"); active: root.fullscreen; clicked => { Playback.toggle-fullscreen(); } }
         // Same as the window's close button (General → Window → Close button: tray or quit).
-        IconButton { tab-focus: false; bar: true; duo: "close-window"; tip: @tr("Close"); clicked => { root.close-window(); } }
+        if root.show-close: IconButton { tab-focus: false; bar: true; duo: "close-window"; tip: @tr("Close"); clicked => { root.close-window(); } }
     }
     }
 }

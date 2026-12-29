@@ -59,7 +59,7 @@ export component AppWindow inherits Window {
     min-width: root.mini ? 280px : 480px;
     min-height: root.mini ? 160px : 320px;
     // Transparent only while playing (mpv underlay shows through); opaque otherwise.
-    background: Playback.has-media ? transparent : Theme.bg-b1;
+    background: Playback.has-media || Playback.opening ? transparent : Theme.bg-b1;
     default-font-family: "Inter";
     default-font-size: Metrics.font-base;
 
@@ -350,7 +350,7 @@ export component AppWindow inherits Window {
     }
 
     // ---------- Library (home screen when idle; overlay via the Home button) ----------
-    if !Playback.has-media || Overlays.library-open: LibraryView {
+    if (!Playback.has-media && !Playback.opening) || Overlays.library-open: LibraryView {
         property <bool> docked: Playback.has-media && !Library.full;
         // The docked library hides with the other controls during playback.
         visible: !self.docked || root.show-ui;
@@ -402,6 +402,8 @@ export component AppWindow inherits Window {
         width: 100%; height: 40px;
         reveal: root.top-v;
         fullscreen: root.fullscreen;
+        // Native title bar present unless the window is frameless or fullscreen (#152).
+        show-close: root.no-frame || root.fullscreen;
         close-window => { root.close-window(); }
         activity => { root.activity(); }
         hovered(h) => { root.top-hover = h; }

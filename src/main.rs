@@ -145,6 +145,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     // Opening goes through render::when_ready, so these load once the render context exists.
     let mut it = cli.iter();
     if let Some(first) = it.next() {
+        // Start in the player view, not on Home, while the file loads (#150).
+        app.global::<Playback>().set_opening(true);
         p.open(first);
     }
     for f in it {

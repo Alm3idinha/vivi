@@ -230,6 +230,11 @@ pub fn setup(app: &AppWindow, player: &Rc<Player>, cfg: crate::app::state::AppSt
     });
     let w = app.as_weak();
     app.window().on_close_requested(move || {
+        // Remember the placement while the window is still shown: after it hides,
+        // the position read back is not reliable on every platform (#151).
+        if let Some(a) = w.upgrade() {
+            crate::winstate::remember(&a);
+        }
         let minimize = cfg.config().general.close_button != "Quit";
         if minimize && active() {
             if let Some(a) = w.upgrade() {
@@ -353,6 +358,11 @@ pub fn drain() {
             }
             Cmd::Open(files) => {
                 show(&a);
+                // Files from another launch: player view while they load (#150).
+                let pb = a.global::<crate::Playback>();
+                if !files.is_empty() && !pb.get_has_media() {
+                    pb.set_opening(true);
+                }
                 let mut it = files.iter();
                 if let Some(f) = it.next() {
                     p.open(f);
@@ -368,6 +378,7 @@ pub fn drain() {
 
 /// Hide the window; playback goes on (video picture off while hidden).
 pub fn hide(a: &AppWindow) {
+    crate::winstate::remember(a);
     VISIBLE.with(|v| v.set(false));
     UI.with(|u| {
         if let Some(u) = u.borrow_mut().as_mut() {
