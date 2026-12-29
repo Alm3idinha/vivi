@@ -13,6 +13,7 @@ import { EmptyState } from "core/empty-state.slint";
 import { FlatButton, IconButton, PrimaryButton, SecondaryButton, ButtonSize } from "core/buttons.slint";
 import { ExtTab, ExtWidget } from "state/extensions.slint";
 import { Downloads } from "state/downloads.slint";
+import { Overlays } from "state/overlays.slint";
 import { DownloadsView } from "downloads.slint";
 import { Streams } from "state/streams.slint";
 import { StreamsHub, ServicePage, StreamsRow } from "streams.slint";
@@ -688,6 +689,7 @@ export component LibraryView inherits Rectangle {
     changed home-is-narrow => { root.home-narrow(self.home-is-narrow); }
     init => { root.home-narrow(self.home-is-narrow); }
     callback open-extensions();
+    callback open-settings();
     callback navigate(string);
     callback history(bool); // false = back, true = forward
     callback search(string);
@@ -764,11 +766,18 @@ export component LibraryView inherits Rectangle {
                 for s in root.sources: SourceButton { label: s.name; icon: Icons.plugin-duo(s.icon); clicked => { root.open-source(s.id); } }
             }
             VerticalLayout {
-                height: self.preferred-height; y: parent.height - self.height; padding-left: 9px; padding-right: 9px; padding-bottom: 10px;
+                height: self.preferred-height; y: parent.height - self.height; padding-left: 9px; padding-right: 9px; padding-bottom: 10px; spacing: 14px;
                 RailButton {
                     label: @tr("Extensions (Ctrl+E)"); icon: "plugins";
                     active-icon: @image-url("../assets/icons/layers/plugins-active-b.svg"); active-accent: @image-url("../assets/icons/layers/plugins-active-a.svg"); active-dim: @image-url("../assets/icons/layers/plugins-active-d.svg");
                     clicked => { root.open-extensions(); }
+                }
+                // Settings moved here from the top bar (#154).
+                RailButton {
+                    label: @tr("Settings (Ctrl+,)"); icon: "settings";
+                    active-icon: @image-url("../assets/icons/layers/settings-active-b.svg"); active-accent: @image-url("../assets/icons/layers/settings-active-a.svg"); active-dim: @image-url("../assets/icons/layers/settings-active-d.svg");
+                    active: Overlays.settings-open;
+                    clicked => { root.open-settings(); }
                 }
             }
         }

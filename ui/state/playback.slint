@@ -10,6 +10,9 @@ export global Playback {
     in-out property <float> volume: 100;
     in-out property <bool> muted: false;
     in-out property <bool> has-media: false;
+    // A file from the command line (or another launch, Windows single instance) is
+    // about to open: show the player view instead of Home until it loads (#150).
+    in-out property <bool> opening: false;
     // No OpenGL (Slint software renderer): mpv renders frames into memory (src/render/sw.rs)
     // and they are shown as this image under the UI.
     in-out property <bool> sw-video: false;

@@ -145,6 +145,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     // Opening goes through render::when_ready, so these load once the render context exists.
     let mut it = cli.iter();
     if let Some(first) = it.next() {
+        // Start in the player view, not on Home, while the file loads (#150).
+        app.global::<Playback>().set_opening(true);
         p.open(first);
     }
     for f in it {
@@ -173,7 +175,13 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         destroy_player(app, player, mpv_events);
         return Err(e.into());
     }
-    winstate::shown(&app, &cfg.config());
+    {
+        // `with_winit_window` only works once the event loop runs, so the remembered
+        // position is checked on its first turn (#151). The native window is created
+        // later in that first turn, so keep trying until it exists.
+        let (weak, cfg) = (app.as_weak(), cfg.clone());
+        shown_when_ready(weak, cfg, 0);
+    }
     let looped = slint::run_event_loop_until_quit();
     // The OpenGL window could not be created (no usable driver): restart in software mode
     // once the player and remote-control socket are shut down below.
@@ -276,4 +284,22 @@ pub(crate) fn playlist_items() -> slint::ModelRc<Item> {
             .into_iter()
             .map(|(n, p)| (p.to_string_lossy().into_owned(), n, false)),
     )
+}
+
+/// Calls [`winstate::shown`] once the native window exists. Timers scheduled before
+/// the event loop runs fire before the window is created, when `with_winit_window`
+/// still returns nothing, so this retries for about a second (#151).
+fn shown_when_ready(weak: slint::Weak<AppWindow>, cfg: app::state::AppState, tries: u32) {
+    slint::Timer::single_shot(std::time::Duration::from_millis(16), move || {
+        let Some(a) = weak.upgrade() else { return };
+        let ready = {
+            use slint::winit_030::WinitWindowAccessor;
+            a.window().with_winit_window(|_| ()).is_some()
+        };
+        if ready || tries >= 60 {
+            winstate::shown(&a, &cfg.config());
+        } else {
+            shown_when_ready(a.as_weak(), cfg, tries + 1);
+        }
+    });
 }

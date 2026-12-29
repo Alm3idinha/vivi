@@ -453,6 +453,8 @@ pub fn apply_toolbar(a: &AppWindow, c: &Config) {
         .set_bar_cum(ModelRc::new(VecModel::from(cum)));
     a.global::<crate::Customize>().set_bar_slots(used);
     a.global::<crate::Customize>()
+        .set_bar_has_fullscreen(t.iter().any(|id| id == "fullscreen"));
+    a.global::<crate::Customize>()
         .set_bar_style(bar_style(&c.interface.bar_style));
     a.global::<crate::Customize>()
         .set_bar_styles(strings(config::BAR_STYLES));

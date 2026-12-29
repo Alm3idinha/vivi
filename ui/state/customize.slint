@@ -9,6 +9,8 @@ export global Customize {
     in-out property <[ToolMeta]> bar-meta;
     in-out property <[ToolMeta]> available-meta;
     in-out property <int> bar-slots;
+    // The layout has its own Fullscreen button; otherwise the bar adds one at its end (#154).
+    in-out property <bool> bar-has-fullscreen: true;
     in-out property <BarStyle> bar-style: BarStyle.compact;
     in-out property <[string]> bar-styles;
     in-out property <VolumeStyle> vol-style: VolumeStyle.bar;

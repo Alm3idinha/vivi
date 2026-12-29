@@ -1,16 +1,17 @@
-// Top bar: title, status chips and window buttons. Reveal / auto-hide is driven by the shell.
+// Top bar: title, status chips and window buttons. Settings lives in the library rail
+// and Fullscreen in the player control bar (#154). Reveal / auto-hide is driven by the shell.
 import { Theme, Metrics } from "../core/theme.slint";
 import { IconButton } from "../core/buttons.slint";
 import { Playback } from "../state/playback.slint";
 import { Overlays } from "../state/overlays.slint";
-import { Settings } from "../state/settings.slint";
 import { Status } from "../state/status.slint";
 import { AutoHide } from "../state/autohide.slint";
 import { StatusChip } from "status-chip.slint";
 
 export component TopBar inherits Rectangle {
     in property <float> reveal;
-    in property <bool> fullscreen;
+    // The window's own close button: only when no native title bar shows one (#152).
+    in property <bool> show-close: true;
     callback close-window();
     callback activity();
     callback hovered(bool);
@@ -57,10 +58,8 @@ if root.reveal > 0: Rectangle {
         // Status indicators (sleep timer, loudness, A-B loop, speed, remote, plugins).
         for it in Status.items: StatusChip { y: (parent.height - self.height) / 2; it: it; clicked => { Status.clicked(it.id); } }
         if Playback.has-media: IconButton { tab-focus: false; bar: true; duo: "pip"; tip: @tr("Miniplayer (P)"); clicked => { Playback.toggle-mini(); } }
-        IconButton { tab-focus: false; bar: true; duo: "settings"; tip: @tr("Settings (Ctrl+,)"); active: Overlays.settings-open; clicked => { Overlays.settings-open = !Overlays.settings-open; Settings.refresh(Settings.category, "", false); } }
-        IconButton { tab-focus: false; bar: true; duo: "fullscreen"; tip: root.fullscreen ? @tr("Exit fullscreen (F)") : @tr("Fullscreen (F)"); active: root.fullscreen; clicked => { Playback.toggle-fullscreen(); } }
         // Same as the window's close button (General → Window → Close button: tray or quit).
-        IconButton { tab-focus: false; bar: true; duo: "close-window"; tip: @tr("Close"); clicked => { root.close-window(); } }
+        if root.show-close: IconButton { tab-focus: false; bar: true; duo: "close-window"; tip: @tr("Close"); clicked => { root.close-window(); } }
     }
     }
 }

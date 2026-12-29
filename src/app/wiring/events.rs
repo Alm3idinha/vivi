@@ -111,6 +111,7 @@ fn drain() {
                     activity = true;
                     d.fit = true;
                     a.global::<crate::Playback>().set_has_media(true);
+                    a.global::<crate::Playback>().set_opening(false);
                     // Safety net: if an mpv script called `loadfile` directly (e.g. via an
                     // mpv keybinding) before the lazy GL render context existed, `vo=libmpv`
                     // failed with "No render context set". Create the context and re-attach
@@ -223,6 +224,11 @@ fn drain() {
                 }
                 PlayerEvent::Buffering(b) => d.load.cache(b),
                 PlayerEvent::EndFile(err) => {
+                    // A file that failed before it loaded (bad path on the command
+                    // line) leaves the player view and goes back to Home (#150).
+                    if !a.global::<crate::Playback>().get_has_media() {
+                        a.global::<crate::Playback>().set_opening(false);
+                    }
                     let w = d.plays.end();
                     record(&mut d.plays, w);
                     hide = true;
