@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Changed
-- **Header buttons moved** (#154): **Settings** left the top bar and now sits at the bottom of the library icon rail, above **Extensions**; **Fullscreen** left the top bar and stays in the player control bar (a custom bar layout without it gets a Fullscreen button at the bar's end). `F` / `F11` and `Ctrl+,` are unchanged.
+- **Header buttons moved** (#154): **Settings** left the top bar and now sits at the very bottom of the library icon rail, below **Extensions**; **Fullscreen** left the top bar and stays in the player control bar (a custom bar layout without it gets a Fullscreen button at the bar's end). `F` / `F11` and `Ctrl+,` are unchanged.
 - **Karaoke header**: the lyrics timing offset stepper is now in the full-screen karaoke header, and the pitch stepper moved to the `⋯` menu.
 
 ## [0.17.0] - 2026-12-28

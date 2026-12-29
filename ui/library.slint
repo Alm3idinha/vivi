@@ -767,17 +767,17 @@ export component LibraryView inherits Rectangle {
             }
             VerticalLayout {
                 height: self.preferred-height; y: parent.height - self.height; padding-left: 9px; padding-right: 9px; padding-bottom: 10px; spacing: 14px;
+                RailButton {
+                    label: @tr("Extensions (Ctrl+E)"); icon: "plugins";
+                    active-icon: @image-url("../assets/icons/layers/plugins-active-b.svg"); active-accent: @image-url("../assets/icons/layers/plugins-active-a.svg"); active-dim: @image-url("../assets/icons/layers/plugins-active-d.svg");
+                    clicked => { root.open-extensions(); }
+                }
                 // Settings moved here from the top bar (#154).
                 RailButton {
                     label: @tr("Settings (Ctrl+,)"); icon: "settings";
                     active-icon: @image-url("../assets/icons/layers/settings-active-b.svg"); active-accent: @image-url("../assets/icons/layers/settings-active-a.svg"); active-dim: @image-url("../assets/icons/layers/settings-active-d.svg");
                     active: Overlays.settings-open;
                     clicked => { root.open-settings(); }
-                }
-                RailButton {
-                    label: @tr("Extensions (Ctrl+E)"); icon: "plugins";
-                    active-icon: @image-url("../assets/icons/layers/plugins-active-b.svg"); active-accent: @image-url("../assets/icons/layers/plugins-active-a.svg"); active-dim: @image-url("../assets/icons/layers/plugins-active-d.svg");
-                    clicked => { root.open-extensions(); }
                 }
             }
         }
