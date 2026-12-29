@@ -102,6 +102,11 @@ pub(crate) fn wire(
             }
             A::Mute => p.toggle_mute(),
             A::Stop => a.global::<crate::Playback>().invoke_stop(),
+            A::CloseMedia => {
+                if a.global::<crate::Playback>().get_has_media() {
+                    a.global::<crate::Playback>().invoke_stop();
+                }
+            }
             A::QueueStep => p.playlist_step(!shift),
             A::AbLoop => a.global::<crate::Panel>().invoke_run("ab-loop".into()),
             A::AbSetA | A::AbSetB | A::AbClear | A::AbNudge | A::FrameStep

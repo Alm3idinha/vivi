@@ -111,6 +111,24 @@ fn drain() {
                     activity = true;
                     d.fit = true;
                     a.global::<crate::Playback>().set_has_media(true);
+                    // Safety net: if an mpv script called `loadfile` directly (e.g. via an
+                    // mpv keybinding) before the lazy GL render context existed, `vo=libmpv`
+                    // failed with "No render context set". Create the context and re-attach
+                    // the video track once it is ready.
+                    let needs_vo = !crate::render::is_ready()
+                        || d.player.get("vo-configured").as_deref() == Some("no");
+                    if needs_vo && !viz::audio_only(&d.player) {
+                        let vid = d.player.get("vid").unwrap_or_else(|| "auto".into());
+                        if !vid.is_empty() && vid != "no" {
+                            let mpv = d.player.mpv.clone();
+                            crate::render::when_ready(move || {
+                                if mpv.get_property::<String>("vo-configured").as_deref() != Ok("yes") {
+                                    let _ = mpv.set_property("vid", "no");
+                                    let _ = mpv.set_property("vid", vid.as_str());
+                                }
+                            });
+                        }
+                    }
                     {
                         // Local files only: streams and web videos have no library row.
                         let w = d.plays.end();
@@ -175,6 +193,9 @@ fn drain() {
                 PlayerEvent::StartFile => {
                     hide = true;
                     activity = true;
+                    if !crate::render::is_ready() {
+                        crate::render::prepare();
+                    }
                     // The previous track's artist line goes with it; the new one comes
                     // with its tags (src/nowplaying.rs).
                     a.global::<crate::Playback>().set_media_sub("".into());
