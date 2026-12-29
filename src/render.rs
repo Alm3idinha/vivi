@@ -340,6 +340,28 @@ thread_local! {
         const { std::cell::RefCell::new(None) };
 }
 
+/// Whether the mpv OpenGL render context currently exists.
+pub fn is_ready() -> bool {
+    READY.load(Ordering::Acquire)
+}
+
+/// Ask the window to create the mpv render context on the next frame if it does not
+/// exist yet. Non-blocking; used before dispatching commands to mpv scripts that may
+/// call `loadfile` directly without going through [`crate::Player::open`].
+pub fn prepare() {
+    if READY.load(Ordering::Acquire) {
+        return;
+    }
+    WANTED.store(true, Ordering::Release);
+    let _ = slint::invoke_from_event_loop(|| {
+        WINDOW.with(|w| {
+            if let Some(a) = w.borrow().as_ref().and_then(|w| w.upgrade()) {
+                a.window().request_redraw();
+            }
+        });
+    });
+}
+
 /// Run `f` once the mpv render context exists: right away when it does, otherwise after
 /// the next frame creates it. If no frame comes (window hidden to the tray) the jobs run
 /// anyway after a short wait, so audio still plays.

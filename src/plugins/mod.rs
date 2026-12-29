@@ -1780,6 +1780,9 @@ pub fn run(id: &str, cmd: &str, args: &[String]) -> bool {
         Target::Script(name, loaded) => {
             with(|r| {
                 if loaded {
+                    // Ensure the OpenGL render context is created before a Lua script can
+                    // call mpv `loadfile` directly (bypassing `Player::open`).
+                    crate::render::prepare();
                     let mut v: Vec<&str> = vec![&name, cmd];
                     v.extend(args.iter().map(String::as_str));
                     r.player.cmd("script-message-to", &v);

@@ -65,9 +65,39 @@ pub(crate) fn wire(
 
     {
         let p = player.clone();
+        let weak = app.as_weak();
         app.global::<crate::Playback>().on_stop(move || {
             p.save_position();
             p.run("stop");
+            if let Some(a) = weak.upgrade() {
+                if a.get_mini() {
+                    a.global::<crate::Playback>().invoke_toggle_mini();
+                }
+                let pb = a.global::<crate::Playback>();
+                pb.set_has_media(false);
+                pb.set_playing(false);
+                pb.set_position(0.0);
+                pb.set_duration(0.0);
+                pb.set_media_title("".into());
+                pb.set_media_sub("".into());
+                pb.set_range_a(-1.0);
+                pb.set_range_b(-1.0);
+                let ov = a.global::<crate::Overlays>();
+                ov.set_library_open(false);
+                ov.set_panel_open(false);
+                ov.set_drawer_open(false);
+                ov.set_karaoke_open(false);
+                a.global::<crate::Library>().set_full(false);
+                let n = a.global::<crate::Notices>();
+                n.set_loading_show(false);
+                n.set_loading_buffering(false);
+                crate::app::wiring::autohide::reconsider();
+                crate::tray::sync();
+                crate::viz::wake();
+                crate::nowplaying::sync();
+                crate::desktop::poke();
+                a.window().request_redraw();
+            }
         });
         let p = player.clone();
         let weak = app.as_weak();

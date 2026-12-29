@@ -146,6 +146,7 @@ Debugging: `VIVI_LOG=1` (position/track log), `VIVI_MPV_DEBUG=1` (verbose mpv lo
 | P | Miniplayer on / off |
 | M | Mute |
 | S | Stop |
+| Ctrl+W | Close media |
 | N / Shift+N | Next / previous in queue |
 | Shift+L | A-B loop: set A / set B / clear |
 | Alt+A | A-B loop: set A here |

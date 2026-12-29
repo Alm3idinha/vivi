@@ -35,6 +35,7 @@ if root.reveal > 0: Rectangle {
         padding-left: 6px; padding-right: 6px; padding-top: 4px; padding-bottom: 4px; spacing: Theme.gap;
         IconButton { tab-focus: false; bar: true; duo: "open"; tip: @tr("Open file"); clicked => { Playback.open-file(); } }
         if Playback.has-media: IconButton { tab-focus: false; bar: true; duo: "home"; tip: @tr("Library"); active: Overlays.library-open; clicked => { Overlays.library-open = !Overlays.library-open; } }
+        if Playback.has-media: IconButton { tab-focus: false; bar: true; duo: "stop"; tip: @tr("Close media (Ctrl+W)"); clicked => { Playback.stop(); } }
         // The title in the bright text colour (it is the one name on screen), with
         // artist · album under it, dimmer, when the file has tags.
         VerticalLayout {
