@@ -282,7 +282,8 @@ component KPillSelect inherits Rectangle {
 
 // Full-screen karaoke: the current line large and centred in the accent colour (with a
 // word-by-word wipe for enhanced LRC), past lines dimmed above, upcoming lines below;
-// the list glides as lines change. Header: track, source, timing offset, search, save.
+// the list glides as lines change. Header: source, style, background, timing offset, search,
+// more actions (pitch, save .lrc, embed, reset pick) and close.
 /// What the lyrics plugin currently has for the track (typed, so views never
 /// compare display strings).
 export enum LyricsState { found, searching, missing, instrumental }
@@ -832,27 +833,28 @@ export component KaraokeView inherits Rectangle {
                     selected(v) => { root.set-karaoke("", v); }
                 }
             }
-            // Pitch shift stepper (-12..+12 st, tempo unchanged).
+            // Timing offset stepper (-30..+30 s, needs synced lyrics).
             VerticalLayout { alignment: center;
                 Rectangle {
-                    height: 34px; width: prow.preferred-width; border-radius: self.height / 2; background: Theme.stage-chip;
+                    height: 34px; width: orow.preferred-width; border-radius: self.height / 2; background: Theme.stage-chip;
                     border-width: 1px; border-color: Theme.stage-chip-line;
-                    prow := HorizontalLayout {
-                        Rectangle { width: 32px; border-radius: self.height / 2; background: pm.has-hover ? Theme.stage-chip-hover : transparent;
+                    opacity: root.can-offset ? 1 : 0.4;
+                    orow := HorizontalLayout {
+                        Rectangle { width: 32px; border-radius: self.height / 2; background: root.can-offset && om.has-hover ? Theme.stage-chip-hover : transparent;
                             Text { text: "−"; color: Theme.stage-fg; font-size: Metrics.font-h3; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
-                            pm := TouchArea { accessible-role: button; accessible-label: @tr("Pitch −1 semitone"); mouse-cursor: pointer; clicked => { root.step-pitch(-1); } } }
-                        Rectangle { width: 54px;
-                            Text { text: root.pitch-label; color: root.pitch-s == 0 ? Theme.stage-fg.with-alpha(0.69) : Theme.accent; font-family: "DM Mono"; font-size: Metrics.font-md; horizontal-alignment: center; vertical-alignment: center; }
-                            TouchArea { accessible-role: button; accessible-label: @tr("Pitch {} (double-click to reset)", root.pitch-label); accessible-action-default => { root.step-pitch(-root.pitch-s); } mouse-cursor: pointer; double-clicked => { root.step-pitch(-root.pitch-s); } } }
-                        Rectangle { width: 32px; border-radius: self.height / 2; background: pp.has-hover ? Theme.stage-chip-hover : transparent;
+                            om := TouchArea { enabled: root.can-offset; accessible-role: button; accessible-label: @tr("Lyrics offset −0.1 s"); mouse-cursor: pointer; clicked => { root.cmd("offset", "-0.1"); } } }
+                        Rectangle { width: 64px;
+                            Text { text: root.offset; color: root.offset-s == 0 ? Theme.stage-fg.with-alpha(0.69) : Theme.accent; font-family: "DM Mono"; font-size: Metrics.font-md; horizontal-alignment: center; vertical-alignment: center; }
+                            TouchArea { enabled: root.can-offset; accessible-role: button; accessible-label: @tr("Lyrics offset {} (double-click to reset)", root.offset); accessible-action-default => { root.cmd("offset", "reset"); } mouse-cursor: pointer; double-clicked => { root.cmd("offset", "reset"); } } }
+                        Rectangle { width: 32px; border-radius: self.height / 2; background: root.can-offset && op.has-hover ? Theme.stage-chip-hover : transparent;
                             Text { text: "+"; color: Theme.stage-fg; font-size: Metrics.font-h3; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
-                            pp := TouchArea { accessible-role: button; accessible-label: @tr("Pitch +1 semitone"); mouse-cursor: pointer; clicked => { root.step-pitch(1); } } }
+                            op := TouchArea { enabled: root.can-offset; accessible-role: button; accessible-label: @tr("Lyrics offset +0.1 s"); mouse-cursor: pointer; clicked => { root.cmd("offset", "0.1"); } } }
                     }
                 }
             }
             VerticalLayout { alignment: center;
                 KPill { text: @tr("Search"); has-icon: true; icon: @image-url("../../assets/icons/search.svg"); clicked => { root.cmd("search-open", ""); } } }
-            // Secondary actions popover (Offset, Save .lrc, Embed, Reset pick).
+            // Secondary actions popover (Pitch, Save .lrc, Embed, Reset pick).
             VerticalLayout { alignment: center;
                 more-btn := Rectangle {
                     width: 34px; height: 34px; border-radius: self.height / 2;
@@ -879,31 +881,30 @@ export component KaraokeView inherits Rectangle {
                             drop-shadow-blur: 15px; drop-shadow-offset-y: 8px; drop-shadow-color: Theme.shadow-soft;
                             VerticalLayout {
                                 padding: 6px; spacing: 2px; alignment: start;
-                                // Timing offset stepper row.
+                                // Pitch shift stepper row (-12..+12 st, tempo unchanged).
                                 Rectangle {
                                     height: 38px;
-                                    opacity: root.can-offset ? 1 : 0.4;
                                     HorizontalLayout {
                                         padding-left: 8px; padding-right: 4px; spacing: 8px;
                                         Text {
-                                            text: @tr("Offset"); color: Theme.fg-a2; font-size: Metrics.font-md; font-weight: 600;
+                                            text: @tr("Pitch"); color: Theme.fg-a2; font-size: Metrics.font-md; font-weight: 600;
                                             vertical-alignment: center; horizontal-stretch: 1;
                                         }
                                         VerticalLayout {
                                             alignment: center;
                                             Rectangle {
-                                                height: 28px; width: orow.preferred-width; border-radius: self.height / 2;
+                                                height: 28px; width: prow.preferred-width; border-radius: self.height / 2;
                                                 background: Theme.bg-a1;
-                                                orow := HorizontalLayout {
+                                                prow := HorizontalLayout {
                                                     Rectangle { width: 30px; border-radius: self.height / 2; background: m.has-hover ? Theme.popup-hover : transparent;
                                                         Text { text: "−"; color: Theme.fg-1; font-size: Metrics.font-lg; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
-                                                        m := TouchArea { enabled: root.can-offset; accessible-role: button; accessible-label: @tr("Lyrics offset −0.1 s"); mouse-cursor: pointer; clicked => { root.cmd("offset", "-0.1"); } } }
+                                                        m := TouchArea { accessible-role: button; accessible-label: @tr("Pitch −1 semitone"); mouse-cursor: pointer; clicked => { root.step-pitch(-1); } } }
                                                     Rectangle { width: 64px;
-                                                        Text { text: root.offset; color: root.offset-s == 0 ? Theme.fg-a2 : Theme.accent; font-family: "DM Mono"; font-size: Metrics.font-sm; horizontal-alignment: center; vertical-alignment: center; }
-                                                        TouchArea { enabled: root.can-offset; accessible-role: button; accessible-label: @tr("Lyrics offset {} (double-click to reset)", root.offset); accessible-action-default => { root.cmd("offset", "reset"); } mouse-cursor: pointer; double-clicked => { root.cmd("offset", "reset"); } } }
+                                                        Text { text: root.pitch-label; color: root.pitch-s == 0 ? Theme.fg-a2 : Theme.accent; font-family: "DM Mono"; font-size: Metrics.font-sm; horizontal-alignment: center; vertical-alignment: center; }
+                                                        TouchArea { accessible-role: button; accessible-label: @tr("Pitch {} (double-click to reset)", root.pitch-label); accessible-action-default => { root.step-pitch(-root.pitch-s); } mouse-cursor: pointer; double-clicked => { root.step-pitch(-root.pitch-s); } } }
                                                     Rectangle { width: 30px; border-radius: self.height / 2; background: p.has-hover ? Theme.popup-hover : transparent;
                                                         Text { text: "+"; color: Theme.fg-1; font-size: Metrics.font-lg; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
-                                                        p := TouchArea { enabled: root.can-offset; accessible-role: button; accessible-label: @tr("Lyrics offset +0.1 s"); mouse-cursor: pointer; clicked => { root.cmd("offset", "0.1"); } } }
+                                                        p := TouchArea { accessible-role: button; accessible-label: @tr("Pitch +1 semitone"); mouse-cursor: pointer; clicked => { root.step-pitch(1); } } }
                                                 }
                                             }
                                         }
