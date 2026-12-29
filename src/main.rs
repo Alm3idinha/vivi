@@ -175,7 +175,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         destroy_player(app, player, mpv_events);
         return Err(e.into());
     }
-    winstate::shown(&app, &cfg.config());
+    {
+        // `with_winit_window` only works once the event loop runs, so the remembered
+        // position is applied on its first turn (#151).
+        let (weak, cfg) = (app.as_weak(), cfg.clone());
+        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+            if let Some(a) = weak.upgrade() {
+                winstate::shown(&a, &cfg.config());
+            }
+        });
+    }
     let looped = slint::run_event_loop_until_quit();
     // The OpenGL window could not be created (no usable driver): restart in software mode
     // once the player and remote-control socket are shut down below.
