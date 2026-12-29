@@ -398,13 +398,21 @@ pub fn hide(a: &AppWindow) {
 pub fn show(a: &AppWindow) {
     VISIBLE.with(|v| v.set(true));
     let _ = a.show();
-    UI.with(|u| {
-        if let Some(u) = u.borrow_mut().as_mut() {
-            if let Some(vid) = u.vid.take() {
-                u.player.set("vid", &vid);
-            }
-        }
+    let restore = UI.with(|u| {
+        let mut u = u.borrow_mut();
+        let u = u.as_mut()?;
+        Some((u.player.mpv.clone(), u.vid.take()?))
     });
+    if let Some((mpv, vid)) = restore {
+        // `a.hide()` tears down the OpenGL surface and frees the mpv render context
+        // (`RenderingTeardown`). Restoring `vid` before `RenderingSetup` recreates it
+        // makes `vo=libmpv` fail ("No render context set"), leaving a black screen.
+        crate::render::when_ready(move || {
+            if let Err(e) = mpv.set_property("vid", vid.as_str()) {
+                eprintln!("vivi: set vid={vid}: {e:?}");
+            }
+        });
+    }
     update();
 }
 

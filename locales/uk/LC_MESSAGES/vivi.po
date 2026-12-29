@@ -917,6 +917,12 @@ msgstr "Синхронізація годинника"
 msgid "Close"
 msgstr "Закрити"
 
+msgid "Close media"
+msgstr "Закрити медіа"
+
+msgid "Close media (Ctrl+W)"
+msgstr "Закрити медіа (Ctrl+W)"
+
 msgid "Close Equalizer"
 msgstr "Закрити еквалайзер"
 
