@@ -39,14 +39,22 @@ pub fn wayland() -> bool {
 /// Smallest remembered size that is restored (anything smaller was a glitch).
 const MIN: [i32; 2] = [480, 270];
 
-/// Before the window is shown: its remembered size.
+/// Before the window is shown: its remembered size, and its remembered position.
+/// The native window does not exist yet, so the position is stored in the window
+/// attributes and used when the window is created; otherwise Windows puts it at its
+/// own cascade position (#151). It is checked against the connected screens once the
+/// window is shown ([`shown`]).
 pub fn restore(app: &AppWindow, c: &Config) {
     if !c.stub(config::REMEMBER_WINDOW) {
         return;
     }
-    if let Some([_, _, w, h]) = c.interface.window {
+    if let Some([x, y, w, h]) = c.interface.window {
         if w >= MIN[0] && h >= MIN[1] {
             app.window().set_size(LogicalSize::new(w as f32, h as f32));
+        }
+        if !wayland() {
+            app.window()
+                .set_position(slint::LogicalPosition::new(x as f32, y as f32));
         }
     }
 }
