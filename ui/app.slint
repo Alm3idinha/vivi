@@ -384,6 +384,7 @@ export component AppWindow inherits Window {
         home-action(a, id, v) => { Library.home-action(a, id, v); }
         home-narrow(n) => { Library.home-narrow(n); }
         open-extensions() => { Extensions.select(Extensions.tab, false); }
+        open-settings() => { Overlays.settings-open = !Overlays.settings-open; Settings.refresh(Settings.category, "", false); }
         add-folders() => { Settings.category = 11; Overlays.settings-open = true; Settings.refresh(11, "", false); }
         create-playlist() => { Library.create-playlist(); }
         clear-recent() => { Library.clear-recent(); }
@@ -401,7 +402,6 @@ export component AppWindow inherits Window {
         x: 0; y: 0;
         width: 100%; height: 40px;
         reveal: root.top-v;
-        fullscreen: root.fullscreen;
         // Native title bar present unless the window is frameless or fullscreen (#152).
         show-close: root.no-frame || root.fullscreen;
         close-window => { root.close-window(); }

@@ -120,6 +120,13 @@ export component BottomBar inherits Rectangle {
                 size: !root.bar.classic ? ButtonSize.sm : ButtonSize.md; duo: "more"; tip: @tr("More");
                 clicked => { root.more(); }
             }
+            // Fullscreen left the top bar (#154): a layout without it still gets the button.
+            if !Customize.bar-has-fullscreen: IconButton { tab-focus: false; bar: true;
+                size: !root.bar.classic ? ButtonSize.sm : ButtonSize.md; active: root.fullscreen;
+                duo: root.fullscreen ? "fullscreen-active" : "fullscreen";
+                tip: root.fullscreen ? @tr("Exit fullscreen (F)") : @tr("Fullscreen (F)");
+                clicked => { root.act("fullscreen"); root.focused(); }
+            }
         }
     }
     }
